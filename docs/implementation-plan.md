@@ -1,0 +1,62 @@
+# Phase 3.2 Implementation Plan
+
+This plan summarizes the procedure in `Phase_3_2_Implementation.pdf` and gives an initial version roadmap for Buff Stooges. It is a working plan: update it when scope or sequencing changes and record the reason in the team report.
+
+## Goal and constraints
+
+Deliver a working, demonstrable application that implements the Phase 1 functional requirements, addresses non-functional requirements, and follows the Phase 2 design and Phase 3.1 UI/UX design. When implementation requires a design change, update the relevant documents in `docs/` and explain the change in the report. Use the existing GitHub repository, work incrementally over the project month, and ensure both team members contribute under their own accounts.
+
+The application must run from the README instructions on a clean clone. The project SRS specifies an offline Java desktop application for Windows with local JSON storage. Never commit secrets or rewrite/delete Git history to conceal work.
+
+## Four-version roadmap
+
+Each version must run and demonstrate new functionality. This initial grouping puts core, must-have capabilities first; refine it with the UI/UX design and team feedback.
+
+| Version | Target | Planned scope | GitHub evidence |
+|---|---|---|---|
+| v0.1 | End of week 1 | Runnable project skeleton, core domain and persistence foundation; first vertical slice for FR1 profiles and FR2 exercise search. | Tag `v0.1`; README install/run instructions. |
+| v0.2 | End of week 2 | Basic UI connected to logic; implement the core workout and food logging paths (FR4, FR8), validation (FR15), and automatic per-profile saving (FR16). Add the first automated tests. | Merged feature PRs; tag `v0.2`; first automated tests. |
+| v0.3 | End of week 3 | Complete the other must-have behavior: calorie target/warnings (FR9), streaks (FR12), and dashboard (FR14); validation/error handling across implemented flows. Add at least one test per implemented FR. | Tag `v0.3`; FR tests. |
+| v1.0 | Final deadline | Complete and polish the application; implement should-have FRs as time permits (FR3, FR5, FR6, FR7, FR10, FR11, FR13); document design changes and NFR evidence. | Tag `v1.0`; GitHub Release with release notes; final docs and report. |
+
+This is a proposed allocation, not a claim that features are already implemented. Keep the README's FR-to-feature-to-version table synchronized with actual delivery. If a should-have requirement is deferred, state that honestly in the coverage table and report.
+
+## Engineering workflow
+
+### Design and code
+
+- Treat the updated class diagram, sequence diagrams, and UI/UX design as the starting specification. Trace diagram messages to method calls where appropriate.
+- Keep code readable: meaningful names, small methods, one responsibility per class, no copied blocks, and comments that explain why. Use a formatter or linter consistently.
+- Validate input and handle invalid data, missing items, and permission failures. Implement relevant alternative flows from the sequence scenarios.
+- Write automated tests as features are built, at least one test for the main logic of every implemented FR. Run tests before each merge.
+- Select at least two Phase 1 NFRs and collect evidence such as measurements, tests, or screenshots.
+- Keep credentials and tokens out of Git; use environment variables or ignored local configuration.
+- README must include project description, installation, run and test instructions, and a table mapping every FR to its feature and delivery version.
+
+### GitHub collaboration
+
+- Create a feature branch for each feature or FR; do not develop directly on `main`.
+- Merge through pull requests. The teammate who did not author the change reviews it and leaves at least one comment.
+- Make small, logical commits with descriptive messages. Both team members must commit through their own GitHub accounts, with work spread over the month.
+- Tag `v0.1`, `v0.2`, `v0.3`, and `v1.0`; publish `v1.0` as a GitHub Release with short release notes.
+- Keep code, tests, README, diagrams, UI/UX files, report, slides, and AI prompt log in the repository (documents in `docs/`).
+
+### AI use and evidence
+
+- Work with AI one feature, class, or bug at a time. Provide the relevant requirement, design context, and language/framework.
+- Read, run, and test AI output; change or reject incorrect output before committing. Every team member must understand and be able to explain committed code.
+- Do not provide private data to AI tools.
+- Maintain `docs/ai-prompt-log.md` as work happens. For each significant prompt, record date, version/FR, exact prompt, brief description of AI output, and what was changed/rejected and why.
+- The report and presentation must summarize AI use, one case where output was wrong or changed, and lessons learned.
+
+## Final report and submission
+
+Prepare one `Phase3_2_Report.pdf` per team, maximum 8 pages plus the prompt log appendix, and keep a copy in `docs/`. Include: project overview and repository link; FR/NFR coverage and status/version; final class diagram and design changes; version history; testing and NFR evidence; AI use and reflection; challenges/lessons; and contributions supported by Git history. One team member submits the PDF on Brightspace; deliverables must already be in GitHub.
+
+The handout says the due date is Dec. 3, while the SRS states Dec. 5, 2026. Confirm the course's authoritative deadline with the instructor/course site and plan against the earlier date until resolved. The assignment handout's grading table also contains an unfilled weight placeholder; verify the actual course weighting separately.
+
+## Working record
+
+As this plan changes, add a dated note below describing the change and reason.
+
+- 2026-11-30: Initial plan drafted from the Phase 3.2 handout and SRS; FR sequencing is a proposed baseline and should be reconciled with the UI/UX design and team schedule.
