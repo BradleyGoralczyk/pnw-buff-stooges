@@ -9,6 +9,10 @@ An offline fitness tracking desktop application for Windows, built with Java 21 
 
 You do not need a separate Maven installation. In Visual Studio Code, install the **Extension Pack for Java**, open this repository, and allow the Java extensions to import the Maven project.
 
+## Run or debug in Visual Studio Code
+
+Open **Run and Debug**, choose **Buff Stooges**, and press **F5** to launch it with the debugger. The project declares its JavaFX module in `module-info.java`, so VS Code can place JavaFX on the module path when it resolves the Maven project dependencies from `pom.xml`.
+
 ## Run the application
 
 From the repository root in PowerShell:
