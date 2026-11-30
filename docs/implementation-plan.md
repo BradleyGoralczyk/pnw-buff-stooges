@@ -67,3 +67,4 @@ As this plan changes, add a dated note below describing the change and reason.
 
 - 2026-11-30: Initial plan drafted from the Phase 3.2 handout and SRS; FR sequencing is a proposed baseline and should be reconciled with the UI/UX design and team schedule.
 - 2026-11-30: Locked Java as the implementation language and selected JavaFX for the GUI; Maven is the proposed build/dependency manager for a repeatable VS Code workflow.
+- 2026-11-30: Added the Maven/JavaFX v0.1 starter window, JavaFX run/build instructions, and Maven Wrapper. The project builds under JDK 21; interactive button behavior is implemented but could not be visually exercised because the Windows UI inspection helper was unavailable.

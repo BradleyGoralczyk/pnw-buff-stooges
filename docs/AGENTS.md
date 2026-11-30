@@ -18,7 +18,7 @@ Treat the Markdown documents in `docs/` as the shared, evolving project summary 
 
 - [`implementation-plan.md`](implementation-plan.md): version roadmap and Phase 3.2 engineering, GitHub, AI, and submission procedure.
 - [`requirements.md`](requirements.md): SRS summary, FR/NFR baseline, user stories, priorities, and known ambiguities.
-- `ai-prompt-log.md` (required by the assignment): significant AI prompts and how their output was reviewed or changed.
+- [`ai-prompt-log.md`](ai-prompt-log.md) (required by the assignment): significant AI prompts and how their output was reviewed or changed.
 - Future design, testing, and report documents should be linked here as they are added, with a sentence describing their role. The README should remain the quick-start and FR/version traceability entry point.
 
 ## Working conventions
