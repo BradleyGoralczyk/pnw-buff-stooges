@@ -36,7 +36,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>edu.pnw.buffstooges.HelloApplication</mainClass>
+                    <mainClass>edu.pnw.buffstooges/edu.pnw.buffstooges.HelloApplication</mainClass>
                 </configuration>
             </plugin>
         </plugins>
