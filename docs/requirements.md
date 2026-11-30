@@ -4,7 +4,7 @@ Source: `SRS.pdf` (dated October 31, 2026). This document summarizes the product
 
 ## Product and users
 
-Buff Stooges is a single-user-at-a-time, offline fitness desktop application for Windows. It helps beginners and avid gym-goers plan workouts, log training and nutrition, and review progress. The SRS calls for Java (or the final team language choice), a graphical UI, one local JSON file per profile, operating-system time for dates/timers/reminders, and audio output for the rest timer. It makes no network connections. Profiles are not password-protected; data security is therefore limited to the local storage medium. The app is informational, not medical advice.
+Buff Stooges is a single-user-at-a-time, offline fitness desktop application for Windows. It helps beginners and avid gym-goers plan workouts, log training and nutrition, and review progress. The team has locked Java as the implementation language and selected JavaFX for the graphical UI, with Maven as the proposed dependency/build manager for VS Code. The application will use one local JSON file per profile, operating-system time for dates/timers/reminders, and audio output for the rest timer. It makes no network connections. Profiles are not password-protected; data security is therefore limited to the local storage medium. The app is informational, not medical advice.
 
 The two primary user groups are beginners seeking guidance and avid gym-goers seeking detailed tracking. The app is English-only, supports imperial or metric preferences, and assumes users supply accurate personal/food data and have working sound output. The SRS assumes Monday-Sunday calendar weeks; a week counts toward a streak when it contains at least one workout.
 
@@ -39,7 +39,7 @@ The two primary user groups are beginners seeking guidance and avid gym-goers se
 
 | ID | Quality attribute | Acceptance target |
 |---|---|---|
-| NFR1 | Platform/technology constraint | Run on Windows 10/11; Java (or final language choice); existing JSON library for file I/O. |
+| NFR1 | Platform/technology constraint | Run on Windows 10/11; Java implementation; JavaFX GUI; existing JSON library for file I/O. |
 | NFR2 | Performance | Show profile selection within 10 seconds on an 8 GB RAM PC with SSD. |
 | NFR3 | Performance | Search/sort/filter within 1 second; save a log entry within 3 seconds; dashboard within 5 seconds for a profile with two years of logs. |
 | NFR4 | Timer accuracy | Stay within ±1 second for durations up to 20 minutes; alert within 1 second of zero. |
@@ -69,7 +69,7 @@ Clarify these SRS inconsistencies rather than silently coding an interpretation:
 - The BMI category table lists underweight below 18.5, normal 18.5 to 25, overweight 25 to 30, and obese 50 and above. This leaves BMI values from 30 to 50 unspecified and appears likely to contain a typo. Confirm the intended boundary; NFR5 also requires comparison against a reference calculator.
 - US4 refers to NFR9, although the no-instructions first-use target is NFR8; NFR9 is field naming in validation errors.
 - Phase 3.2 handout says due Dec. 3, 2026; this SRS says Dec. 5, 2026. Use the earlier deadline pending instructor/course-site clarification.
-- The SRS says “Java (or the final language choice)” in NFR1 despite earlier Java-only phrasing. Record any language decision and its rationale.
+- The SRS says “Java (or the final language choice)” in NFR1 despite earlier Java-only phrasing. The team resolved this on 2026-11-30: use Java. JavaFX is selected as the GUI framework; Maven is the proposed build/dependency tool for straightforward VS Code support.
 
 ## Source of truth and changes
 

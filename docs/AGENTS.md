@@ -23,6 +23,7 @@ Treat the Markdown documents in `docs/` as the shared, evolving project summary 
 
 ## Working conventions
 
+- Project stack decision: Java implementation, JavaFX GUI, and Maven proposed for build/dependency management. Keep UI and business logic separable and maintain a clean-clone run path in the README.
 - Prefer the documented requirement ID and version in branch names, commits, tests, and notes when useful.
 - Work on feature branches and request human review through the team's normal process; never commit directly to `main` unless the team explicitly directs it.
 - Before handing work back, summarize edited files, decisions/assumptions, and the checks performed. If the course requires a human decision (for example, interpreting an ambiguous requirement), make the ambiguity visible instead of hiding it in code.

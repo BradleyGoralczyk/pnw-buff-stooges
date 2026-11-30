@@ -8,6 +8,12 @@ Deliver a working, demonstrable application that implements the Phase 1 function
 
 The application must run from the README instructions on a clean clone. The project SRS specifies an offline Java desktop application for Windows with local JSON storage. Never commit secrets or rewrite/delete Git history to conceal work.
 
+## Technology decision
+
+The team has locked Java as the implementation language and selected JavaFX for the desktop GUI. Maven is the proposed build and dependency manager, which fits the VS Code Java workflow and can resolve JavaFX modules and Windows native artifacts from declared dependencies. Keep business logic separate from UI classes so calculations and persistence remain testable. Start with JavaFX controls and add FXML only if it makes the chosen screen design easier to maintain. Pin mutually compatible JDK and JavaFX versions in the project build configuration when scaffolding the application; document the exact versions and clean-clone run command in the README.
+
+JavaFX is a good fit for this project because it is a current Java GUI toolkit with CSS styling, layouts, and controls suitable for the dashboard and multi-screen data entry. The trade-off is that it adds JavaFX dependencies and build configuration compared with Swing; Maven and the VS Code Java extensions keep that setup repeatable. Microsoft's VS Code Java GUI guide documents creating and running a Maven-based JavaFX project, and OpenJFX documents Maven/Gradle dependency setup.
+
 ## Four-version roadmap
 
 Each version must run and demonstrate new functionality. This initial grouping puts core, must-have capabilities first; refine it with the UI/UX design and team feedback.
@@ -60,3 +66,4 @@ The handout says the due date is Dec. 3, while the SRS states Dec. 5, 2026. Conf
 As this plan changes, add a dated note below describing the change and reason.
 
 - 2026-11-30: Initial plan drafted from the Phase 3.2 handout and SRS; FR sequencing is a proposed baseline and should be reconciled with the UI/UX design and team schedule.
+- 2026-11-30: Locked Java as the implementation language and selected JavaFX for the GUI; Maven is the proposed build/dependency manager for a repeatable VS Code workflow.
