@@ -9,7 +9,7 @@ This file is shared guidance for AI agents working with the Buff Stooges team. T
 - Do not commit secrets, credentials, access tokens, or private user data. Never paste them into AI prompts.
 - Read existing project guidance and inspect current changes before editing. Keep edits focused; do not overwrite a teammate's work.
 - Explain what changed and why, and identify any behavior or design decisions the human team must understand. Do not claim generated code is correct without review and verification.
-- Document significant AI prompts, output summaries, and corrections in `docs/ai-prompt-log.md` as the work happens, per the course handout.
+- Document significant AI prompts and project-direction communications (including planning, requirements, technology decisions, and implementation requests), output summaries, and corrections in `docs/ai-prompt-log.md` as the work happens, per the course handout. If asked, backfill significant communications from before the log existed.
 - Keep requirements, implementation, tests, and documentation aligned. If an approved requirement/design change is made, update the relevant docs and the final report trail.
 
 ## Self-documenting project context
