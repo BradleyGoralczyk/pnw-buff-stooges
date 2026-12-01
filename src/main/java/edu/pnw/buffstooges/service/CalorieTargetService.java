@@ -47,4 +47,17 @@ public class CalorieTargetService {
                 && (total.compareTo(target.multiply(LOWER_BOUND)) < 0
                 || total.compareTo(target.multiply(UPPER_BOUND)) > 0);
     }
+
+    public String warningMessage(BigDecimal target, BigDecimal total) {
+        Objects.requireNonNull(target, "target");
+        Objects.requireNonNull(total, "total");
+        if (target.signum() <= 0) return "";
+        if (total.compareTo(target.multiply(LOWER_BOUND)) < 0) {
+            return "Calorie warning: today's total is below 80% of your daily target.";
+        }
+        if (total.compareTo(target.multiply(UPPER_BOUND)) > 0) {
+            return "Calorie warning: today's total is above 120% of your daily target.";
+        }
+        return "";
+    }
 }
