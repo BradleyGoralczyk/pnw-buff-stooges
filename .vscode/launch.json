@@ -5,7 +5,7 @@
             "type": "java",
             "name": "Buff Stooges",
             "request": "launch",
-            "mainClass": "edu.pnw.buffstooges/edu.pnw.buffstooges.HelloApplication",
+            "mainClass": "edu.pnw.buffstooges/edu.pnw.buffstooges.BuffStoogesApplication",
             "projectName": "buff-stooges"
         }
     ]

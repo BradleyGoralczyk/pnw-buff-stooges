@@ -1,0 +1,52 @@
+# Testing Strategy
+
+This document describes how to verify each functional requirement without coupling core behavior to JavaFX screens, a real user profile folder, the network, or the current clock. Add requirement-specific cases as each feature is implemented and keep this matrix aligned with `requirements.md`.
+
+## Test layers
+
+1. **Unit tests** exercise domain rules and services directly. Keep calculations, validation, search, aggregation, and state transitions in plain Java classes that accept their inputs as arguments. Do not create a JavaFX stage for these tests.
+2. **Persistence integration tests** use the real JSON repository with a JUnit `@TempDir`. Each test receives a fresh directory, checks the files written and data reloaded, and lets JUnit remove the directory afterward. Never point tests at `%APPDATA%` or `~/.buff-stooges`.
+3. **UI acceptance checks** verify JavaFX navigation and user-visible behavior after the service tests pass. Keep a short manual checklist for each screen. Add automated UI tests only where stable test hooks make them reliable; do not put calculations or persistence rules exclusively in UI event handlers.
+
+Run the automated suite from the repository root:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Maven writes detailed reports to `target/surefire-reports/`. Tests should be repeatable, independent, and named after the behavior they verify. Do not use real personal data or shared persistent test fixtures.
+
+## Requirement test plan
+
+| Requirement | Isolated test boundary and key assertions |
+|---|---|
+| FR1 | `ProfileService` with a temporary `ProfileStore`: create/serialize/reload all fields; list and select separate profiles; edit fields while preserving owned data; delete one profile file and its workout/food data without affecting another; reject invalid required fields; test unit conversions. UI acceptance checks cover startup picker and confirmation/error messages. |
+| FR2 | Exercise-library repository and search service: for every supported group, results include every matching exercise and exclude all non-matches; test unknown and empty queries. Keep the exercise data fixture local and fixed. |
+| FR3 | Workout-plan service: create, rename, retrieve, and delete a named plan; verify exercise order and that invalid/missing exercise references are rejected. |
+| FR4 | Workout-session service: start/finish timestamps and type; add/edit/delete lifting sets and cardio time; verify set weight conversion/storage in kilograms. Inject a `Clock` for date/time cases. |
+| FR5 | Rest-timer state/calculation separate from audio and JavaFX: test default and adjusted duration, pause/resume/reset if supported, and exact zero transition with a fake clock/scheduler. Verify alert adapter separately. |
+| FR6 | Reminder scheduler/state service: verify a reminder at each 20-minute interval only while a workout is active; use a fake clock/scheduler and a recording notifier. |
+| FR7 | Pure BMI calculator: metric and imperial reference cases, one-decimal rounding, and documented category boundaries. Keep the SRS category ambiguity visible until the team resolves it. |
+| FR8 | Food-entry service and repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, reject negative values. |
+| FR9 | Pure calorie-warning calculation: unset/zero target; exactly 20% boundaries do not warn; values strictly beyond each boundary do; recompute after a saved food entry. |
+| FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
+| FR11 | Muscle-group query service: forward/reverse ordering and last-exercised/body-category filters from session fixtures; verify empty and boundary date cases. |
+| FR12 | Pure streak calculator with an injected `Clock` and fixed session dates: consecutive weeks, rest days within a week, gap stopping, calendar-year boundary, and no-workout explanation state. |
+| FR13 | Calendar aggregation service: map workout dates into the trailing 12-month grid and verify daily activity counts/colors; test month/year boundaries and empty days. |
+| FR14 | Dashboard aggregator: combine food totals, target/warning, and streak outputs for a fixed date; verify new-user state and exact totals. Use service fixtures rather than UI controls. |
+| FR15 | Validation unit tests by field: reject nonnumeric, zero, and negative weight/height/reps/durations; reject negative calories/macros but permit zero; assert each message names its field. |
+| FR16 | JSON repository tests in `@TempDir`: one file per profile, automatic save/reload, profile data isolation, and simulated write/move failure preserving the previous valid JSON. Keep tests off the user's data directory. |
+
+For each implemented FR, include at least one test of its primary rule in the same change. Add failure-path and boundary cases where the requirement defines them. UI usability targets such as first-use completion time require human acceptance sessions; unit tests cannot establish those outcomes.
+
+## Current FR1 coverage
+
+`ProfileServiceTest` runs with JUnit Jupiter through Maven Surefire. It uses a temporary JSON directory and verifies profile field persistence, separate profile selection, edit preservation of workout and food data, per-profile deletion, invalid-field rejection (including nonnumeric text and field-named messages), and measurement conversion. It does not launch JavaFX, so screen layout and dialogs still require an acceptance check.
+
+### FR1 manual acceptance checklist
+
+- [ ] On a fresh local data directory, launch into the profile picker and create an Imperial or Metric profile with Male or Female selected.
+- [ ] Try a blank name, missing sex, nonnumeric height/weight, and zero or negative height/weight; confirm each invalid input is identified and no profile is saved.
+- [ ] Close and relaunch; confirm the created profile remains selectable. Create a second profile and confirm both appear.
+- [ ] Edit a profile, change units, and confirm the displayed height and weight convert while still representing the same measurements.
+- [ ] Delete one profile, confirm the warning describes deleting its owned data, and verify the other profile remains selectable.
