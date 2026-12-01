@@ -32,11 +32,12 @@ class CalorieTargetServiceTest {
     @Test
     void warnsOnlyStrictlyOutsideTwentyPercentAndZeroTargetIsUnset() {
         BigDecimal target = new BigDecimal("2000");
-        assertFalse(service.hasWarning(BigDecimal.ZERO, new BigDecimal("5000")));
-        assertFalse(service.hasWarning(target, new BigDecimal("1600")));
-        assertFalse(service.hasWarning(target, new BigDecimal("2400")));
-        assertTrue(service.hasWarning(target, new BigDecimal("1599.99")));
-        assertTrue(service.hasWarning(target, new BigDecimal("2400.01")));
+        assertEquals(CalorieTargetService.WarningState.WITHIN,
+                service.classify(BigDecimal.ZERO, new BigDecimal("5000")));
+        assertEquals(CalorieTargetService.WarningState.WITHIN, service.classify(target, new BigDecimal("1600")));
+        assertEquals(CalorieTargetService.WarningState.WITHIN, service.classify(target, new BigDecimal("2400")));
+        assertEquals(CalorieTargetService.WarningState.UNDER, service.classify(target, new BigDecimal("1599.99")));
+        assertEquals(CalorieTargetService.WarningState.OVER, service.classify(target, new BigDecimal("2400.01")));
         assertEquals("Calorie warning: today's total is below 80% of your daily target.",
                 service.warningMessage(target, new BigDecimal("1599.99")));
         assertEquals("Calorie warning: today's total is above 120% of your daily target.",
@@ -54,8 +55,9 @@ class CalorieTargetServiceTest {
         Profile reloaded = store.loadAll().getFirst();
         assertEquals(new BigDecimal("2000"), reloaded.getDailyCalorieTarget());
         assertEquals(new BigDecimal("2401"), service.totalForDate(reloaded, LocalDate.of(2026, 12, 1)));
-        assertTrue(service.hasWarning(reloaded.getDailyCalorieTarget(),
-                service.totalForDate(reloaded, LocalDate.of(2026, 12, 1))));
+        assertEquals(CalorieTargetService.WarningState.OVER,
+                service.classify(reloaded.getDailyCalorieTarget(),
+                        service.totalForDate(reloaded, LocalDate.of(2026, 12, 1))));
         assertEquals(BigDecimal.ZERO, service.totalForDate(reloaded, LocalDate.of(2026, 12, 2)));
     }
 

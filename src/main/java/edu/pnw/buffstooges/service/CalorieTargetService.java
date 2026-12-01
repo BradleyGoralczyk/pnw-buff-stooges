@@ -40,24 +40,22 @@ public class CalorieTargetService {
                 .map(FoodEntry::calories).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public boolean hasWarning(BigDecimal target, BigDecimal total) {
+    public WarningState classify(BigDecimal target, BigDecimal total) {
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(total, "total");
-        return target.signum() > 0
-                && (total.compareTo(target.multiply(LOWER_BOUND)) < 0
-                || total.compareTo(target.multiply(UPPER_BOUND)) > 0);
+        if (target.signum() <= 0) return WarningState.WITHIN;
+        if (total.compareTo(target.multiply(LOWER_BOUND)) < 0) return WarningState.UNDER;
+        if (total.compareTo(target.multiply(UPPER_BOUND)) > 0) return WarningState.OVER;
+        return WarningState.WITHIN;
     }
 
     public String warningMessage(BigDecimal target, BigDecimal total) {
-        Objects.requireNonNull(target, "target");
-        Objects.requireNonNull(total, "total");
-        if (target.signum() <= 0) return "";
-        if (total.compareTo(target.multiply(LOWER_BOUND)) < 0) {
-            return "Calorie warning: today's total is below 80% of your daily target.";
-        }
-        if (total.compareTo(target.multiply(UPPER_BOUND)) > 0) {
-            return "Calorie warning: today's total is above 120% of your daily target.";
-        }
-        return "";
+        return switch (classify(target, total)) {
+            case UNDER -> "Calorie warning: today's total is below 80% of your daily target.";
+            case OVER -> "Calorie warning: today's total is above 120% of your daily target.";
+            case WITHIN -> "";
+        };
     }
+
+    public enum WarningState { OVER, WITHIN, UNDER }
 }
