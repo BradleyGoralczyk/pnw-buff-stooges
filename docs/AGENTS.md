@@ -9,6 +9,7 @@ This file is shared guidance for AI agents working with the Buff Stooges team. T
 - Do not commit secrets, credentials, access tokens, or private user data. Never paste them into AI prompts.
 - Read existing project guidance and inspect current changes before editing. Keep edits focused; do not overwrite a teammate's work.
 - Explain what changed and why, and identify any behavior or design decisions the human team must understand. Do not claim generated code is correct without review and verification.
+- For each implemented requirement with user-visible behavior, create or update a concise manual acceptance checklist in `docs/testing-strategy.md`. Make the steps concrete and reviewable: cover the primary user flow, important validation or boundary behavior, and saved/reloaded state when relevant. Keep checklist items unchecked until a human performs them; automated tests do not substitute for UI acceptance.
 - Document significant AI prompts and project-direction communications (including planning, requirements, technology decisions, and implementation requests), output summaries, and corrections in `docs/ai-prompt-log.md` as the work happens, per the course handout. If asked, backfill significant communications from before the log existed.
 - Keep requirements, implementation, tests, and documentation aligned. If an approved requirement/design change is made, update the relevant docs and the final report trail.
 
