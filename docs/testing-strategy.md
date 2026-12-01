@@ -28,7 +28,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR6 | Reminder scheduler/state service: verify a reminder at each 20-minute interval only while a workout is active; use a fake clock/scheduler and a recording notifier. |
 | FR7 | Pure BMI calculator: metric and imperial reference cases, one-decimal rounding, and documented category boundaries. Keep the SRS category ambiguity visible until the team resolves it. |
 | FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
-| FR9 | Pure calorie-warning calculation: unset/zero target; exactly 20% boundaries do not warn; values strictly beyond each boundary do; recompute after a saved food entry. |
+| FR9 | `CalorieTargetService`: persist a nonnegative daily target, total calories for a date, keep zero target unset, suppress warnings at exact 80%/120% boundaries, and warn strictly outside them. Verify saved food entries affect the next calculation. |
 | FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
 | FR11 | Muscle-group query service: forward/reverse ordering and last-exercised/body-category filters from session fixtures; verify empty and boundary date cases. |
 | FR12 | Pure streak calculator with an injected `Clock` and fixed session dates: consecutive weeks, rest days within a week, gap stopping, calendar-year boundary, and no-workout explanation state. |
@@ -88,3 +88,16 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Try a blank name, nonnumeric value, and negative value in each nutrient field; confirm an error names the invalid field and the entry is not saved.
 - [ ] Enter zero for calories and macros and confirm the entry is accepted.
 - [ ] Restart the application and confirm saved entries remain with the selected profile.
+
+## Current FR9 coverage
+
+`CalorieTargetServiceTest` verifies target persistence, date-specific totals, the unset target behavior, strict 80%/120% boundaries, and the 2,401 kcal acceptance case. The target field is additive to profile JSON; absent values in existing v2 files default to 0, so the storage version remains 2.
+
+### FR9 manual acceptance checklist
+
+- [ ] Set a daily target of 2,000 kcal and confirm it remains after leaving and reopening the profile.
+- [ ] Confirm today's total of 2,400 kcal shows no warning and 2,401 kcal shows the inline warning.
+- [ ] With a target of 2,000 kcal, confirm 1,600 kcal shows no warning and a total strictly below 1,600 kcal does.
+- [ ] Set the target to 0 and confirm no warning appears for any total.
+- [ ] Save, edit, and delete today's food entries and confirm the displayed total and warning update each time.
+- [ ] Edit the profile, return to Food Log, and confirm the target is retained.
