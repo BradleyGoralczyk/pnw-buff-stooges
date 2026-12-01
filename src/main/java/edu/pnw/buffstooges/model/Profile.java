@@ -1,10 +1,10 @@
 package edu.pnw.buffstooges.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** A locally stored user and the data owned by that user. */
 public class Profile {
@@ -19,7 +19,7 @@ public class Profile {
     private double weightKilograms;
     private UnitPreference preferredUnits;
     private List<WorkoutSession> workoutSessions = new ArrayList<>();
-    private List<Object> foodEntries = new ArrayList<>();
+    private List<FoodEntry> foodEntries = new ArrayList<>();
 
     public Profile() {
     }
@@ -57,8 +57,8 @@ public class Profile {
     public void setPreferredUnits(UnitPreference preferredUnits) { this.preferredUnits = preferredUnits; }
     public List<WorkoutSession> getWorkoutSessions() { return workoutSessions; }
     public void setWorkoutSessions(List<WorkoutSession> workoutSessions) { this.workoutSessions = workoutSessions; }
-    public List<Object> getFoodEntries() { return foodEntries; }
-    public void setFoodEntries(List<Object> foodEntries) { this.foodEntries = foodEntries; }
+    public List<FoodEntry> getFoodEntries() { return foodEntries; }
+    public void setFoodEntries(List<FoodEntry> foodEntries) { this.foodEntries = foodEntries; }
 
     public enum Sex {
         MALE("Male"), FEMALE("Female");
