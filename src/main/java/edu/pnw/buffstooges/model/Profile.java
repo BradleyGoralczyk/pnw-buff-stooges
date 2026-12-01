@@ -3,6 +3,7 @@ package edu.pnw.buffstooges.model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -20,6 +21,7 @@ public class Profile {
     private UnitPreference preferredUnits;
     private List<WorkoutSession> workoutSessions = new ArrayList<>();
     private List<FoodEntry> foodEntries = new ArrayList<>();
+    private BigDecimal dailyCalorieTarget = BigDecimal.ZERO;
 
     public Profile() {
     }
@@ -59,6 +61,8 @@ public class Profile {
     public void setWorkoutSessions(List<WorkoutSession> workoutSessions) { this.workoutSessions = workoutSessions; }
     public List<FoodEntry> getFoodEntries() { return foodEntries; }
     public void setFoodEntries(List<FoodEntry> foodEntries) { this.foodEntries = foodEntries; }
+    public BigDecimal getDailyCalorieTarget() { return dailyCalorieTarget; }
+    public void setDailyCalorieTarget(BigDecimal dailyCalorieTarget) { this.dailyCalorieTarget = dailyCalorieTarget; }
 
     public enum Sex {
         MALE("Male"), FEMALE("Female");

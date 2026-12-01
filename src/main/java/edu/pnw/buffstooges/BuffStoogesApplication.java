@@ -19,6 +19,7 @@ import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.FoodEntryService;
+import edu.pnw.buffstooges.service.CalorieTargetService;
 import edu.pnw.buffstooges.service.ProfileService;
 import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.storage.ProfileStore;
@@ -51,6 +52,7 @@ public class BuffStoogesApplication extends Application {
     private final ExerciseService exerciseService = new ExerciseService();
     private final WorkoutService workoutService = new WorkoutService(profileStore);
     private final FoodEntryService foodEntryService = new FoodEntryService(profileStore);
+    private final CalorieTargetService calorieTargetService = new CalorieTargetService(profileStore);
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
     private Profile activeProfile;
@@ -272,6 +274,17 @@ public class BuffStoogesApplication extends Application {
             }
         });
         Button add = new Button("Add Food");
+        BigDecimal target = activeProfile.getDailyCalorieTarget();
+        BigDecimal todayTotal = calorieTargetService.totalForDate(activeProfile, LocalDate.now());
+        Label calorieSummary = new Label(String.format(Locale.ROOT,
+                "Today: %s kcal  |  Daily target: %s kcal",
+                todayTotal.stripTrailingZeros().toPlainString(), target.stripTrailingZeros().toPlainString()));
+        Label calorieWarning = new Label(calorieTargetService.hasWarning(target, todayTotal)
+                ? "Calorie warning: today's total is more than 20% from your target."
+                : "");
+        calorieWarning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
+        Button setTarget = new Button("Set Daily Target");
+        setTarget.setOnAction(event -> showCalorieTargetForm());
         Button edit = new Button("Edit Selected");
         Button delete = new Button("Delete Selected");
         Button back = new Button("Back");
@@ -295,9 +308,35 @@ public class BuffStoogesApplication extends Application {
             }
         });
         back.setOnAction(event -> showActiveProfile());
-        VBox content = new VBox(14, heading, entries, new HBox(10, add, edit, delete, back));
+        VBox content = new VBox(14, heading, calorieSummary, calorieWarning, entries,
+                new HBox(10, add, edit, delete, setTarget, back));
         content.setPadding(new Insets(28));
         stage.setScene(new Scene(content, 760, 470));
+    }
+
+    private void showCalorieTargetForm() {
+        Label heading = new Label("Daily Calorie Target");
+        heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        TextField target = new TextField(activeProfile.getDailyCalorieTarget().toPlainString());
+        target.setPromptText("Calories per day; 0 disables warnings");
+        Button save = new Button("Save Target");
+        Button cancel = new Button("Cancel");
+        save.setDefaultButton(true);
+        save.setOnAction(event -> {
+            try {
+                calorieTargetService.setTarget(activeProfile, parseFoodNumber(target.getText(), "Calorie target"));
+                showFoodLog();
+            } catch (IllegalArgumentException exception) {
+                showMessage(Alert.AlertType.WARNING, "Check calorie target", exception.getMessage());
+            } catch (IOException exception) {
+                showStorageError("Calorie target could not be saved", exception);
+            }
+        });
+        cancel.setOnAction(event -> showFoodLog());
+        VBox content = new VBox(16, heading, new Label("Enter a nonnegative daily target. Set 0 to unset it."),
+                target, new HBox(10, save, cancel));
+        content.setPadding(new Insets(30));
+        stage.setScene(new Scene(content, 520, 230));
     }
 
     private void showFoodEntryForm(FoodEntry existing) {

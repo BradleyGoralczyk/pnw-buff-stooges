@@ -47,6 +47,7 @@ public class ProfileService {
         Profile updated = new Profile(id, name.trim(), sex, heightCentimeters, weightKilograms, preferredUnits);
         updated.setWorkoutSessions(existing.getWorkoutSessions());
         updated.setFoodEntries(existing.getFoodEntries());
+        updated.setDailyCalorieTarget(existing.getDailyCalorieTarget());
         store.save(updated);
         return updated;
     }

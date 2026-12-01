@@ -66,7 +66,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR6 | Hydration reminder every 20 minutes during an active workout. | Planned |
 | FR7 | Calculate BMI and show its category. | Planned |
 | FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
-| FR9 | Set a daily calorie target and warn when intake is more than 20% above or below it. | Planned |
+| FR9 | Set a daily calorie target and show an inline warning when today's intake is strictly more than 20% above or below it. | v0.3 |
 | FR10 | Show a recommended daily protein range based on body weight and training volume. | Planned |
 | FR11 | Sort and filter muscle groups using logged workout history. | Planned |
 | FR12 | Track consecutive calendar weeks with at least one workout. | Planned |
