@@ -59,5 +59,5 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | Requirement | Feature | Version |
 |---|---|---|
 | FR1 | Create, select, edit, and delete locally stored profiles with separate profile-owned data. | v0.1 |
-| FR2 | Built-in exercise library and muscle-group search. | v0.1 (planned) |
+| FR2 | Built-in exercise library with equipment and muscle-group search. | v0.1 |
 | FR3-FR16 | See the [requirements summary](docs/requirements.md); not yet implemented. | Planned |

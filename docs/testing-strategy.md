@@ -50,3 +50,15 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Close and relaunch; confirm the created profile remains selectable. Create a second profile and confirm both appear.
 - [ ] Edit a profile, change units without editing height or weight, save and reopen the JSON file; confirm the displayed values convert while the stored centimeter/kilogram values remain exactly unchanged.
 - [ ] Delete one profile, confirm the warning describes deleting its owned data, and verify the other profile remains selectable.
+
+## Current FR2 coverage
+
+`ExerciseServiceTest` runs through Maven Surefire without JavaFX or persistence dependencies. It verifies that every supported muscle group returns exactly the fixture exercises tagged with that group, that the `chest` case includes every chest exercise and excludes all others, and that empty/unknown searches behave consistently. It also verifies that each built-in exercise has a name, equipment, description, at least one muscle group, and only supported group tags.
+
+### FR2 manual acceptance checklist
+
+- [ ] Launch, create or select a profile, and open **Exercise Library**.
+- [ ] Search each supported muscle group and confirm results display only exercises tagged with that group.
+- [ ] Select an exercise and confirm it shows equipment, muscle groups, and a description.
+- [ ] Search for **Chest** and confirm every chest-tagged library exercise appears.
+- [ ] Return to the profile and confirm the library is available without losing the selected profile.

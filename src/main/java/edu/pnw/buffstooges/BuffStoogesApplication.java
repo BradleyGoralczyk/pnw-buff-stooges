@@ -1,6 +1,8 @@
 package edu.pnw.buffstooges;
 
 import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.Exercise;
+import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.ProfileService;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import javafx.application.Application;
@@ -28,6 +30,7 @@ import java.util.Locale;
 /** JavaFX entry point for local profile selection and management. */
 public class BuffStoogesApplication extends Application {
     private final ProfileService profileService = new ProfileService(new ProfileStore());
+    private final ExerciseService exerciseService = new ExerciseService();
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
     private Profile activeProfile;
@@ -213,16 +216,71 @@ public class BuffStoogesApplication extends Application {
         details.setStyle("-fx-font-size: 15px;");
         Label note = new Label("Profile data is stored locally and kept separate from other profiles.");
         Button edit = new Button("Edit Profile");
+        Button exerciseLibrary = new Button("Exercise Library");
         Button switchProfile = new Button("Switch Profile");
         edit.setOnAction(event -> showProfileForm(profile));
+        exerciseLibrary.setOnAction(event -> showExerciseLibrary());
         switchProfile.setOnAction(event -> {
             activeProfile = null;
             showProfilePicker();
         });
-        VBox content = new VBox(18, heading, details, note, new HBox(10, edit, switchProfile));
+        VBox content = new VBox(18, heading, details, note, new HBox(10, edit, exerciseLibrary, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(36));
         stage.setScene(new Scene(content, 560, 300));
+    }
+
+    private void showExerciseLibrary() {
+        Label heading = new Label("Exercise Library");
+        heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+
+        ComboBox<String> groupFilter = new ComboBox<>(FXCollections.observableArrayList(
+                "All groups", "Arms", "Chest", "Core", "Glutes", "Upper Legs",
+                "Lower Legs", "Shoulders", "Back"));
+        groupFilter.setValue("All groups");
+
+        ListView<Exercise> exercises = new ListView<>();
+        exercises.setPrefHeight(260);
+        exercises.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Exercise exercise, boolean empty) {
+                super.updateItem(exercise, empty);
+                setText(empty || exercise == null ? null : exercise.getName());
+            }
+        });
+
+        Label details = new Label("Select an exercise to view its description.");
+        details.setWrapText(true);
+        details.setPrefWidth(420);
+
+        Runnable refresh = () -> {
+            String selected = groupFilter.getValue();
+            List<Exercise> results = "All groups".equals(selected)
+                    ? exerciseService.getAllExercises()
+                    : exerciseService.searchByGroup(selected);
+            exercises.setItems(FXCollections.observableArrayList(results));
+            details.setText(results.isEmpty()
+                    ? "No exercises match this muscle group."
+                    : "Select an exercise to view its equipment and description.");
+        };
+        groupFilter.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+        exercises.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, selected) -> {
+            if (selected != null) {
+                details.setText(selected.getName()
+                        + "\nEquipment: " + selected.getEquipment()
+                        + "\nMuscle groups: " + selected.getMuscleGroups()
+                        + "\n\n" + selected.getDescription());
+            }
+        });
+
+        Button back = new Button("Back");
+        back.setOnAction(event -> showActiveProfile());
+        VBox content = new VBox(14, heading,
+                new HBox(10, new Label("Muscle group"), groupFilter),
+                exercises, details, back);
+        content.setPadding(new Insets(28));
+        refresh.run();
+        stage.setScene(new Scene(content, 560, 520));
     }
 
     private void deleteProfile(Profile profile) {
