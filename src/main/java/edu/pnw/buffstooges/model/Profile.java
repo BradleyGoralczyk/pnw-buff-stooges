@@ -18,7 +18,7 @@ public class Profile {
     private double heightCentimeters;
     private double weightKilograms;
     private UnitPreference preferredUnits;
-    private List<Object> workoutSessions = new ArrayList<>();
+    private List<WorkoutSession> workoutSessions = new ArrayList<>();
     private List<Object> foodEntries = new ArrayList<>();
 
     public Profile() {
@@ -55,8 +55,8 @@ public class Profile {
     public void setWeightKilograms(double weightKilograms) { this.weightKilograms = weightKilograms; }
     public UnitPreference getPreferredUnits() { return preferredUnits; }
     public void setPreferredUnits(UnitPreference preferredUnits) { this.preferredUnits = preferredUnits; }
-    public List<Object> getWorkoutSessions() { return workoutSessions; }
-    public void setWorkoutSessions(List<Object> workoutSessions) { this.workoutSessions = workoutSessions; }
+    public List<WorkoutSession> getWorkoutSessions() { return workoutSessions; }
+    public void setWorkoutSessions(List<WorkoutSession> workoutSessions) { this.workoutSessions = workoutSessions; }
     public List<Object> getFoodEntries() { return foodEntries; }
     public void setFoodEntries(List<Object> foodEntries) { this.foodEntries = foodEntries; }
 
