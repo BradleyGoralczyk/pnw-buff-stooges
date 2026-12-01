@@ -34,16 +34,19 @@ class ProfileServiceTest {
     }
 
     @Test
-    void createPersistsAllProfileFieldsAndTrimsName() throws IOException {
-        Profile created = service.createProfile("  Jordan  ", Profile.Sex.FEMALE, 165.5, 62.0,
-                Profile.UnitPreference.METRIC);
+    void createPersistsCanonicalMetricMeasurementsEvenWithImperialPreference() throws IOException {
+        Profile created = service.createProfile("  Jordan  ", Profile.Sex.FEMALE, 177.8, 81.6466,
+                Profile.UnitPreference.IMPERIAL);
 
         Profile loaded = service.selectProfile(created.getId()).orElseThrow();
         assertEquals("Jordan", loaded.getName());
         assertEquals(Profile.Sex.FEMALE, loaded.getSex());
-        assertEquals(165.5, loaded.getHeight());
-        assertEquals(62.0, loaded.getWeight());
-        assertEquals(Profile.UnitPreference.METRIC, loaded.getPreferredUnits());
+        assertEquals(177.8, loaded.getHeightCentimeters());
+        assertEquals(81.6466, loaded.getWeightKilograms());
+        assertEquals(Profile.UnitPreference.IMPERIAL, loaded.getPreferredUnits());
+        assertEquals(Profile.CURRENT_STORAGE_VERSION, loaded.getDataVersion());
+        assertEquals(70, ProfileService.convertHeight(loaded.getHeightCentimeters(),
+                Profile.UnitPreference.METRIC, loaded.getPreferredUnits()), 0.1);
         assertTrue(Files.exists(temporaryDirectory.resolve(created.getId() + ".json")));
     }
 
@@ -73,8 +76,8 @@ class ProfileServiceTest {
         Profile reloaded = service.selectProfile(created.getId()).orElseThrow();
 
         assertEquals("Taylor R.", reloaded.getName());
-        assertEquals(161, reloaded.getHeight());
-        assertEquals(59, reloaded.getWeight());
+        assertEquals(161, reloaded.getHeightCentimeters());
+        assertEquals(59, reloaded.getWeightKilograms());
         assertEquals(List.of("workout-entry"), reloaded.getWorkoutSessions());
         assertEquals(List.of(Map.of("name", "breakfast")), reloaded.getFoodEntries());
         assertEquals(created.getId(), updated.getId());
@@ -147,5 +150,65 @@ class ProfileServiceTest {
                 Profile.UnitPreference.IMPERIAL), 0.1);
         assertEquals(70.0, ProfileService.convertWeight(154.3, Profile.UnitPreference.IMPERIAL,
                 Profile.UnitPreference.METRIC), 0.1);
+    }
+
+    @Test
+    void changingOnlyPreferredUnitsKeepsExactStoredMetricMeasurements() throws IOException {
+        double storedHeightCentimeters = 180.12345;
+        double storedWeightKilograms = 72.54321;
+        double displayedHeightInches = ProfileService.convertHeight(storedHeightCentimeters,
+                Profile.UnitPreference.METRIC, Profile.UnitPreference.IMPERIAL);
+        double displayedWeightPounds = ProfileService.convertWeight(storedWeightKilograms,
+                Profile.UnitPreference.METRIC, Profile.UnitPreference.IMPERIAL);
+
+        assertEquals(storedHeightCentimeters, ProfileService.resolveEditedHeightCentimeters(
+                storedHeightCentimeters, displayedHeightInches, Profile.UnitPreference.IMPERIAL, false));
+        assertEquals(storedWeightKilograms, ProfileService.resolveEditedWeightKilograms(
+                storedWeightKilograms, displayedWeightPounds, Profile.UnitPreference.IMPERIAL, false));
+        assertEquals(182.88, ProfileService.resolveEditedHeightCentimeters(storedHeightCentimeters,
+                72, Profile.UnitPreference.IMPERIAL, true), 0.0001);
+        assertEquals(68.0389, ProfileService.resolveEditedWeightKilograms(storedWeightKilograms,
+                150, Profile.UnitPreference.IMPERIAL, true), 0.0001);
+
+        Profile profile = service.createProfile("Riley", Profile.Sex.FEMALE, storedHeightCentimeters,
+                storedWeightKilograms, Profile.UnitPreference.METRIC);
+        double heightToSave = ProfileService.resolveEditedHeightCentimeters(storedHeightCentimeters,
+                displayedHeightInches, Profile.UnitPreference.IMPERIAL, false);
+        double weightToSave = ProfileService.resolveEditedWeightKilograms(storedWeightKilograms,
+                displayedWeightPounds, Profile.UnitPreference.IMPERIAL, false);
+        service.updateProfile(profile.getId(), profile.getName(), profile.getSex(), heightToSave, weightToSave,
+                Profile.UnitPreference.IMPERIAL);
+
+        Profile reloaded = service.selectProfile(profile.getId()).orElseThrow();
+        assertEquals(storedHeightCentimeters, reloaded.getHeightCentimeters());
+        assertEquals(storedWeightKilograms, reloaded.getWeightKilograms());
+        assertEquals(Profile.UnitPreference.IMPERIAL, reloaded.getPreferredUnits());
+    }
+
+    @Test
+    void migratesLegacyImperialProfileValuesToMetricWithoutChangingDisplayPreference() throws IOException {
+        UUID legacyId = UUID.randomUUID();
+        Path legacyFile = temporaryDirectory.resolve(legacyId + ".json");
+        Files.writeString(legacyFile, """
+                {
+                  "id": "%s",
+                  "name": "Legacy",
+                  "sex": "MALE",
+                  "height": 70.0,
+                  "weight": 180.0,
+                  "preferredUnits": "IMPERIAL",
+                  "workoutSessions": [],
+                  "foodEntries": []
+                }
+                """.formatted(legacyId));
+
+        Profile migrated = service.selectProfile(legacyId).orElseThrow();
+
+        assertEquals(177.8, migrated.getHeightCentimeters(), 0.0001);
+        assertEquals(81.6466, migrated.getWeightKilograms(), 0.0001);
+        assertEquals(Profile.UnitPreference.IMPERIAL, migrated.getPreferredUnits());
+        assertEquals(Profile.CURRENT_STORAGE_VERSION, migrated.getDataVersion());
+        assertEquals(migrated.getHeightCentimeters(),
+                service.selectProfile(legacyId).orElseThrow().getHeightCentimeters());
     }
 }

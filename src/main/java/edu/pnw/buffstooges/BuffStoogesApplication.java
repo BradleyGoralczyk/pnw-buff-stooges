@@ -114,8 +114,20 @@ public class BuffStoogesApplication extends Application {
         ComboBox<Profile.UnitPreference> units = new ComboBox<>(
                 FXCollections.observableArrayList(Profile.UnitPreference.values()));
         units.setValue(editing ? existing.getPreferredUnits() : Profile.UnitPreference.IMPERIAL);
-        TextField height = new TextField(editing ? Double.toString(existing.getHeight()) : "");
-        TextField weight = new TextField(editing ? Double.toString(existing.getWeight()) : "");
+        TextField height = new TextField(editing
+                ? formatMeasurement(ProfileService.convertHeight(existing.getHeightCentimeters(),
+                        Profile.UnitPreference.METRIC, existing.getPreferredUnits())) : "");
+        TextField weight = new TextField(editing
+                ? formatMeasurement(ProfileService.convertWeight(existing.getWeightKilograms(),
+                        Profile.UnitPreference.METRIC, existing.getPreferredUnits())) : "");
+        boolean[] editedMeasurements = {false, false};
+        boolean[] convertingForDisplay = {false};
+        height.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!convertingForDisplay[0]) editedMeasurements[0] = true;
+        });
+        weight.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!convertingForDisplay[0]) editedMeasurements[1] = true;
+        });
         height.setPromptText(units.getValue() == Profile.UnitPreference.METRIC ? "centimeters" : "inches");
         weight.setPromptText(units.getValue() == Profile.UnitPreference.METRIC ? "kilograms" : "pounds");
         units.valueProperty().addListener((observable, oldValue, newValue) -> {
@@ -123,8 +135,13 @@ public class BuffStoogesApplication extends Application {
                 height.setPromptText(newValue == Profile.UnitPreference.METRIC ? "centimeters" : "inches");
                 weight.setPromptText(newValue == Profile.UnitPreference.METRIC ? "kilograms" : "pounds");
                 if (editing && oldValue != null && oldValue != newValue) {
-                    convertField(height, oldValue, newValue, true);
-                    convertField(weight, oldValue, newValue, false);
+                    convertingForDisplay[0] = true;
+                    try {
+                        convertField(height, oldValue, newValue, true);
+                        convertField(weight, oldValue, newValue, false);
+                    } finally {
+                        convertingForDisplay[0] = false;
+                    }
                 }
             }
         });
@@ -142,13 +159,22 @@ public class BuffStoogesApplication extends Application {
         save.setDefaultButton(true);
         save.setOnAction(event -> {
             try {
+                if (units.getValue() == null) throw new IllegalArgumentException("Choose preferred units.");
                 double parsedHeight = ProfileService.parsePositiveMeasurement(height.getText(), "Height");
                 double parsedWeight = ProfileService.parsePositiveMeasurement(weight.getText(), "Weight");
+                double heightCentimeters = editing
+                        ? ProfileService.resolveEditedHeightCentimeters(existing.getHeightCentimeters(),
+                                parsedHeight, units.getValue(), editedMeasurements[0])
+                        : ProfileService.convertHeight(parsedHeight, units.getValue(), Profile.UnitPreference.METRIC);
+                double weightKilograms = editing
+                        ? ProfileService.resolveEditedWeightKilograms(existing.getWeightKilograms(),
+                                parsedWeight, units.getValue(), editedMeasurements[1])
+                        : ProfileService.convertWeight(parsedWeight, units.getValue(), Profile.UnitPreference.METRIC);
                 Profile saved = editing
                         ? profileService.updateProfile(existing.getId(), name.getText(), sex.getValue(),
-                                parsedHeight, parsedWeight, units.getValue())
-                        : profileService.createProfile(name.getText(), sex.getValue(), parsedHeight,
-                                parsedWeight, units.getValue());
+                                heightCentimeters, weightKilograms, units.getValue())
+                        : profileService.createProfile(name.getText(), sex.getValue(), heightCentimeters,
+                                weightKilograms, units.getValue());
                 if (editing) {
                     profiles.set(profiles.indexOf(existing), saved);
                     if (activeProfile != null && activeProfile.getId().equals(saved.getId())) activeProfile = saved;
@@ -175,9 +201,14 @@ public class BuffStoogesApplication extends Application {
         Profile profile = activeProfile;
         Label heading = new Label("Welcome, " + profile.getName());
         heading.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
-        String measurement = profile.getPreferredUnits() == Profile.UnitPreference.METRIC
-                ? String.format("Height: %.1f cm   |   Weight: %.1f kg", profile.getHeight(), profile.getWeight())
-                : String.format("Height: %.1f in   |   Weight: %.1f lb", profile.getHeight(), profile.getWeight());
+        boolean metric = profile.getPreferredUnits() == Profile.UnitPreference.METRIC;
+        double displayedHeight = ProfileService.convertHeight(profile.getHeightCentimeters(),
+                Profile.UnitPreference.METRIC, profile.getPreferredUnits());
+        double displayedWeight = ProfileService.convertWeight(profile.getWeightKilograms(),
+                Profile.UnitPreference.METRIC, profile.getPreferredUnits());
+        String measurement = metric
+                ? String.format(Locale.ROOT, "Height: %.1f cm   |   Weight: %.1f kg", displayedHeight, displayedWeight)
+                : String.format(Locale.ROOT, "Height: %.1f in   |   Weight: %.1f lb", displayedHeight, displayedWeight);
         Label details = new Label(profile.getSex() + "   |   " + profile.getPreferredUnits() + "\n" + measurement);
         details.setStyle("-fx-font-size: 15px;");
         Label note = new Label("Profile data is stored locally and kept separate from other profiles.");
@@ -222,10 +253,14 @@ public class BuffStoogesApplication extends Application {
             double converted = isHeight
                     ? ProfileService.convertHeight(value, from, to)
                     : ProfileService.convertWeight(value, from, to);
-            field.setText(String.format(Locale.ROOT, "%.1f", converted));
+            field.setText(formatMeasurement(converted));
         } catch (NumberFormatException ignored) {
             // Keep invalid text visible so the save action can report the field to the user.
         }
+    }
+
+    private static String formatMeasurement(double value) {
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 
     private void showStorageError(String title, Exception exception) {

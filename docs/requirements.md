@@ -4,7 +4,7 @@ Source: `SRS.pdf` (dated October 31, 2026). This document summarizes the product
 
 ## Product and users
 
-Buff Stooges is a single-user-at-a-time, offline fitness desktop application for Windows. It helps beginners and avid gym-goers plan workouts, log training and nutrition, and review progress. The team has locked Java as the implementation language and selected JavaFX for the graphical UI, with Maven as the proposed dependency/build manager for VS Code. The application will use one local JSON file per profile, operating-system time for dates/timers/reminders, and audio output for the rest timer. It makes no network connections. Profiles are not password-protected; data security is therefore limited to the local storage medium. The app is informational, not medical advice.
+Buff Stooges is a single-user-at-a-time, offline fitness desktop application for Windows. It helps beginners and avid gym-goers plan workouts, log training and nutrition, and review progress. The team has locked Java as the implementation language and selected JavaFX for the graphical UI, with Maven as the proposed dependency/build manager for VS Code. The application will use one local JSON file per profile, operating-system time for dates/timers/reminders, and audio output for the rest timer. Profile height is stored in centimeters and weight in kilograms; the preferred unit setting controls display and input conversion without changing stored values. It makes no network connections. Profiles are not password-protected; data security is therefore limited to the local storage medium. The app is informational, not medical advice.
 
 The two primary user groups are beginners seeking guidance and avid gym-goers seeking detailed tracking. The app is English-only, supports imperial or metric preferences, and assumes users supply accurate personal/food data and have working sound output. The SRS assumes Monday-Sunday calendar weeks; a week counts toward a streak when it contains at least one workout.
 
@@ -74,3 +74,5 @@ Clarify these SRS inconsistencies rather than silently coding an interpretation:
 ## Source of truth and changes
 
 Use these requirements to plan features, tests, the README traceability table, and final coverage report. Update this summary and the report when the team approves a requirement change; label deferred or partial behavior honestly.
+
+The original FR1 wording does not prescribe the persisted unit for profile height and weight. On 2026-12-01, the team selected metric canonical storage (centimeters and kilograms) with Imperial/Metric preference used only at input and display boundaries. Existing pre-decision profile files are migrated once on load; legacy Imperial values are converted to metric and their preference is retained.
