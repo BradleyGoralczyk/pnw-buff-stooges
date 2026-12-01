@@ -27,7 +27,7 @@ On macOS or Linux:
 ./mvnw javafx:run
 ```
 
-The starter window displays “Hello World!” and an **OK** button. Selecting **OK** closes the application.
+The application opens with profile selection. Create a profile with a name, sex, height, weight, and preferred unit system, or select, edit, or delete an existing profile. Height and weight must be positive numbers. Each profile and its owned workout and food data are stored together in a separate JSON file under `%APPDATA%\BuffStooges\profiles` on Windows. On other systems, files are stored under `~/.buff-stooges/profiles`.
 
 ## Build
 
@@ -39,16 +39,25 @@ The Maven Wrapper pins the Maven distribution used by the project. JavaFX versio
 
 ## Tests
 
-Automated tests will be added alongside implemented requirements. Once present, run them with:
+Run the automated tests with:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
+Test scope and the test plan for each functional requirement are in [docs/testing-strategy.md](docs/testing-strategy.md). Maven stores test reports in `target/surefire-reports/`.
+
 ## Requirements and project records
 
 - [Requirements summary](docs/requirements.md)
 - [Implementation plan](docs/implementation-plan.md)
+- [Testing strategy](docs/testing-strategy.md)
 - [AI prompt log](docs/ai-prompt-log.md)
 
-The FR-to-feature-to-version coverage table will be maintained here as features are delivered.
+## Requirement coverage
+
+| Requirement | Feature | Version |
+|---|---|---|
+| FR1 | Create, select, edit, and delete locally stored profiles with separate profile-owned data. | v0.1 |
+| FR2 | Built-in exercise library and muscle-group search. | v0.1 (planned) |
+| FR3-FR16 | See the [requirements summary](docs/requirements.md); not yet implemented. | Planned |
