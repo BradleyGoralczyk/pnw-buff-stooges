@@ -90,6 +90,25 @@ class WorkoutServiceTest {
     }
 
     @Test
+    void sessionTypeRestrictsLiftingAndCardioEntries() throws IOException {
+        WorkoutSession lifting = workoutService.startSession(profile.getId(), SessionType.LIFTING);
+        assertThrows(IllegalArgumentException.class,
+                () -> workoutService.addCardioEntry(profile.getId(), lifting.getId(), "Bike", 600));
+        workoutService.addLiftingSet(profile.getId(), lifting.getId(), "Bench Press", 80, 8);
+
+        workoutService.finishSession(profile.getId(), lifting.getId());
+        WorkoutSession cardio = workoutService.startSession(profile.getId(), SessionType.CARDIO);
+        assertThrows(IllegalArgumentException.class,
+                () -> workoutService.addLiftingSet(profile.getId(), cardio.getId(), "Squat", 100, 5));
+        workoutService.addCardioEntry(profile.getId(), cardio.getId(), "Bike", 600);
+
+        workoutService.finishSession(profile.getId(), cardio.getId());
+        WorkoutSession mixed = workoutService.startSession(profile.getId(), SessionType.MIXED);
+        workoutService.addLiftingSet(profile.getId(), mixed.getId(), "Deadlift", 120, 5);
+        workoutService.addCardioEntry(profile.getId(), mixed.getId(), "Rowing", 900);
+    }
+
+    @Test
     void rejectsInvalidLiftingAndCardioValuesWithFieldNames() throws IOException {
         WorkoutSession session = workoutService.startSession(profile.getId(), SessionType.MIXED);
 

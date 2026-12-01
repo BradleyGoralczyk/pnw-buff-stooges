@@ -30,6 +30,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -311,7 +314,9 @@ public class BuffStoogesApplication extends Application {
                 super.updateItem(session, empty);
                 setText(empty || session == null ? null
                         : session.getDate() + " " + session.getType()
-                        + " (" + (session.isActive() ? "active" : "finished") + ")");
+                        + "\nStarted: " + formatSessionTime(session.getStartTime())
+                        + "\nEnded: " + (session.getEndTime() == null
+                                ? "Still active" : formatSessionTime(session.getEndTime())));
             }
         });
 
@@ -355,9 +360,11 @@ public class BuffStoogesApplication extends Application {
         Runnable refreshEntries = () -> {
             WorkoutSession selected = sessions.getSelectionModel().getSelectedItem();
             liftingSets.setItems(FXCollections.observableArrayList(
-                    selected == null ? List.of() : selected.getLiftingSets()));
+                    selected == null || selected.getType() == SessionType.CARDIO
+                            ? List.of() : selected.getLiftingSets()));
             cardioEntries.setItems(FXCollections.observableArrayList(
-                    selected == null ? List.of() : selected.getCardioEntries()));
+                    selected == null || selected.getType() == SessionType.LIFTING
+                            ? List.of() : selected.getCardioEntries()));
         };
         sessions.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, selected) -> refreshEntries.run());
@@ -402,6 +409,18 @@ public class BuffStoogesApplication extends Application {
         Button deleteCardio = new Button("Delete Cardio");
         deleteCardio.setOnAction(event -> deleteCardio(sessions, cardioEntries, refreshSessions));
         HBox cardioActions = new HBox(8, addCardio, editCardio, deleteCardio);
+        sessions.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, selected) -> {
+            boolean liftingAllowed = selected != null && selected.getType() != SessionType.CARDIO;
+            boolean cardioAllowed = selected != null && selected.getType() != SessionType.LIFTING;
+            boolean active = selected != null && selected.isActive();
+            addSet.setDisable(!active || !liftingAllowed);
+            editSet.setDisable(!active || !liftingAllowed);
+            deleteSet.setDisable(!active || !liftingAllowed);
+            addCardio.setDisable(!active || !cardioAllowed);
+            editCardio.setDisable(!active || !cardioAllowed);
+            deleteCardio.setDisable(!active || !cardioAllowed);
+            finish.setDisable(!active);
+        });
 
         Button back = new Button("Back");
         back.setOnAction(event -> showActiveProfile());
@@ -545,6 +564,17 @@ public class BuffStoogesApplication extends Application {
 
     private static String formatWeight(double kilograms) {
         return String.format(Locale.ROOT, "%.1f", kilograms);
+    }
+
+    private static String formatSessionTime(String isoTime) {
+        if (isoTime == null) return "Not recorded";
+        try {
+            return DateTimeFormatter.ofPattern("yyyy-MM-dd h:mm:ss a")
+                    .withZone(ZoneId.systemDefault())
+                    .format(Instant.parse(isoTime));
+        } catch (RuntimeException exception) {
+            return isoTime;
+        }
     }
 
     private void deleteProfile(Profile profile) {

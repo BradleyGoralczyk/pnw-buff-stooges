@@ -65,4 +65,4 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR4 coverage
 
-`WorkoutServiceTest` runs through Maven Surefire with a fixed `Clock` and a temporary JSON directory. It verifies session type, date, start/finish timestamps, prevention of overlapping active sessions, lifting-set and cardio create/edit/delete behavior, metric kilogram persistence for lifting weights, positive-value validation with field-named errors, and rejection of adding entries after a session is finished.
+`WorkoutServiceTest` runs through Maven Surefire with a fixed `Clock` and a temporary JSON directory. It verifies session type, date, start/finish timestamps, prevention of overlapping active sessions, lifting-set and cardio create/edit/delete behavior, session-type restrictions (lifting, cardio, and mixed), metric kilogram persistence for lifting weights, positive-value validation with field-named errors, and rejection of entries or edits after a session is finished.

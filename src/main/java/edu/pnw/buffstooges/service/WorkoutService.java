@@ -67,6 +67,7 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
+        ensureLiftingAllowed(session);
         LiftingSet set = new LiftingSet(UUID.randomUUID(), exerciseName.trim(), weightKilograms, reps);
         session.getLiftingSets().add(set);
         store.save(profile);
@@ -80,6 +81,8 @@ public class WorkoutService {
         validatePositiveInteger(reps, "Reps");
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
+        ensureActive(session);
+        ensureLiftingAllowed(session);
         LiftingSet set = findLiftingSet(session, setId);
         set.setExerciseName(exerciseName.trim());
         set.setWeightKilograms(weightKilograms);
@@ -91,6 +94,8 @@ public class WorkoutService {
     public void deleteLiftingSet(UUID profileId, UUID sessionId, UUID setId) throws IOException {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
+        ensureActive(session);
+        ensureLiftingAllowed(session);
         if (!session.getLiftingSets().removeIf(set -> set.getId().equals(setId))) {
             throw new IllegalArgumentException("Lifting set no longer exists.");
         }
@@ -104,6 +109,7 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
+        ensureCardioAllowed(session);
         CardioEntry entry = new CardioEntry(UUID.randomUUID(), activityName.trim(), durationSeconds);
         session.getCardioEntries().add(entry);
         store.save(profile);
@@ -116,6 +122,8 @@ public class WorkoutService {
         validatePositiveInteger(durationSeconds, "Cardio duration");
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
+        ensureActive(session);
+        ensureCardioAllowed(session);
         CardioEntry entry = findCardioEntry(session, entryId);
         entry.setActivityName(activityName.trim());
         entry.setDurationSeconds(durationSeconds);
@@ -126,6 +134,8 @@ public class WorkoutService {
     public void deleteCardioEntry(UUID profileId, UUID sessionId, UUID entryId) throws IOException {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
+        ensureActive(session);
+        ensureCardioAllowed(session);
         if (!session.getCardioEntries().removeIf(entry -> entry.getId().equals(entryId))) {
             throw new IllegalArgumentException("Cardio entry no longer exists.");
         }
@@ -186,6 +196,18 @@ public class WorkoutService {
 
     private static void ensureActive(WorkoutSession session) {
         if (!session.isActive()) throw new IllegalArgumentException("A finished workout cannot be edited.");
+    }
+
+    private static void ensureLiftingAllowed(WorkoutSession session) {
+        if (session.getType() == SessionType.CARDIO) {
+            throw new IllegalArgumentException("Lifting sets are not allowed in a cardio workout.");
+        }
+    }
+
+    private static void ensureCardioAllowed(WorkoutSession session) {
+        if (session.getType() == SessionType.LIFTING) {
+            throw new IllegalArgumentException("Cardio entries are not allowed in a lifting workout.");
+        }
     }
 
     private static void validateName(String value, String fieldName) {
