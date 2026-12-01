@@ -145,6 +145,9 @@ public class BuffStoogesApplication extends Application {
         TextField weight = new TextField(editing
                 ? formatMeasurement(ProfileService.convertWeight(existing.getWeightKilograms(),
                         Profile.UnitPreference.METRIC, existing.getPreferredUnits())) : "");
+        TextField calorieTarget = new TextField(editing && existing.getDailyCalorieTarget().signum() != 0
+                ? existing.getDailyCalorieTarget().toPlainString() : "");
+        calorieTarget.setPromptText("kcal (0 = off)");
         boolean[] editedMeasurements = {false, false};
         boolean[] convertingForDisplay = {false};
         height.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -179,6 +182,7 @@ public class BuffStoogesApplication extends Application {
         fields.addRow(2, new Label("Preferred units"), units);
         fields.addRow(3, new Label("Height"), height);
         fields.addRow(4, new Label("Weight"), weight);
+        fields.addRow(5, new Label("Daily calorie target"), calorieTarget);
         Button save = new Button(editing ? "Save Changes" : "Create Profile");
         Button cancel = new Button("Cancel");
         save.setDefaultButton(true);
@@ -187,6 +191,7 @@ public class BuffStoogesApplication extends Application {
                 if (units.getValue() == null) throw new IllegalArgumentException("Choose preferred units.");
                 double parsedHeight = ProfileService.parsePositiveMeasurement(height.getText(), "Height");
                 double parsedWeight = ProfileService.parsePositiveMeasurement(weight.getText(), "Weight");
+                BigDecimal parsedCalorieTarget = parseOptionalCalorieTarget(calorieTarget.getText());
                 double heightCentimeters = editing
                         ? ProfileService.resolveEditedHeightCentimeters(existing.getHeightCentimeters(),
                                 parsedHeight, units.getValue(), editedMeasurements[0])
@@ -197,9 +202,9 @@ public class BuffStoogesApplication extends Application {
                         : ProfileService.convertWeight(parsedWeight, units.getValue(), Profile.UnitPreference.METRIC);
                 Profile saved = editing
                         ? profileService.updateProfile(existing.getId(), name.getText(), sex.getValue(),
-                                heightCentimeters, weightKilograms, units.getValue())
+                                heightCentimeters, weightKilograms, units.getValue(), parsedCalorieTarget)
                         : profileService.createProfile(name.getText(), sex.getValue(), heightCentimeters,
-                                weightKilograms, units.getValue());
+                                weightKilograms, units.getValue(), parsedCalorieTarget);
                 if (editing) {
                     profiles.set(profiles.indexOf(existing), saved);
                     if (activeProfile != null && activeProfile.getId().equals(saved.getId())) activeProfile = saved;
@@ -219,7 +224,7 @@ public class BuffStoogesApplication extends Application {
         HBox actions = new HBox(10, save, cancel);
         VBox content = new VBox(20, heading, fields, actions);
         content.setPadding(new Insets(30));
-        stage.setScene(new Scene(content, 500, 390));
+        stage.setScene(new Scene(content, 540, 460));
     }
 
     private void showActiveProfile() {
@@ -315,14 +320,15 @@ public class BuffStoogesApplication extends Application {
     private void showCalorieTargetForm() {
         Label heading = new Label("Daily Calorie Target");
         heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-        TextField target = new TextField(activeProfile.getDailyCalorieTarget().toPlainString());
-        target.setPromptText("Calories per day; 0 disables warnings");
+        BigDecimal storedTarget = activeProfile.getDailyCalorieTarget();
+        TextField target = new TextField(storedTarget.signum() == 0 ? "" : storedTarget.toPlainString());
+        target.setPromptText("kcal (0 = off)");
         Button save = new Button("Save Target");
         Button cancel = new Button("Cancel");
         save.setDefaultButton(true);
         save.setOnAction(event -> {
             try {
-                calorieTargetService.setTarget(activeProfile, parseFoodNumber(target.getText(), "Calorie target"));
+                calorieTargetService.setTarget(activeProfile, parseOptionalCalorieTarget(target.getText()));
                 showFoodLog();
             } catch (IllegalArgumentException exception) {
                 showMessage(Alert.AlertType.WARNING, "Check calorie target", exception.getMessage());
@@ -397,6 +403,10 @@ public class BuffStoogesApplication extends Application {
         } catch (NumberFormatException | NullPointerException exception) {
             throw new IllegalArgumentException(field + " must be a number.");
         }
+    }
+
+    private static BigDecimal parseOptionalCalorieTarget(String text) {
+        return text == null || text.isBlank() ? BigDecimal.ZERO : parseFoodNumber(text, "Calorie target");
     }
 
     private void showExerciseLibrary() {
