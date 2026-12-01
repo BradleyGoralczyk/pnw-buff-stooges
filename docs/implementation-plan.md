@@ -41,7 +41,7 @@ This is a proposed allocation, not a claim that features are already implemented
 
 ### GitHub collaboration
 
-- Create a feature branch for each feature or FR; do not develop directly on `main`.
+- Create a feature branch for each feature or FR; do not develop directly on `main`. Before branching, inspect and preserve existing work, fetch `origin`, switch to local `master`, and run `git pull --ff-only origin master`. Confirm `git rev-parse master` equals `git rev-parse origin/master`, then create the feature branch from that up-to-date base. If another worktree has `master` checked out, update it there or base a new worktree on the verified `origin/master` commit rather than using stale local history.
 - Merge through pull requests. The teammate who did not author the change reviews it and leaves at least one comment.
 - Make small, logical commits with descriptive messages. Both team members must commit through their own GitHub accounts, with work spread over the month.
 - Tag `v0.1`, `v0.2`, `v0.3`, and `v1.0`; publish `v1.0` as a GitHub Release with short release notes.
