@@ -1,6 +1,7 @@
 package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,7 +68,7 @@ class ProfileServiceTest {
     void editChangesFieldsAndPreservesProfileOwnedData() throws IOException {
         Profile created = service.createProfile("Taylor", Profile.Sex.FEMALE, 160, 58,
                 Profile.UnitPreference.METRIC);
-        created.setWorkoutSessions(List.of("workout-entry"));
+        created.setWorkoutSessions(List.of(new WorkoutSession()));
         created.setFoodEntries(List.of(Map.of("name", "breakfast")));
         store.save(created);
 
@@ -78,7 +79,7 @@ class ProfileServiceTest {
         assertEquals("Taylor R.", reloaded.getName());
         assertEquals(161, reloaded.getHeightCentimeters());
         assertEquals(59, reloaded.getWeightKilograms());
-        assertEquals(List.of("workout-entry"), reloaded.getWorkoutSessions());
+        assertEquals(1, reloaded.getWorkoutSessions().size());
         assertEquals(List.of(Map.of("name", "breakfast")), reloaded.getFoodEntries());
         assertEquals(created.getId(), updated.getId());
     }
@@ -89,7 +90,7 @@ class ProfileServiceTest {
                 Profile.UnitPreference.IMPERIAL);
         Profile toKeep = service.createProfile("Casey", Profile.Sex.FEMALE, 168, 64,
                 Profile.UnitPreference.METRIC);
-        toDelete.setWorkoutSessions(List.of("private-workout"));
+        toDelete.setWorkoutSessions(List.of(new WorkoutSession()));
         toDelete.setFoodEntries(List.of("private-food-entry"));
         store.save(toDelete);
 

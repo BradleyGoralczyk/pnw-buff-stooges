@@ -62,3 +62,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Select an exercise and confirm it shows equipment, muscle groups, and a description.
 - [ ] Search for **Chest** and confirm every chest-tagged library exercise appears.
 - [ ] Return to the profile and confirm the library is available without losing the selected profile.
+
+## Current FR4 coverage
+
+`WorkoutServiceTest` runs through Maven Surefire with a fixed `Clock` and a temporary JSON directory. It verifies session type, date, start/finish timestamps, prevention of overlapping active sessions, lifting-set and cardio create/edit/delete behavior, metric kilogram persistence for lifting weights, positive-value validation with field-named errors, and rejection of adding entries after a session is finished.
