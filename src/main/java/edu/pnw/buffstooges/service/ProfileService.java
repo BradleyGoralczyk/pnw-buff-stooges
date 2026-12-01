@@ -1,6 +1,7 @@
 package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.MeasurementConverter;
 import edu.pnw.buffstooges.storage.ProfileStore;
 
 import java.io.IOException;
@@ -11,8 +12,6 @@ import java.util.UUID;
 
 /** Profile rules and lifecycle operations, independent of the JavaFX interface. */
 public class ProfileService {
-    private static final double INCHES_PER_CENTIMETER = 1 / 2.54;
-    private static final double POUNDS_PER_KILOGRAM = 2.2046226218;
     private final ProfileStore store;
 
     public ProfileService(ProfileStore store) {
@@ -28,20 +27,24 @@ public class ProfileService {
         return store.loadAll().stream().filter(profile -> profile.getId().equals(id)).findFirst();
     }
 
-    public Profile createProfile(String name, Profile.Sex sex, double height, double weight,
+    /** Measurements must be supplied canonically in centimeters and kilograms. */
+    public Profile createProfile(String name, Profile.Sex sex,
+                                 double heightCentimeters, double weightKilograms,
                                  Profile.UnitPreference preferredUnits) throws IOException {
-        validate(name, sex, height, weight, preferredUnits);
-        Profile profile = new Profile(UUID.randomUUID(), name.trim(), sex, height, weight, preferredUnits);
+        validate(name, sex, heightCentimeters, weightKilograms, preferredUnits);
+        Profile profile = new Profile(UUID.randomUUID(), name.trim(), sex, heightCentimeters,
+                weightKilograms, preferredUnits);
         store.save(profile);
         return profile;
     }
 
-    public Profile updateProfile(UUID id, String name, Profile.Sex sex, double height, double weight,
+    public Profile updateProfile(UUID id, String name, Profile.Sex sex,
+                                 double heightCentimeters, double weightKilograms,
                                 Profile.UnitPreference preferredUnits) throws IOException {
-        validate(name, sex, height, weight, preferredUnits);
+        validate(name, sex, heightCentimeters, weightKilograms, preferredUnits);
         Profile existing = selectProfile(id)
                 .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
-        Profile updated = new Profile(id, name.trim(), sex, height, weight, preferredUnits);
+        Profile updated = new Profile(id, name.trim(), sex, heightCentimeters, weightKilograms, preferredUnits);
         updated.setWorkoutSessions(existing.getWorkoutSessions());
         updated.setFoodEntries(existing.getFoodEntries());
         store.save(updated);
@@ -56,20 +59,12 @@ public class ProfileService {
 
     public static double convertHeight(double value, Profile.UnitPreference from,
                                        Profile.UnitPreference to) {
-        requireConversionInputs(value, from, to);
-        if (from == to) return value;
-        return from == Profile.UnitPreference.METRIC
-                ? value * INCHES_PER_CENTIMETER
-                : value / INCHES_PER_CENTIMETER;
+        return MeasurementConverter.convertHeight(value, from, to);
     }
 
     public static double convertWeight(double value, Profile.UnitPreference from,
                                        Profile.UnitPreference to) {
-        requireConversionInputs(value, from, to);
-        if (from == to) return value;
-        return from == Profile.UnitPreference.METRIC
-                ? value * POUNDS_PER_KILOGRAM
-                : value / POUNDS_PER_KILOGRAM;
+        return MeasurementConverter.convertWeight(value, from, to);
     }
 
     public static double parsePositiveMeasurement(String text, String fieldName) {
@@ -82,23 +77,35 @@ public class ProfileService {
         }
     }
 
-    private static void validate(String name, Profile.Sex sex, double height, double weight,
+    public static double resolveEditedHeightCentimeters(double storedCentimeters,
+                                                        double displayedValue,
+                                                        Profile.UnitPreference displayUnits,
+                                                        boolean changedByUser) {
+        return changedByUser
+                ? convertHeight(displayedValue, displayUnits, Profile.UnitPreference.METRIC)
+                : storedCentimeters;
+    }
+
+    public static double resolveEditedWeightKilograms(double storedKilograms,
+                                                      double displayedValue,
+                                                      Profile.UnitPreference displayUnits,
+                                                      boolean changedByUser) {
+        return changedByUser
+                ? convertWeight(displayedValue, displayUnits, Profile.UnitPreference.METRIC)
+                : storedKilograms;
+    }
+
+    private static void validate(String name, Profile.Sex sex, double heightCentimeters, double weightKilograms,
                                  Profile.UnitPreference preferredUnits) {
         if (name == null || name.isBlank()) throw new IllegalArgumentException("Name is required.");
         if (sex == null) throw new IllegalArgumentException("Choose a sex.");
         if (preferredUnits == null) throw new IllegalArgumentException("Choose preferred units.");
-        if (!Double.isFinite(height) || height <= 0) {
+        if (!Double.isFinite(heightCentimeters) || heightCentimeters <= 0) {
             throw new IllegalArgumentException("Height must be a number greater than zero.");
         }
-        if (!Double.isFinite(weight) || weight <= 0) {
+        if (!Double.isFinite(weightKilograms) || weightKilograms <= 0) {
             throw new IllegalArgumentException("Weight must be a number greater than zero.");
         }
     }
 
-    private static void requireConversionInputs(double value, Profile.UnitPreference from,
-                                                Profile.UnitPreference to) {
-        if (!Double.isFinite(value)) throw new IllegalArgumentException("Measurement must be finite.");
-        Objects.requireNonNull(from, "from");
-        Objects.requireNonNull(to, "to");
-    }
 }

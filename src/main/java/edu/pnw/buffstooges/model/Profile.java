@@ -1,16 +1,22 @@
 package edu.pnw.buffstooges.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 /** A locally stored user and the data owned by that user. */
 public class Profile {
+    public static final int CURRENT_STORAGE_VERSION = 2;
+
+    // Version 1 files stored values in the selected units. Missing dataVersion means version 1.
+    private int dataVersion = 1;
     private UUID id;
     private String name;
     private Sex sex;
-    private double height;
-    private double weight;
+    private double heightCentimeters;
+    private double weightKilograms;
     private UnitPreference preferredUnits;
     private List<Object> workoutSessions = new ArrayList<>();
     private List<Object> foodEntries = new ArrayList<>();
@@ -18,26 +24,35 @@ public class Profile {
     public Profile() {
     }
 
-    public Profile(UUID id, String name, Sex sex, double height, double weight,
+    public Profile(UUID id, String name, Sex sex, double heightCentimeters, double weightKilograms,
                    UnitPreference preferredUnits) {
+        this.dataVersion = CURRENT_STORAGE_VERSION;
         this.id = id;
         this.name = name;
         this.sex = sex;
-        this.height = height;
-        this.weight = weight;
+        this.heightCentimeters = heightCentimeters;
+        this.weightKilograms = weightKilograms;
         this.preferredUnits = preferredUnits;
     }
 
+    public int getDataVersion() { return dataVersion; }
+    public void setDataVersion(int dataVersion) { this.dataVersion = dataVersion; }
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public Sex getSex() { return sex; }
     public void setSex(Sex sex) { this.sex = sex; }
-    public double getHeight() { return height; }
-    public void setHeight(double height) { this.height = height; }
-    public double getWeight() { return weight; }
-    public void setWeight(double weight) { this.weight = weight; }
+    /** Returns canonical stored height in centimeters, regardless of preferred units. */
+    @JsonProperty("height")
+    public double getHeightCentimeters() { return heightCentimeters; }
+    @JsonProperty("height")
+    public void setHeightCentimeters(double heightCentimeters) { this.heightCentimeters = heightCentimeters; }
+    /** Returns canonical stored weight in kilograms, regardless of preferred units. */
+    @JsonProperty("weight")
+    public double getWeightKilograms() { return weightKilograms; }
+    @JsonProperty("weight")
+    public void setWeightKilograms(double weightKilograms) { this.weightKilograms = weightKilograms; }
     public UnitPreference getPreferredUnits() { return preferredUnits; }
     public void setPreferredUnits(UnitPreference preferredUnits) { this.preferredUnits = preferredUnits; }
     public List<Object> getWorkoutSessions() { return workoutSessions; }
