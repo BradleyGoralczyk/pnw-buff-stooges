@@ -5,6 +5,7 @@ import edu.pnw.buffstooges.model.MeasurementConverter;
 import edu.pnw.buffstooges.storage.ProfileStore;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -31,9 +32,18 @@ public class ProfileService {
     public Profile createProfile(String name, Profile.Sex sex,
                                  double heightCentimeters, double weightKilograms,
                                  Profile.UnitPreference preferredUnits) throws IOException {
+        return createProfile(name, sex, heightCentimeters, weightKilograms, preferredUnits, BigDecimal.ZERO);
+    }
+
+    public Profile createProfile(String name, Profile.Sex sex,
+                                 double heightCentimeters, double weightKilograms,
+                                 Profile.UnitPreference preferredUnits,
+                                 BigDecimal dailyCalorieTarget) throws IOException {
         validate(name, sex, heightCentimeters, weightKilograms, preferredUnits);
+        validateCalorieTarget(dailyCalorieTarget);
         Profile profile = new Profile(UUID.randomUUID(), name.trim(), sex, heightCentimeters,
                 weightKilograms, preferredUnits);
+        profile.setDailyCalorieTarget(dailyCalorieTarget);
         store.save(profile);
         return profile;
     }
@@ -41,15 +51,32 @@ public class ProfileService {
     public Profile updateProfile(UUID id, String name, Profile.Sex sex,
                                  double heightCentimeters, double weightKilograms,
                                 Profile.UnitPreference preferredUnits) throws IOException {
+        Profile existing = selectProfile(id)
+                .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
+        return updateProfile(id, name, sex, heightCentimeters, weightKilograms, preferredUnits,
+                existing.getDailyCalorieTarget());
+    }
+
+    public Profile updateProfile(UUID id, String name, Profile.Sex sex,
+                                 double heightCentimeters, double weightKilograms,
+                                 Profile.UnitPreference preferredUnits,
+                                 BigDecimal dailyCalorieTarget) throws IOException {
         validate(name, sex, heightCentimeters, weightKilograms, preferredUnits);
+        validateCalorieTarget(dailyCalorieTarget);
         Profile existing = selectProfile(id)
                 .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
         Profile updated = new Profile(id, name.trim(), sex, heightCentimeters, weightKilograms, preferredUnits);
         updated.setWorkoutSessions(existing.getWorkoutSessions());
         updated.setFoodEntries(existing.getFoodEntries());
-        updated.setDailyCalorieTarget(existing.getDailyCalorieTarget());
+        updated.setDailyCalorieTarget(dailyCalorieTarget);
         store.save(updated);
         return updated;
+    }
+
+    private static void validateCalorieTarget(BigDecimal target) {
+        if (target == null || target.signum() < 0) {
+            throw new IllegalArgumentException("Calorie target cannot be negative and is required.");
+        }
     }
 
     public void deleteProfile(UUID id) throws IOException {
