@@ -66,3 +66,11 @@ For each implemented FR, include at least one test of its primary rule in the sa
 ## Current FR4 coverage
 
 `WorkoutServiceTest` runs through Maven Surefire with a fixed `Clock` and a temporary JSON directory. It verifies session type, date, start/finish timestamps, prevention of overlapping active sessions, lifting-set and cardio create/edit/delete behavior, session-type restrictions (lifting, cardio, and mixed), metric kilogram persistence for lifting weights, positive-value validation with field-named errors, and rejection of entries or edits after a session is finished.
+
+### FR4 manual modal acceptance checklist
+
+- [ ] Open **Add Set** and confirm Exercise, Weight, and Reps are shown in one dialog.
+- [ ] Enter valid values in different fields and leave one invalid; press OK and confirm the dialog remains open and all entered values remain visible.
+- [ ] Open **Add Cardio** and confirm Activity and Duration are shown in one dialog with the same retained-input behavior on validation failure.
+- [ ] Confirm Edit Set and Edit Cardio use the same modal-field behavior with existing values prefilled.
+- [ ] Confirm the workout control says **Start** when no session is active, changes to **Stop** when one is active, and stopping finishes that active session.
