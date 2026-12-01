@@ -97,6 +97,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 - [ ] Set a daily target of 2,000 kcal and confirm it remains after leaving and reopening the profile.
 - [ ] Confirm today's total of 2,400 kcal shows no warning and 2,401 kcal shows the inline warning.
+- [ ] Confirm the warning says whether today's total is below 80% or above 120% of the target.
 - [ ] With a target of 2,000 kcal, confirm 1,600 kcal shows no warning and a total strictly below 1,600 kcal does.
 - [ ] Set the target to 0 and confirm no warning appears for any total.
 - [ ] Save, edit, and delete today's food entries and confirm the displayed total and warning update each time.

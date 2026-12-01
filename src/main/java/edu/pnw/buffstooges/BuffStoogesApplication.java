@@ -279,9 +279,7 @@ public class BuffStoogesApplication extends Application {
         Label calorieSummary = new Label(String.format(Locale.ROOT,
                 "Today: %s kcal  |  Daily target: %s kcal",
                 todayTotal.stripTrailingZeros().toPlainString(), target.stripTrailingZeros().toPlainString()));
-        Label calorieWarning = new Label(calorieTargetService.hasWarning(target, todayTotal)
-                ? "Calorie warning: today's total is more than 20% from your target."
-                : "");
+        Label calorieWarning = new Label(calorieTargetService.warningMessage(target, todayTotal));
         calorieWarning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
         Button setTarget = new Button("Set Daily Target");
         setTarget.setOnAction(event -> showCalorieTargetForm());

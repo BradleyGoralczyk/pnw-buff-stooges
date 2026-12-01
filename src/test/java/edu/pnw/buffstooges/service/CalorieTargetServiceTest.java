@@ -37,6 +37,11 @@ class CalorieTargetServiceTest {
         assertFalse(service.hasWarning(target, new BigDecimal("2400")));
         assertTrue(service.hasWarning(target, new BigDecimal("1599.99")));
         assertTrue(service.hasWarning(target, new BigDecimal("2400.01")));
+        assertEquals("Calorie warning: today's total is below 80% of your daily target.",
+                service.warningMessage(target, new BigDecimal("1599.99")));
+        assertEquals("Calorie warning: today's total is above 120% of your daily target.",
+                service.warningMessage(target, new BigDecimal("2400.01")));
+        assertEquals("", service.warningMessage(BigDecimal.ZERO, new BigDecimal("5000")));
     }
 
     @Test
