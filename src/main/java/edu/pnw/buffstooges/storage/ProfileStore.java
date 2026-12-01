@@ -2,7 +2,6 @@ package edu.pnw.buffstooges.storage;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import edu.pnw.buffstooges.model.MeasurementConverter;
 import edu.pnw.buffstooges.model.Profile;
 
 import java.io.IOException;
@@ -39,7 +38,9 @@ public class ProfileStore {
                 if (profile.getId() == null) {
                     throw new IOException("Profile file is missing its identifier: " + file.getFileName());
                 }
-                migrateIfNeeded(profile, file);
+                if (profile.getDataVersion() != Profile.CURRENT_STORAGE_VERSION) {
+                    continue;
+                }
                 profiles.add(profile);
             }
         }
@@ -69,28 +70,6 @@ public class ProfileStore {
 
     private Path fileFor(UUID id) {
         return directory.resolve(id + ".json");
-    }
-
-    private void migrateIfNeeded(Profile profile, Path file) throws IOException {
-        if (profile.getDataVersion() == Profile.CURRENT_STORAGE_VERSION) return;
-        if (profile.getDataVersion() != 1) {
-            throw new IOException("Unsupported profile data version in " + file.getFileName());
-        }
-        try {
-            if (profile.getPreferredUnits() == Profile.UnitPreference.IMPERIAL) {
-                profile.setHeightCentimeters(MeasurementConverter.convertHeight(profile.getHeightCentimeters(),
-                        Profile.UnitPreference.IMPERIAL, Profile.UnitPreference.METRIC));
-                profile.setWeightKilograms(MeasurementConverter.convertWeight(profile.getWeightKilograms(),
-                        Profile.UnitPreference.IMPERIAL, Profile.UnitPreference.METRIC));
-            } else if (profile.getPreferredUnits() != Profile.UnitPreference.METRIC) {
-                throw new IllegalArgumentException("Profile unit preference is missing.");
-            }
-            profile.setDataVersion(Profile.CURRENT_STORAGE_VERSION);
-            save(profile);
-        } catch (IllegalArgumentException exception) {
-            throw new IOException("Could not migrate profile " + file.getFileName() + ": "
-                    + exception.getMessage(), exception);
-        }
     }
 
     private static Path defaultDirectory() {

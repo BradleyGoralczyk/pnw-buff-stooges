@@ -185,12 +185,17 @@ class ProfileServiceTest {
         assertEquals(Profile.UnitPreference.IMPERIAL, reloaded.getPreferredUnits());
     }
 
-    @Test
-    void migratesLegacyImperialProfileValuesToMetricWithoutChangingDisplayPreference() throws IOException {
+    @ParameterizedTest
+    @ValueSource(strings = {"1", ""})
+    void skipsOutdatedProfileFormatWithoutChangingItsFile(String version) throws IOException {
+        Profile supported = service.createProfile("Current", Profile.Sex.MALE, 180, 80,
+                Profile.UnitPreference.METRIC);
         UUID legacyId = UUID.randomUUID();
         Path legacyFile = temporaryDirectory.resolve(legacyId + ".json");
+        String versionProperty = version.isBlank() ? "" : "\"dataVersion\": " + version + ",\n";
         Files.writeString(legacyFile, """
                 {
+                  %s
                   "id": "%s",
                   "name": "Legacy",
                   "sex": "MALE",
@@ -200,15 +205,11 @@ class ProfileServiceTest {
                   "workoutSessions": [],
                   "foodEntries": []
                 }
-                """.formatted(legacyId));
+                """.formatted(versionProperty, legacyId));
+        String originalJson = Files.readString(legacyFile);
 
-        Profile migrated = service.selectProfile(legacyId).orElseThrow();
-
-        assertEquals(177.8, migrated.getHeightCentimeters(), 0.0001);
-        assertEquals(81.6466, migrated.getWeightKilograms(), 0.0001);
-        assertEquals(Profile.UnitPreference.IMPERIAL, migrated.getPreferredUnits());
-        assertEquals(Profile.CURRENT_STORAGE_VERSION, migrated.getDataVersion());
-        assertEquals(migrated.getHeightCentimeters(),
-                service.selectProfile(legacyId).orElseThrow().getHeightCentimeters());
+        assertEquals(List.of(supported.getId()), service.listProfiles().stream().map(Profile::getId).toList());
+        assertTrue(service.selectProfile(legacyId).isEmpty());
+        assertEquals(originalJson, Files.readString(legacyFile));
     }
 }
