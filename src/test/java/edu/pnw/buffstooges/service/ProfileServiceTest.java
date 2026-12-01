@@ -1,6 +1,7 @@
 package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.FoodEntry;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,10 +11,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,7 +71,9 @@ class ProfileServiceTest {
         Profile created = service.createProfile("Taylor", Profile.Sex.FEMALE, 160, 58,
                 Profile.UnitPreference.METRIC);
         created.setWorkoutSessions(List.of(new WorkoutSession()));
-        created.setFoodEntries(List.of(Map.of("name", "breakfast")));
+        FoodEntry breakfast = new FoodEntry(UUID.randomUUID(), LocalDate.parse("2026-12-01"), "breakfast",
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+        created.setFoodEntries(List.of(breakfast));
         store.save(created);
 
         Profile updated = service.updateProfile(created.getId(), "Taylor R.", Profile.Sex.FEMALE, 161, 59,
@@ -80,7 +84,7 @@ class ProfileServiceTest {
         assertEquals(161, reloaded.getHeightCentimeters());
         assertEquals(59, reloaded.getWeightKilograms());
         assertEquals(1, reloaded.getWorkoutSessions().size());
-        assertEquals(List.of(Map.of("name", "breakfast")), reloaded.getFoodEntries());
+        assertEquals(List.of(breakfast), reloaded.getFoodEntries());
         assertEquals(created.getId(), updated.getId());
     }
 
@@ -91,7 +95,8 @@ class ProfileServiceTest {
         Profile toKeep = service.createProfile("Casey", Profile.Sex.FEMALE, 168, 64,
                 Profile.UnitPreference.METRIC);
         toDelete.setWorkoutSessions(List.of(new WorkoutSession()));
-        toDelete.setFoodEntries(List.of("private-food-entry"));
+        toDelete.setFoodEntries(List.of(new FoodEntry(UUID.randomUUID(), LocalDate.now(), "private food",
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO)));
         store.save(toDelete);
 
         service.deleteProfile(toDelete.getId());

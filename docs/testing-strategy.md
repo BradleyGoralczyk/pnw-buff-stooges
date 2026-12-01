@@ -27,7 +27,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR5 | Rest-timer state/calculation separate from audio and JavaFX: test default and adjusted duration, pause/resume/reset if supported, and exact zero transition with a fake clock/scheduler. Verify alert adapter separately. |
 | FR6 | Reminder scheduler/state service: verify a reminder at each 20-minute interval only while a workout is active; use a fake clock/scheduler and a recording notifier. |
 | FR7 | Pure BMI calculator: metric and imperial reference cases, one-decimal rounding, and documented category boundaries. Keep the SRS category ambiguity visible until the team resolves it. |
-| FR8 | Food-entry service and repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, reject negative values. |
+| FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
 | FR9 | Pure calorie-warning calculation: unset/zero target; exactly 20% boundaries do not warn; values strictly beyond each boundary do; recompute after a saved food entry. |
 | FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
 | FR11 | Muscle-group query service: forward/reverse ordering and last-exercised/body-category filters from session fixtures; verify empty and boundary date cases. |
@@ -74,3 +74,17 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Open **Add Cardio** and confirm Activity and Duration are shown in one dialog with the same retained-input behavior on validation failure.
 - [ ] Confirm Edit Set and Edit Cardio use the same modal-field behavior with existing values prefilled.
 - [ ] Confirm the workout control says **Start** when no session is active, changes to **Stop** when one is active, and stopping finishes that active session.
+
+## Current FR8 coverage
+
+`FoodEntryServiceTest` exercises food-entry CRUD and JSON persistence using a temporary profile directory. It checks multiple entries on the same date, exact `BigDecimal` values after reload, edits and deletes, chronological listing, zero nutrient values, and field-named errors for negative calories and each macro. The entry form and food log are JavaFX screens and still need a manual acceptance pass.
+
+### FR8 manual acceptance checklist
+
+- [ ] Open **Food Log** from an active profile and add two entries for the same date.
+- [ ] Confirm each entry shows its date, name, calories, carbohydrates, protein, and fat.
+- [ ] Edit one entry and confirm the changed date and values appear after leaving and reopening the food log.
+- [ ] Delete one entry and confirm the other entry remains.
+- [ ] Try a blank name, nonnumeric value, and negative value in each nutrient field; confirm an error names the invalid field and the entry is not saved.
+- [ ] Enter zero for calories and macros and confirm the entry is accepted.
+- [ ] Restart the application and confirm saved entries remain with the selected profile.

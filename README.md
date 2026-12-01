@@ -58,8 +58,19 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 
 | Requirement | Feature | Version |
 |---|---|---|
-| FR1 | Create, select, edit, and delete locally stored profiles with separate profile-owned data. | v0.1 |
-| FR2 | Built-in exercise library with equipment and muscle-group search. | v0.1 |
-| FR3 | Reusable named workout plans. | Planned |
-| FR4 | Start/finish workout sessions and log, edit, and delete lifting sets and cardio entries. | v0.1 |
-| FR5-FR16 | See the [requirements summary](docs/requirements.md); not yet implemented. | Planned |
+| FR1 | Create, select, edit, and delete profiles with separate profile-owned data. | v0.1 |
+| FR2 | Search the built-in exercise library by muscle group and view exercise details. | v0.1 |
+| FR3 | Create reusable named workout plans from ordered library exercises. | Planned |
+| FR4 | Start and finish workouts; add, edit, and delete lifting sets and cardio entries. | v0.1 |
+| FR5 | Adjustable rest timer with visual and audio alert. | Planned |
+| FR6 | Hydration reminder every 20 minutes during an active workout. | Planned |
+| FR7 | Calculate BMI and show its category. | Planned |
+| FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
+| FR9 | Set a daily calorie target and warn when intake is more than 20% above or below it. | Planned |
+| FR10 | Show a recommended daily protein range based on body weight and training volume. | Planned |
+| FR11 | Sort and filter muscle groups using logged workout history. | Planned |
+| FR12 | Track consecutive calendar weeks with at least one workout. | Planned |
+| FR13 | Display the past 12 months of workouts in a calendar grid. | Planned |
+| FR14 | Dashboard with today's macros, calories versus target, warning, and workout streak. | Planned |
+| FR15 | Validate numeric inputs and identify invalid fields in errors. | Planned |
+| FR16 | Automatically save each profile's data to its own JSON file. | v0.1 |

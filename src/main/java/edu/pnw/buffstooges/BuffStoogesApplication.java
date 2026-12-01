@@ -1,17 +1,30 @@
 package edu.pnw.buffstooges;
 
-import edu.pnw.buffstooges.model.Profile;
-import edu.pnw.buffstooges.model.Exercise;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import edu.pnw.buffstooges.model.CardioEntry;
+import edu.pnw.buffstooges.model.Exercise;
+import edu.pnw.buffstooges.model.FoodEntry;
 import edu.pnw.buffstooges.model.LiftingSet;
+import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.service.ExerciseService;
+import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.ProfileService;
 import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -19,25 +32,17 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
 import javafx.scene.control.TextArea;
-import javafx.event.ActionEvent;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 /** JavaFX entry point for local profile selection and management. */
 public class BuffStoogesApplication extends Application {
@@ -45,6 +50,7 @@ public class BuffStoogesApplication extends Application {
     private final ProfileService profileService = new ProfileService(profileStore);
     private final ExerciseService exerciseService = new ExerciseService();
     private final WorkoutService workoutService = new WorkoutService(profileStore);
+    private final FoodEntryService foodEntryService = new FoodEntryService(profileStore);
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
     private Profile activeProfile;
@@ -232,19 +238,128 @@ public class BuffStoogesApplication extends Application {
         Button edit = new Button("Edit Profile");
         Button exerciseLibrary = new Button("Exercise Library");
         Button workouts = new Button("Workouts");
+        Button foodLog = new Button("Food Log");
         Button switchProfile = new Button("Switch Profile");
         edit.setOnAction(event -> showProfileForm(profile));
         exerciseLibrary.setOnAction(event -> showExerciseLibrary());
         workouts.setOnAction(event -> showWorkouts());
+        foodLog.setOnAction(event -> showFoodLog());
         switchProfile.setOnAction(event -> {
             activeProfile = null;
             showProfilePicker();
         });
         VBox content = new VBox(18, heading, details, note,
-                new HBox(10, edit, exerciseLibrary, workouts, switchProfile));
+                new HBox(10, edit, exerciseLibrary, workouts, foodLog, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(36));
-        stage.setScene(new Scene(content, 560, 300));
+        stage.setScene(new Scene(content, 760, 300));
+    }
+
+    private void showFoodLog() {
+        Label heading = new Label("Food Log — " + activeProfile.getName());
+        heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        ListView<FoodEntry> entries = new ListView<>(
+                FXCollections.observableArrayList(foodEntryService.listEntries(activeProfile)));
+        entries.setPrefHeight(310);
+        entries.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(FoodEntry entry, boolean empty) {
+                super.updateItem(entry, empty);
+                setText(empty || entry == null ? null : String.format(Locale.ROOT,
+                        "%s  |  %s  |  %.1f kcal  |  C %.1fg  P %.1fg  F %.1fg",
+                        entry.date(), entry.name(), entry.calories(), entry.carbohydrates(),
+                        entry.protein(), entry.fat()));
+            }
+        });
+        Button add = new Button("Add Food");
+        Button edit = new Button("Edit Selected");
+        Button delete = new Button("Delete Selected");
+        Button back = new Button("Back");
+        edit.disableProperty().bind(entries.getSelectionModel().selectedItemProperty().isNull());
+        delete.disableProperty().bind(entries.getSelectionModel().selectedItemProperty().isNull());
+        add.setOnAction(event -> showFoodEntryForm(null));
+        edit.setOnAction(event -> showFoodEntryForm(entries.getSelectionModel().getSelectedItem()));
+        delete.setOnAction(event -> {
+            FoodEntry selected = entries.getSelectionModel().getSelectedItem();
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Delete food entry “" + selected.name() + "”?", ButtonType.CANCEL, ButtonType.OK);
+            confirm.setTitle("Delete Food Entry");
+            confirm.setHeaderText(null);
+            if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                try {
+                    foodEntryService.deleteEntry(activeProfile, selected.id());
+                    showFoodLog();
+                } catch (IOException exception) {
+                    showStorageError("Food entry could not be deleted", exception);
+                }
+            }
+        });
+        back.setOnAction(event -> showActiveProfile());
+        VBox content = new VBox(14, heading, entries, new HBox(10, add, edit, delete, back));
+        content.setPadding(new Insets(28));
+        stage.setScene(new Scene(content, 760, 470));
+    }
+
+    private void showFoodEntryForm(FoodEntry existing) {
+        boolean editing = existing != null;
+        Label heading = new Label(editing ? "Edit Food Entry" : "Add Food Entry");
+        heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        DatePicker date = new DatePicker(editing ? existing.date() : LocalDate.now());
+        TextField name = new TextField(editing ? existing.name() : "");
+        TextField calories = foodNumberField(editing ? existing.calories() : null, "Calories");
+        TextField carbohydrates = foodNumberField(editing ? existing.carbohydrates() : null, "Carbohydrates (g)");
+        TextField protein = foodNumberField(editing ? existing.protein() : null, "Protein (g)");
+        TextField fat = foodNumberField(editing ? existing.fat() : null, "Fat (g)");
+        GridPane fields = new GridPane();
+        fields.setHgap(14);
+        fields.setVgap(12);
+        fields.addRow(0, new Label("Date"), date);
+        fields.addRow(1, new Label("Food name"), name);
+        fields.addRow(2, new Label("Calories"), calories);
+        fields.addRow(3, new Label("Carbohydrates (g)"), carbohydrates);
+        fields.addRow(4, new Label("Protein (g)"), protein);
+        fields.addRow(5, new Label("Fat (g)"), fat);
+        Button save = new Button(editing ? "Save Changes" : "Save Food Entry");
+        Button cancel = new Button("Cancel");
+        save.setDefaultButton(true);
+        save.setOnAction(event -> {
+            try {
+                BigDecimal kcal = parseFoodNumber(calories.getText(), "Calories");
+                BigDecimal carbs = parseFoodNumber(carbohydrates.getText(), "Carbohydrates");
+                BigDecimal proteinGrams = parseFoodNumber(protein.getText(), "Protein");
+                BigDecimal fatGrams = parseFoodNumber(fat.getText(), "Fat");
+                if (editing) {
+                    foodEntryService.updateEntry(activeProfile, existing.id(), date.getValue(), name.getText(),
+                            kcal, carbs, proteinGrams, fatGrams);
+                } else {
+                    foodEntryService.addEntry(activeProfile, date.getValue(), name.getText(),
+                            kcal, carbs, proteinGrams, fatGrams);
+                }
+                showFoodLog();
+            } catch (IllegalArgumentException exception) {
+                showMessage(Alert.AlertType.WARNING, "Check food entry", exception.getMessage());
+            } catch (IOException exception) {
+                showStorageError("Food entry could not be saved", exception);
+            }
+        });
+        cancel.setOnAction(event -> showFoodLog());
+        VBox content = new VBox(18, heading, fields, new HBox(10, save, cancel));
+        content.setPadding(new Insets(30));
+        stage.setScene(new Scene(content, 540, 390));
+    }
+
+    private static TextField foodNumberField(BigDecimal value, String prompt) {
+        TextField field = new TextField(value == null ? "" : value.toPlainString());
+        field.setPromptText(prompt);
+        return field;
+    }
+
+    private static BigDecimal parseFoodNumber(String text, String field) {
+        try {
+            return new BigDecimal(text.trim());
+        } catch (NumberFormatException | NullPointerException exception) {
+            throw new IllegalArgumentException(field + " must be a number.");
+        }
     }
 
     private void showExerciseLibrary() {
