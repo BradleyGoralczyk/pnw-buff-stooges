@@ -10,8 +10,8 @@ import java.util.UUID;
 public class Profile {
     public static final int CURRENT_STORAGE_VERSION = 2;
 
-    // Version 1 files stored values in the selected units. Missing dataVersion means version 1.
-    private int dataVersion = 1;
+    // Missing dataVersion is invalid; automatic migration is deferred until the model stabilizes.
+    private int dataVersion;
     private UUID id;
     private String name;
     private Sex sex;

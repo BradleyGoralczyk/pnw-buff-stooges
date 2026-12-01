@@ -20,7 +20,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 
 | Requirement | Isolated test boundary and key assertions |
 |---|---|
-| FR1 | `ProfileService` with a temporary `ProfileStore`: create/serialize/reload all fields with height in centimeters and weight in kilograms regardless of preference; list/select separate profiles; edit fields while preserving owned data; change preference without changing unedited canonical measurements; delete one profile file and its workout/food data without affecting another; reject invalid required fields; migrate legacy profile files. UI acceptance checks cover startup picker and confirmation/error messages. |
+| FR1 | `ProfileService` with a temporary `ProfileStore`: create/serialize/reload all fields with height in centimeters and weight in kilograms regardless of preference; list/select separate profiles; edit fields while preserving owned data; change preference without changing unedited canonical measurements; delete one profile file and its workout/food data without affecting another; reject invalid required fields and skip older or missing data versions without modifying those files. UI acceptance checks cover startup picker and confirmation/error messages. |
 | FR2 | Exercise-library repository and search service: for every supported group, results include every matching exercise and exclude all non-matches; test unknown and empty queries. Keep the exercise data fixture local and fixed. |
 | FR3 | Workout-plan service: create, rename, retrieve, and delete a named plan; verify exercise order and that invalid/missing exercise references are rejected. |
 | FR4 | Workout-session service: start/finish timestamps and type; add/edit/delete lifting sets and cardio time; verify set weight conversion/storage in kilograms. Inject a `Clock` for date/time cases. |
@@ -41,7 +41,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR1 coverage
 
-`ProfileServiceTest` runs with JUnit Jupiter through Maven Surefire. It uses a temporary JSON directory and verifies canonical metric persistence regardless of preferred units, legacy Imperial-file migration, separate profile selection, edit preservation of workout and food data, exact preservation of unedited measurements when preferences change, per-profile deletion, invalid-field rejection (including nonnumeric text and field-named messages), and display/input conversion. It does not launch JavaFX, so screen layout and dialogs still require an acceptance check.
+`ProfileServiceTest` runs with JUnit Jupiter through Maven Surefire. It uses a temporary JSON directory and verifies canonical metric persistence regardless of preferred units, current data-version persistence, skipping older or missing versions without modifying the files, separate profile selection, edit preservation of workout and food data, exact preservation of unedited measurements when preferences change, per-profile deletion, invalid-field rejection (including nonnumeric text and field-named messages), and display/input conversion. It does not launch JavaFX, so screen layout and dialogs still require an acceptance check.
 
 ### FR1 manual acceptance checklist
 
