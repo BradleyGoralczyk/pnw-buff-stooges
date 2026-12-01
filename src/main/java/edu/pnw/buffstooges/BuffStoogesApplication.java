@@ -19,11 +19,13 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextInputDialog;
+import javafx.event.ActionEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -348,11 +350,49 @@ public class BuffStoogesApplication extends Application {
             }
         });
 
+        Button startStop = new Button("Start");
+        Button addSet = new Button("Add Set");
+        Button editSet = new Button("Edit Set");
+        Button deleteSet = new Button("Delete Set");
+        Button addCardio = new Button("Add Cardio");
+        Button editCardio = new Button("Edit Cardio");
+        Button deleteCardio = new Button("Delete Cardio");
+        Runnable refreshControls = () -> {
+            WorkoutSession active = sessions.getItems().stream()
+                    .filter(WorkoutSession::isActive)
+                    .findFirst()
+                    .orElse(null);
+            startStop.setText(active == null ? "Start" : "Stop");
+            type.setDisable(active != null);
+
+            WorkoutSession selected = sessions.getSelectionModel().getSelectedItem();
+            boolean liftingAllowed = selected != null && selected.getType() != SessionType.CARDIO;
+            boolean cardioAllowed = selected != null && selected.getType() != SessionType.LIFTING;
+            boolean selectedActive = selected != null && selected.isActive();
+            addSet.setDisable(!selectedActive || !liftingAllowed);
+            editSet.setDisable(!selectedActive || !liftingAllowed);
+            deleteSet.setDisable(!selectedActive || !liftingAllowed);
+            addCardio.setDisable(!selectedActive || !cardioAllowed);
+            editCardio.setDisable(!selectedActive || !cardioAllowed);
+            deleteCardio.setDisable(!selectedActive || !cardioAllowed);
+        };
         Runnable refreshSessions = () -> {
             try {
                 List<WorkoutSession> values = workoutService.listSessions(activeProfile.getId());
                 sessions.setItems(FXCollections.observableArrayList(values));
-                if (!values.isEmpty()) sessions.getSelectionModel().select(values.size() - 1);
+                int activeIndex = -1;
+                for (int index = 0; index < values.size(); index++) {
+                    if (values.get(index).isActive()) {
+                        activeIndex = index;
+                        break;
+                    }
+                }
+                if (activeIndex >= 0) {
+                    sessions.getSelectionModel().select(activeIndex);
+                } else if (!values.isEmpty()) {
+                    sessions.getSelectionModel().select(values.size() - 1);
+                }
+                refreshControls.run();
             } catch (IOException | IllegalArgumentException exception) {
                 showStorageError("Workouts could not be loaded", exception);
             }
@@ -367,65 +407,44 @@ public class BuffStoogesApplication extends Application {
                             ? List.of() : selected.getCardioEntries()));
         };
         sessions.getSelectionModel().selectedItemProperty().addListener(
-                (observable, oldValue, selected) -> refreshEntries.run());
+                (observable, oldValue, selected) -> {
+                    refreshEntries.run();
+                    refreshControls.run();
+                });
 
-        Button start = new Button("Start");
-        start.setOnAction(event -> {
+        startStop.setOnAction(event -> {
             try {
-                workoutService.startSession(activeProfile.getId(), type.getValue());
+                WorkoutSession active = sessions.getItems().stream()
+                        .filter(WorkoutSession::isActive)
+                        .findFirst()
+                        .orElse(null);
+                if (active == null) {
+                    workoutService.startSession(activeProfile.getId(), type.getValue());
+                } else {
+                    workoutService.finishSession(activeProfile.getId(), active.getId());
+                }
                 refreshSessions.run();
             } catch (IOException exception) {
-                showStorageError("Workout could not be started", exception);
-            } catch (IllegalArgumentException exception) {
-                showMessage(Alert.AlertType.WARNING, "Workout unavailable", exception.getMessage());
-            }
-        });
-        Button finish = new Button("Finish");
-        finish.setOnAction(event -> {
-            WorkoutSession selected = sessions.getSelectionModel().getSelectedItem();
-            if (selected == null) return;
-            try {
-                workoutService.finishSession(activeProfile.getId(), selected.getId());
-                refreshSessions.run();
-            } catch (IOException exception) {
-                showStorageError("Workout could not be finished", exception);
+                showStorageError("Workout could not be updated", exception);
             } catch (IllegalArgumentException exception) {
                 showMessage(Alert.AlertType.WARNING, "Workout unavailable", exception.getMessage());
             }
         });
 
-        Button addSet = new Button("Add Set");
         addSet.setOnAction(event -> addLiftingSet(sessions, refreshSessions));
-        Button editSet = new Button("Edit Set");
         editSet.setOnAction(event -> editLiftingSet(sessions, liftingSets, refreshSessions));
-        Button deleteSet = new Button("Delete Set");
         deleteSet.setOnAction(event -> deleteLiftingSet(sessions, liftingSets, refreshSessions));
         HBox setActions = new HBox(8, addSet, editSet, deleteSet);
 
-        Button addCardio = new Button("Add Cardio");
         addCardio.setOnAction(event -> addCardio(sessions, refreshSessions));
-        Button editCardio = new Button("Edit Cardio");
         editCardio.setOnAction(event -> editCardio(sessions, cardioEntries, refreshSessions));
-        Button deleteCardio = new Button("Delete Cardio");
         deleteCardio.setOnAction(event -> deleteCardio(sessions, cardioEntries, refreshSessions));
         HBox cardioActions = new HBox(8, addCardio, editCardio, deleteCardio);
-        sessions.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, selected) -> {
-            boolean liftingAllowed = selected != null && selected.getType() != SessionType.CARDIO;
-            boolean cardioAllowed = selected != null && selected.getType() != SessionType.LIFTING;
-            boolean active = selected != null && selected.isActive();
-            addSet.setDisable(!active || !liftingAllowed);
-            editSet.setDisable(!active || !liftingAllowed);
-            deleteSet.setDisable(!active || !liftingAllowed);
-            addCardio.setDisable(!active || !cardioAllowed);
-            editCardio.setDisable(!active || !cardioAllowed);
-            deleteCardio.setDisable(!active || !cardioAllowed);
-            finish.setDisable(!active);
-        });
 
         Button back = new Button("Back");
         back.setOnAction(event -> showActiveProfile());
         VBox content = new VBox(10, heading,
-                new HBox(10, new Label("Session type"), type, start, finish),
+                new HBox(10, new Label("Session type"), type, startStop),
                 new Label("Sessions"), sessions,
                 new Label("Lifting sets"), liftingSets, setActions,
                 new Label("Cardio entries"), cardioEntries, cardioActions, back);
@@ -437,17 +456,13 @@ public class BuffStoogesApplication extends Application {
     private void addLiftingSet(ListView<WorkoutSession> sessions, Runnable refreshSessions) {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         if (session == null) return;
-        String exercise = promptText("Exercise", "Exercise name");
-        String weight = promptText("Weight",
-                activeProfile.getPreferredUnits() == Profile.UnitPreference.METRIC
-                        ? "Weight in kilograms" : "Weight in pounds");
-        String reps = promptText("Reps", "Number of reps");
-        if (exercise == null || weight == null || reps == null) return;
+        String[] values = showLiftingSetDialog("Add Lifting Set", "", "", "");
+        if (values == null) return;
         try {
-            workoutService.addLiftingSet(activeProfile.getId(), session.getId(), exercise,
-                    ProfileService.convertWeight(WorkoutService.parsePositiveWeight(weight),
+            workoutService.addLiftingSet(activeProfile.getId(), session.getId(), values[0],
+                    ProfileService.convertWeight(WorkoutService.parsePositiveWeight(values[1]),
                             activeProfile.getPreferredUnits(), Profile.UnitPreference.METRIC),
-                    WorkoutService.parsePositiveInteger(reps, "Reps"));
+                    WorkoutService.parsePositiveInteger(values[2], "Reps"));
             refreshSessions.run();
         } catch (IOException exception) {
             showStorageError("Set could not be saved", exception);
@@ -461,19 +476,16 @@ public class BuffStoogesApplication extends Application {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         LiftingSet set = sets.getSelectionModel().getSelectedItem();
         if (session == null || set == null) return;
-        String exercise = promptText("Exercise", "Exercise name", set.getExerciseName());
-        String weight = promptText("Weight",
-                activeProfile.getPreferredUnits() == Profile.UnitPreference.METRIC
-                        ? "Weight in kilograms" : "Weight in pounds",
+        String[] values = showLiftingSetDialog("Edit Lifting Set", set.getExerciseName(),
                 formatWeight(ProfileService.convertWeight(set.getWeightKilograms(),
-                        Profile.UnitPreference.METRIC, activeProfile.getPreferredUnits())));
-        String reps = promptText("Reps", "Number of reps", Integer.toString(set.getReps()));
-        if (exercise == null || weight == null || reps == null) return;
+                        Profile.UnitPreference.METRIC, activeProfile.getPreferredUnits())),
+                Integer.toString(set.getReps()));
+        if (values == null) return;
         try {
-            workoutService.updateLiftingSet(activeProfile.getId(), session.getId(), set.getId(), exercise,
-                    ProfileService.convertWeight(WorkoutService.parsePositiveWeight(weight),
+            workoutService.updateLiftingSet(activeProfile.getId(), session.getId(), set.getId(), values[0],
+                    ProfileService.convertWeight(WorkoutService.parsePositiveWeight(values[1]),
                             activeProfile.getPreferredUnits(), Profile.UnitPreference.METRIC),
-                    WorkoutService.parsePositiveInteger(reps, "Reps"));
+                    WorkoutService.parsePositiveInteger(values[2], "Reps"));
             refreshSessions.run();
         } catch (IOException exception) {
             showStorageError("Set could not be updated", exception);
@@ -500,12 +512,12 @@ public class BuffStoogesApplication extends Application {
     private void addCardio(ListView<WorkoutSession> sessions, Runnable refreshSessions) {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         if (session == null) return;
-        String activity = promptText("Cardio activity", "Activity name");
-        String duration = promptText("Cardio duration", "Duration in minutes");
-        if (activity == null || duration == null) return;
+        String[] values = showCardioDialog("Add Cardio Entry", "", "");
+        if (values == null) return;
         try {
-            int durationSeconds = (int) Math.round(WorkoutService.parsePositiveDurationMinutes(duration) * 60);
-            workoutService.addCardioEntry(activeProfile.getId(), session.getId(), activity, durationSeconds);
+            int durationSeconds = (int) Math.round(
+                    WorkoutService.parsePositiveDurationMinutes(values[1]) * 60);
+            workoutService.addCardioEntry(activeProfile.getId(), session.getId(), values[0], durationSeconds);
             refreshSessions.run();
         } catch (IOException exception) {
             showStorageError("Cardio entry could not be saved", exception);
@@ -519,14 +531,14 @@ public class BuffStoogesApplication extends Application {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         CardioEntry entry = entries.getSelectionModel().getSelectedItem();
         if (session == null || entry == null) return;
-        String activity = promptText("Cardio activity", "Activity name", entry.getActivityName());
-        String duration = promptText("Cardio duration", "Duration in minutes",
+        String[] values = showCardioDialog("Edit Cardio Entry", entry.getActivityName(),
                 formatMeasurement(entry.getDurationSeconds() / 60.0));
-        if (activity == null || duration == null) return;
+        if (values == null) return;
         try {
-            int durationSeconds = (int) Math.round(WorkoutService.parsePositiveDurationMinutes(duration) * 60);
+            int durationSeconds = (int) Math.round(
+                    WorkoutService.parsePositiveDurationMinutes(values[1]) * 60);
             workoutService.updateCardioEntry(activeProfile.getId(), session.getId(), entry.getId(),
-                    activity, durationSeconds);
+                    values[0], durationSeconds);
             refreshSessions.run();
         } catch (IOException exception) {
             showStorageError("Cardio entry could not be updated", exception);
@@ -550,15 +562,89 @@ public class BuffStoogesApplication extends Application {
         }
     }
 
-    private String promptText(String title, String prompt) {
-        return promptText(title, prompt, "");
-    }
-
-    private String promptText(String title, String prompt, String defaultValue) {
-        TextInputDialog dialog = new TextInputDialog(defaultValue);
+    private String[] showLiftingSetDialog(String title, String exerciseDefault,
+                                          String weightDefault, String repsDefault) {
+        Dialog<String[]> dialog = new Dialog<>();
         dialog.setTitle(title);
         dialog.setHeaderText(null);
-        dialog.setContentText(prompt);
+        DialogPane pane = dialog.getDialogPane();
+        pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField exercise = new TextField(exerciseDefault);
+        exercise.setPromptText("Exercise name");
+        TextField weight = new TextField(weightDefault);
+        weight.setPromptText(activeProfile.getPreferredUnits() == Profile.UnitPreference.METRIC
+                ? "Weight in kilograms" : "Weight in pounds");
+        TextField reps = new TextField(repsDefault);
+        reps.setPromptText("Number of reps");
+        Label error = new Label();
+        error.setStyle("-fx-text-fill: #b00020;");
+
+        GridPane fields = new GridPane();
+        fields.setHgap(10);
+        fields.setVgap(10);
+        fields.addRow(0, new Label("Exercise"), exercise);
+        fields.addRow(1, new Label("Weight"), weight);
+        fields.addRow(2, new Label("Reps"), reps);
+        fields.add(error, 0, 3, 2, 1);
+        pane.setContent(fields);
+
+        Button ok = (Button) pane.lookupButton(ButtonType.OK);
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            try {
+                if (exercise.getText().trim().isEmpty()) {
+                    throw new IllegalArgumentException("Exercise is required.");
+                }
+                double weightValue = WorkoutService.parsePositiveWeight(weight.getText());
+                int repsValue = WorkoutService.parsePositiveInteger(reps.getText(), "Reps");
+                dialog.setResult(new String[]{exercise.getText().trim(),
+                        Double.toString(weightValue), Integer.toString(repsValue)});
+            } catch (IllegalArgumentException exception) {
+                error.setText(exception.getMessage());
+                event.consume();
+            }
+        });
+        dialog.setResultConverter(button -> button == ButtonType.OK ? dialog.getResult() : null);
+        return dialog.showAndWait().orElse(null);
+    }
+
+    private String[] showCardioDialog(String title, String activityDefault, String durationDefault) {
+        Dialog<String[]> dialog = new Dialog<>();
+        dialog.setTitle(title);
+        dialog.setHeaderText(null);
+        DialogPane pane = dialog.getDialogPane();
+        pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField activity = new TextField(activityDefault);
+        activity.setPromptText("Activity name");
+        TextField duration = new TextField(durationDefault);
+        duration.setPromptText("Duration in minutes");
+        Label error = new Label();
+        error.setStyle("-fx-text-fill: #b00020;");
+
+        GridPane fields = new GridPane();
+        fields.setHgap(10);
+        fields.setVgap(10);
+        fields.addRow(0, new Label("Cardio activity"), activity);
+        fields.addRow(1, new Label("Duration"), duration);
+        fields.add(error, 0, 2, 2, 1);
+        pane.setContent(fields);
+
+        Button ok = (Button) pane.lookupButton(ButtonType.OK);
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            try {
+                if (activity.getText().trim().isEmpty()) {
+                    throw new IllegalArgumentException("Cardio activity is required.");
+                }
+                double durationValue = WorkoutService.parsePositiveDurationMinutes(duration.getText());
+                dialog.setResult(new String[]{activity.getText().trim(),
+                        Double.toString(durationValue)});
+            } catch (IllegalArgumentException exception) {
+                error.setText(exception.getMessage());
+                event.consume();
+            }
+        });
+        dialog.setResultConverter(button -> button == ButtonType.OK ? dialog.getResult() : null);
         return dialog.showAndWait().orElse(null);
     }
 
