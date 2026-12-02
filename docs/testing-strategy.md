@@ -8,6 +8,12 @@ This document describes how to verify each functional requirement without coupli
 2. **Persistence integration tests** use the real JSON repository with a JUnit `@TempDir`. Each test receives a fresh directory, checks the files written and data reloaded, and lets JUnit remove the directory afterward. Never point tests at `%APPDATA%` or `~/.buff-stooges`.
 3. **UI acceptance checks** verify JavaFX navigation and user-visible behavior after the service tests pass. Keep a short manual checklist for each screen. Add automated UI tests only where stable test hooks make them reliable; do not put calculations or persistence rules exclusively in UI event handlers.
 
+### Profile JSON compatibility gate
+
+Treat the profile JSON as a versioned storage contract. A field addition, removal, rename, type change, default change, or semantic change requires a documented compatibility decision and normally a `dataVersion` increment. Defaulting a missing property only establishes that the new reader can read old JSON; it says nothing about whether an older application can read JSON written by the new release. Before shipping any schema change, add persistence tests with fixtures from the previous released format and verify the promised upgrade path, unknown/newer-version handling, data preservation, and no mutation of unsupported files. If downgrade is unsupported, document the limit and ensure a recovery path before writing the new format.
+
+The current `ProfileStore` binds JSON to `Profile` before checking `dataVersion`; unknown fields can therefore fail deserialization before the version policy runs. Future schema work must inspect the version before binding and return a clear unsupported-version outcome. Do not treat the current v2 format as proof that old v0.2 binaries can read newer profile files.
+
 Run the automated suite from the repository root:
 
 ```powershell
@@ -91,7 +97,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR9 coverage
 
-`CalorieTargetServiceTest` verifies target persistence, date-specific totals, the unset target behavior, strict 80%/120% boundaries, and the 2,401 kcal acceptance case. The target field is additive to profile JSON; absent values in existing v2 files default to 0, so the storage version remains 2.
+`CalorieTargetServiceTest` verifies target persistence, date-specific totals, the unset target behavior, strict 80%/120% boundaries, and the 2,401 kcal acceptance case. The target field was added while retaining dataVersion 2 because new code defaults it to 0 when absent. That only supports the new reader reading older JSON; older v0.2 binaries reject files written with this field. This is a documented compatibility gap and must not be treated as a general schema-evolution precedent.
 
 ### FR9 manual acceptance checklist
 

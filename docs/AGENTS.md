@@ -27,6 +27,15 @@ Treat the Markdown documents in `docs/` as the shared, evolving project summary 
 
 ## Working conventions
 
+### Persisted profile schema changes
+
+- Treat profile JSON as a public, versioned storage contract. Never assume that adding a field is backward-compatible just because the current reader supplies a default. Older application binaries may reject unknown fields, and a newer binary may interpret old files differently.
+- Any change to persisted fields, types, defaults, meaning, or required invariants must include an explicit compatibility decision before implementation. Increment `Profile.CURRENT_STORAGE_VERSION` for a schema change unless the team documents why the on-disk contract is unchanged; do not use a version bump as a substitute for testing compatibility.
+- Define the supported directions: whether the current app reads prior files, whether older app versions may read files written by the current app, and what happens on downgrade. If older binaries cannot read new files, document that limitation and preserve a recoverable backup/export path before writing the new format. Never silently overwrite or discard an unsupported profile.
+- Check the stored version before binding JSON to the current `Profile` class, so unsupported versions can be reported/skipped without Jackson failing first on unknown fields. Keep migration explicit, ordered, and safe to rerun or atomic.
+- Persistence tests for every schema change must use representative JSON fixtures from the previous released version and verify the chosen upgrade/downgrade behavior, preservation of user data, and that unsupported files remain unchanged. Include round-trip coverage for the new version and an unknown future version.
+- Review the matching version policy and test cases in `docs/testing-strategy.md`, and update `requirements.md` or the implementation record when the compatibility contract changes.
+
 - Project stack decision: Java implementation, JavaFX GUI, and Maven proposed for build/dependency management. Keep UI and business logic separable and maintain a clean-clone run path in the README.
 - Prefer the documented requirement ID and version in branch names, commits, tests, and notes when useful.
 - Create a dedicated feature branch for each functional requirement or focused feature before editing; include the requirement ID in the branch name when practical (for example, `feature/FR8-food-logging`). Keep concurrent requirement work in separate branches/worktrees so agents do not overwrite one another's in-progress changes. Request human review through the team's normal process; never commit directly to `main` unless the team explicitly directs you to.
