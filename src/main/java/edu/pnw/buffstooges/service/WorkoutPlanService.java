@@ -1,0 +1,108 @@
+package edu.pnw.buffstooges.service;
+
+import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.WorkoutPlan;
+import edu.pnw.buffstooges.storage.ProfileStore;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/** JavaFX-independent workout-plan rules and profile persistence. */
+public class WorkoutPlanService {
+    private final ProfileStore store;
+    private final ExerciseService exerciseService;
+
+    public WorkoutPlanService(ProfileStore store) {
+        this(store, new ExerciseService());
+    }
+
+    public WorkoutPlanService(ProfileStore store, ExerciseService exerciseService) {
+        this.store = Objects.requireNonNull(store, "store");
+        this.exerciseService = Objects.requireNonNull(exerciseService, "exerciseService");
+    }
+
+    public List<WorkoutPlan> listPlans(UUID profileId) throws IOException {
+        return List.copyOf(loadProfile(profileId).getWorkoutPlans());
+    }
+
+    public WorkoutPlan createPlan(UUID profileId, String name, List<String> exerciseNames) throws IOException {
+        Profile profile = loadProfile(profileId);
+        validateName(profile, name, null);
+        List<String> validatedExercises = validateExercises(exerciseNames);
+        WorkoutPlan plan = new WorkoutPlan(UUID.randomUUID(), name.trim(), validatedExercises);
+        profile.getWorkoutPlans().add(plan);
+        store.save(profile);
+        return plan;
+    }
+
+    public WorkoutPlan renamePlan(UUID profileId, UUID planId, String name) throws IOException {
+        Profile profile = loadProfile(profileId);
+        WorkoutPlan plan = findPlan(profile, planId);
+        validateName(profile, name, planId);
+        plan.setName(name.trim());
+        store.save(profile);
+        return plan;
+    }
+
+    public WorkoutPlan getPlan(UUID profileId, UUID planId) throws IOException {
+        return findPlan(loadProfile(profileId), planId);
+    }
+
+    public void deletePlan(UUID profileId, UUID planId) throws IOException {
+        Profile profile = loadProfile(profileId);
+        if (!profile.getWorkoutPlans().removeIf(plan -> plan.getId().equals(planId))) {
+            throw new IllegalArgumentException("Workout plan no longer exists.");
+        }
+        store.save(profile);
+    }
+
+    private Profile loadProfile(UUID profileId) throws IOException {
+        Objects.requireNonNull(profileId, "profileId");
+        return store.loadAll().stream()
+                .filter(profile -> profile.getId().equals(profileId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
+    }
+
+    private static WorkoutPlan findPlan(Profile profile, UUID planId) {
+        Objects.requireNonNull(planId, "planId");
+        return profile.getWorkoutPlans().stream()
+                .filter(plan -> plan.getId().equals(planId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Workout plan no longer exists."));
+    }
+
+    private void validateName(Profile profile, String name, UUID excludedPlanId) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Plan name is required.");
+        }
+        boolean duplicate = profile.getWorkoutPlans().stream()
+                .filter(plan -> excludedPlanId == null || !plan.getId().equals(excludedPlanId))
+                .anyMatch(plan -> plan.getName().equalsIgnoreCase(name.trim()));
+        if (duplicate) {
+            throw new IllegalArgumentException("Plan name must be unique.");
+        }
+    }
+
+    private List<String> validateExercises(List<String> exerciseNames) {
+        if (exerciseNames == null || exerciseNames.isEmpty()) {
+            throw new IllegalArgumentException("At least one exercise is required.");
+        }
+        List<String> validated = new ArrayList<>();
+        for (String name : exerciseNames) {
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("Exercise reference is required.");
+            }
+            validated.add(exerciseService.getAllExercises().stream()
+                    .filter(exercise -> exercise.getName().equalsIgnoreCase(name.trim()))
+                    .findFirst()
+                    .map(exercise -> exercise.getName())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Unknown exercise reference: " + name.trim())));
+        }
+        return validated;
+    }
+}

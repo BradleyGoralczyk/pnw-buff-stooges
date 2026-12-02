@@ -15,6 +15,7 @@ import edu.pnw.buffstooges.model.Exercise;
 import edu.pnw.buffstooges.model.FoodEntry;
 import edu.pnw.buffstooges.model.LiftingSet;
 import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.WorkoutPlan;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.service.CalorieTargetService;
@@ -25,6 +26,7 @@ import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.ProfileService;
 import edu.pnw.buffstooges.service.WorkoutService;
+import edu.pnw.buffstooges.service.WorkoutPlanService;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
@@ -43,6 +45,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -54,12 +58,16 @@ public class BuffStoogesApplication extends Application {
     private final ProfileService profileService = new ProfileService(profileStore);
     private final ExerciseService exerciseService = new ExerciseService();
     private final WorkoutService workoutService = new WorkoutService(profileStore);
+    private final WorkoutPlanService workoutPlanService = new WorkoutPlanService(profileStore);
     private final FoodEntryService foodEntryService = new FoodEntryService(profileStore);
     private final CalorieTargetService calorieTargetService = new CalorieTargetService(profileStore);
     private final DashboardService dashboardService = new DashboardService(calorieTargetService);
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
     private Profile activeProfile;
+
+    private record WorkoutPlanDialogResult(String name, List<String> exerciseNames) {
+    }
 
     @Override
     public void start(Stage stage) {
@@ -299,11 +307,13 @@ public class BuffStoogesApplication extends Application {
         Label note = new Label("Profile data is stored locally and kept separate from other profiles.");
         Button edit = new Button("Edit Profile");
         Button exerciseLibrary = new Button("Exercise Library");
+        Button workoutPlans = new Button("Workout Plans");
         Button workouts = new Button("Workouts");
         Button foodLog = new Button("Food Log");
         Button switchProfile = new Button("Switch Profile");
         edit.setOnAction(event -> showProfileForm(profile));
         exerciseLibrary.setOnAction(event -> showExerciseLibrary());
+        workoutPlans.setOnAction(event -> showWorkoutPlans());
         workouts.setOnAction(event -> showWorkouts());
         foodLog.setOnAction(event -> showFoodLog());
         switchProfile.setOnAction(event -> {
@@ -312,7 +322,7 @@ public class BuffStoogesApplication extends Application {
         });
         VBox content = new VBox(8, heading, details, bmi, today, macros, calories, warning,
                 streak, streakGuidance, note,
-                new HBox(10, edit, exerciseLibrary, workouts, foodLog, switchProfile));
+                new HBox(10, edit, exerciseLibrary, workoutPlans, workouts, foodLog, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(36));
         stage.setScene(new Scene(content, 760, 420));
@@ -518,6 +528,197 @@ public class BuffStoogesApplication extends Application {
         content.setPadding(new Insets(28));
         refresh.run();
         stage.setScene(new Scene(content, 560, 520));
+    }
+
+    private void showWorkoutPlans() {
+        Label heading = new Label("Workout Plans");
+        heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+
+        ListView<WorkoutPlan> plans = new ListView<>();
+        plans.setPrefHeight(180);
+        plans.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(WorkoutPlan plan, boolean empty) {
+                super.updateItem(plan, empty);
+                setText(empty || plan == null ? null : plan.getName());
+            }
+        });
+
+        TextArea exercises = new TextArea("Select a plan to view its ordered exercises.");
+        exercises.setEditable(false);
+        exercises.setWrapText(true);
+        exercises.setPrefHeight(180);
+
+        Runnable refresh = () -> {
+            try {
+                List<WorkoutPlan> values = workoutPlanService.listPlans(activeProfile.getId());
+                plans.setItems(FXCollections.observableArrayList(values));
+                if (!values.isEmpty() && plans.getSelectionModel().getSelectedItem() == null) {
+                    plans.getSelectionModel().select(0);
+                }
+                updatePlanDetails(plans, exercises);
+            } catch (IOException | IllegalArgumentException exception) {
+                showStorageError("Workout plans could not be loaded", exception);
+            }
+        };
+        plans.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldValue, selected) -> updatePlanDetails(plans, exercises));
+
+        Button create = new Button("Create");
+        create.setOnAction(event -> {
+            WorkoutPlanDialogResult result = showWorkoutPlanDialog();
+            if (result == null) return;
+            try {
+                workoutPlanService.createPlan(activeProfile.getId(),
+                        result.name(), result.exerciseNames());
+                refresh.run();
+            } catch (IOException exception) {
+                showStorageError("Workout plan could not be saved", exception);
+            } catch (IllegalArgumentException exception) {
+                showMessage(Alert.AlertType.WARNING, "Check plan details", exception.getMessage());
+            }
+        });
+
+        Button rename = new Button("Rename");
+        rename.setOnAction(event -> {
+            WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            TextInputDialog dialog = new TextInputDialog(selected.getName());
+            dialog.setTitle("Rename Workout Plan");
+            dialog.setHeaderText(null);
+            dialog.setContentText("Plan name");
+            dialog.showAndWait().ifPresent(name -> {
+                try {
+                    workoutPlanService.renamePlan(activeProfile.getId(), selected.getId(), name);
+                    refresh.run();
+                } catch (IOException exception) {
+                    showStorageError("Workout plan could not be renamed", exception);
+                } catch (IllegalArgumentException exception) {
+                    showMessage(Alert.AlertType.WARNING, "Check plan name", exception.getMessage());
+                }
+            });
+        });
+
+        Button delete = new Button("Delete");
+        delete.setOnAction(event -> {
+            WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Delete workout plan \"" + selected.getName() + "\"?",
+                    ButtonType.CANCEL, ButtonType.OK);
+            confirm.setTitle("Delete Workout Plan");
+            if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                try {
+                    workoutPlanService.deletePlan(activeProfile.getId(), selected.getId());
+                    refresh.run();
+                } catch (IOException exception) {
+                    showStorageError("Workout plan could not be deleted", exception);
+                } catch (IllegalArgumentException exception) {
+                    showMessage(Alert.AlertType.WARNING, "Workout plan unavailable", exception.getMessage());
+                }
+            }
+        });
+
+        Button back = new Button("Back");
+        back.setOnAction(event -> showActiveProfile());
+        VBox content = new VBox(12, heading, plans, exercises,
+                new HBox(10, create, rename, delete, back));
+        content.setPadding(new Insets(24));
+        refresh.run();
+        stage.setScene(new Scene(content, 600, 520));
+    }
+
+    private void updatePlanDetails(ListView<WorkoutPlan> plans, TextArea exercises) {
+        WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            exercises.setText("Select a plan to view its ordered exercises.");
+            return;
+        }
+        StringBuilder text = new StringBuilder(selected.getName()).append("\n");
+        for (int index = 0; index < selected.getExerciseNames().size(); index++) {
+            text.append(index + 1).append(". ").append(selected.getExerciseNames().get(index)).append("\n");
+        }
+        exercises.setText(text.toString());
+    }
+
+    private WorkoutPlanDialogResult showWorkoutPlanDialog() {
+        Dialog<WorkoutPlanDialogResult> dialog = new Dialog<>();
+        dialog.setTitle("Create Workout Plan");
+        dialog.setHeaderText(null);
+        DialogPane pane = dialog.getDialogPane();
+        pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField name = new TextField();
+        name.setPromptText("Plan name");
+        ListView<Exercise> available = new ListView<>(
+                FXCollections.observableArrayList(exerciseService.getAllExercises()));
+        available.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        available.setPrefHeight(220);
+        available.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Exercise exercise, boolean empty) {
+                super.updateItem(exercise, empty);
+                setText(empty || exercise == null ? null : exercise.getName());
+            }
+        });
+        ListView<String> ordered = new ListView<>();
+        ordered.setPrefHeight(220);
+
+        Button add = new Button("Add");
+        add.setOnAction(event -> {
+            for (Exercise exercise : available.getSelectionModel().getSelectedItems()) {
+                ordered.getItems().add(exercise.getName());
+            }
+        });
+        Button remove = new Button("Remove");
+        remove.setOnAction(event -> {
+            String selected = ordered.getSelectionModel().getSelectedItem();
+            if (selected != null) ordered.getItems().remove(selected);
+        });
+        Button up = new Button("Up");
+        up.setOnAction(event -> movePlanExercise(ordered, -1));
+        Button down = new Button("Down");
+        down.setOnAction(event -> movePlanExercise(ordered, 1));
+        Label error = new Label();
+        error.setStyle("-fx-text-fill: #b00020;");
+
+        GridPane fields = new GridPane();
+        fields.setHgap(12);
+        fields.setVgap(10);
+        fields.add(new Label("Plan name"), 0, 0);
+        fields.add(name, 1, 0);
+        fields.add(new Label("Exercise library"), 0, 1);
+        fields.add(available, 0, 2);
+        VBox orderedPane = new VBox(8, new Label("Ordered exercises"), ordered,
+                new HBox(8, add, remove, up, down));
+        fields.add(orderedPane, 1, 1, 1, 2);
+        fields.add(error, 0, 3, 2, 1);
+        pane.setContent(fields);
+
+        Button ok = (Button) pane.lookupButton(ButtonType.OK);
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            if (name.getText().trim().isEmpty()) {
+                error.setText("Plan name is required.");
+                event.consume();
+            } else if (ordered.getItems().isEmpty()) {
+                error.setText("At least one exercise is required.");
+                event.consume();
+            } else {
+                dialog.setResult(new WorkoutPlanDialogResult(name.getText().trim(),
+                        new ArrayList<>(ordered.getItems())));
+            }
+        });
+        dialog.setResultConverter(button -> button == ButtonType.OK ? dialog.getResult() : null);
+        return dialog.showAndWait().orElse(null);
+    }
+
+    private static void movePlanExercise(ListView<String> ordered, int offset) {
+        int index = ordered.getSelectionModel().getSelectedIndex();
+        int destination = index + offset;
+        if (index < 0 || destination < 0 || destination >= ordered.getItems().size()) return;
+        String exercise = ordered.getItems().remove(index);
+        ordered.getItems().add(destination, exercise);
+        ordered.getSelectionModel().select(destination);
     }
 
     private void showWorkouts() {

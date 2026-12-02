@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** A locally stored user and the data owned by that user. */
 public class Profile {
-    public static final int CURRENT_STORAGE_VERSION = 2;
+    public static final int CURRENT_STORAGE_VERSION = 3;
 
     // Missing dataVersion is invalid; automatic migration is deferred until the model stabilizes.
     private int dataVersion;
@@ -21,6 +21,7 @@ public class Profile {
     private UnitPreference preferredUnits;
     private List<WorkoutSession> workoutSessions = new ArrayList<>();
     private List<FoodEntry> foodEntries = new ArrayList<>();
+    private List<WorkoutPlan> workoutPlans = new ArrayList<>();
     private BigDecimal dailyCalorieTarget = BigDecimal.ZERO;
 
     public Profile() {
@@ -61,6 +62,10 @@ public class Profile {
     public void setWorkoutSessions(List<WorkoutSession> workoutSessions) { this.workoutSessions = workoutSessions; }
     public List<FoodEntry> getFoodEntries() { return foodEntries; }
     public void setFoodEntries(List<FoodEntry> foodEntries) { this.foodEntries = foodEntries; }
+    public List<WorkoutPlan> getWorkoutPlans() { return workoutPlans; }
+    public void setWorkoutPlans(List<WorkoutPlan> workoutPlans) {
+        this.workoutPlans = workoutPlans == null ? new ArrayList<>() : workoutPlans;
+    }
     public BigDecimal getDailyCalorieTarget() { return dailyCalorieTarget; }
     public void setDailyCalorieTarget(BigDecimal dailyCalorieTarget) { this.dailyCalorieTarget = dailyCalorieTarget; }
 
