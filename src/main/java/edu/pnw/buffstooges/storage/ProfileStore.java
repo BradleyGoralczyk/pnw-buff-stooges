@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import edu.pnw.buffstooges.model.Profile;
 
@@ -12,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -44,8 +44,7 @@ public class ProfileStore {
                 if (dataVersion == null || dataVersion != Profile.CURRENT_STORAGE_VERSION) {
                     continue;
                 }
-                JsonNode root = mapper.readTree(file.toFile());
-                Profile profile = mapper.treeToValue(root, Profile.class);
+                Profile profile = mapper.readValue(file.toFile(), Profile.class);
                 if (profile.getId() == null) {
                     throw new IOException("Profile file is missing its identifier: " + file.getFileName());
                 }
