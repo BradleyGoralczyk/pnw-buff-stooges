@@ -20,6 +20,8 @@ import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.CalorieTargetService;
+import edu.pnw.buffstooges.service.DashboardService;
+import edu.pnw.buffstooges.service.DashboardSnapshot;
 import edu.pnw.buffstooges.service.ProfileService;
 import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.storage.ProfileStore;
@@ -53,6 +55,7 @@ public class BuffStoogesApplication extends Application {
     private final WorkoutService workoutService = new WorkoutService(profileStore);
     private final FoodEntryService foodEntryService = new FoodEntryService(profileStore);
     private final CalorieTargetService calorieTargetService = new CalorieTargetService(profileStore);
+    private final DashboardService dashboardService = new DashboardService(calorieTargetService);
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
     private Profile activeProfile;
@@ -229,7 +232,8 @@ public class BuffStoogesApplication extends Application {
 
     private void showActiveProfile() {
         Profile profile = activeProfile;
-        Label heading = new Label("Welcome, " + profile.getName());
+        DashboardSnapshot dashboard = dashboardService.getDashboard(profile);
+        Label heading = new Label("Dashboard - " + profile.getName());
         heading.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
         boolean metric = profile.getPreferredUnits() == Profile.UnitPreference.METRIC;
         double displayedHeight = ProfileService.convertHeight(profile.getHeightCentimeters(),
@@ -241,6 +245,28 @@ public class BuffStoogesApplication extends Application {
                 : String.format(Locale.ROOT, "Height: %.1f in   |   Weight: %.1f lb", displayedHeight, displayedWeight);
         Label details = new Label(profile.getSex() + "   |   " + profile.getPreferredUnits() + "\n" + measurement);
         details.setStyle("-fx-font-size: 15px;");
+        Label today = new Label("Today (" + dashboard.date() + ")");
+        today.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+        Label macros = new Label(String.format(Locale.ROOT,
+                "Carbohydrates: %.1fg   |   Protein: %.1fg   |   Fat: %.1fg",
+                dashboard.carbohydrates(), dashboard.protein(), dashboard.fat()));
+        Label calories = new Label(String.format(Locale.ROOT, "Calories: %s kcal  |  Daily target: %s kcal",
+                dashboard.calories().stripTrailingZeros().toPlainString(),
+                dashboard.calorieTarget().stripTrailingZeros().toPlainString()));
+        String warningText = switch (dashboard.calorieWarning()) {
+            case UNDER -> "Calorie warning: today's total is below 80% of your daily target.";
+            case OVER -> "Calorie warning: today's total is above 120% of your daily target.";
+            case WITHIN -> "No calorie warning.";
+        };
+        Label warning = new Label(warningText);
+        warning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
+        String streakText = dashboard.newUser()
+                ? "No workouts logged yet. Complete a workout to start a streak."
+                : dashboard.workoutStreak() == 1
+                        ? "Current streak: 1 week"
+                        : "Current streak: " + dashboard.workoutStreak() + " weeks";
+        Label streak = new Label(streakText);
+        streak.setStyle("-fx-font-size: 15px;");
         Label note = new Label("Profile data is stored locally and kept separate from other profiles.");
         Button edit = new Button("Edit Profile");
         Button exerciseLibrary = new Button("Exercise Library");
@@ -255,11 +281,11 @@ public class BuffStoogesApplication extends Application {
             activeProfile = null;
             showProfilePicker();
         });
-        VBox content = new VBox(18, heading, details, note,
+        VBox content = new VBox(14, heading, details, today, macros, calories, warning, streak, note,
                 new HBox(10, edit, exerciseLibrary, workouts, foodLog, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(36));
-        stage.setScene(new Scene(content, 760, 300));
+        stage.setScene(new Scene(content, 760, 420));
     }
 
     private void showFoodLog() {

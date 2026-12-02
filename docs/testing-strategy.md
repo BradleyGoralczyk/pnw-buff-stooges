@@ -104,3 +104,17 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Clear the target field in either editor, save, and confirm it defaults to 0 and appears empty when reopened.
 - [ ] Save, edit, and delete today's food entries and confirm the displayed total and warning update each time.
 - [ ] Edit the profile, return to Food Log, and confirm the target is retained.
+
+## Current FR14 coverage
+
+`DashboardServiceTest` exercises the dashboard as a JavaFX-independent aggregation. It verifies exact today's carbohydrate, protein, fat, and calorie totals; excludes entries from previous dates; applies the strict calorie warning; shows new-user streak state; counts consecutive Monday-Sunday workout weeks; and stops the streak at the first empty week.
+
+### FR14 manual acceptance checklist
+
+- [ ] Select a profile and confirm the dashboard opens with today's date.
+- [ ] Add or edit food entries for today and confirm carbohydrate, protein, fat, and calorie totals update exactly.
+- [ ] Confirm calories and the daily target are shown together and the warning follows the strict 80%/120% boundaries.
+- [ ] With no workouts, confirm the dashboard explains that there are no workouts rather than showing a streak number.
+- [ ] Log workouts in consecutive calendar weeks and confirm the dashboard shows the matching current streak.
+- [ ] Leave one calendar week empty before at least one older workout and confirm the dashboard stops the streak there.
+- [ ] Restart the application and confirm the dashboard reloads saved food and workout data for the selected profile.
