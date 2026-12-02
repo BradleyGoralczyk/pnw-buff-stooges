@@ -261,10 +261,12 @@ public class BuffStoogesApplication extends Application {
         Label warning = new Label(warningText);
         warning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
         String streakText = dashboard.newUser()
-                ? "No workouts logged yet. Complete a workout to start a streak."
-                : dashboard.workoutStreak() == 1
-                        ? "Current streak: 1 week"
-                        : "Current streak: " + dashboard.workoutStreak() + " weeks";
+                ? "No workouts logged yet. Log workouts with no more than one rest day between them to build a daily streak."
+                : dashboard.streakLost()
+                        ? "Your streak was lost after two days without a workout. Log a workout to start a new streak."
+                        : dashboard.workoutStreak() == 1
+                                ? "Current streak: 1 workout day"
+                                : "Current streak: " + dashboard.workoutStreak() + " workout days";
         Label streak = new Label(streakText);
         streak.setStyle("-fx-font-size: 15px;");
         Label note = new Label("Profile data is stored locally and kept separate from other profiles.");

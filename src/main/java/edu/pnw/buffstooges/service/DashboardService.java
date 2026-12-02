@@ -48,9 +48,9 @@ public class DashboardService {
         BigDecimal target = profile.getDailyCalorieTarget();
         CalorieTargetService.WarningState warning =
                 calorieTargetService.classify(target, calories);
-        int streak = streakCalculator.calculate(profile, date);
+        StreakCalculator.StreakState streak = streakCalculator.calculateState(profile, date);
         boolean newUser = profile.getWorkoutSessions().isEmpty();
         return new DashboardSnapshot(date, carbohydrates, protein, fat, calories, target,
-                warning, streak, newUser);
+                warning, streak.days(), streak.lost(), newUser);
     }
 }

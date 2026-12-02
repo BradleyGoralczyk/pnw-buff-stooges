@@ -50,6 +50,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 ## Requirements and project records
 
 - [Requirements summary](docs/requirements.md)
+- [SRS reference edition](docs/SRS-reference.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [Testing strategy](docs/testing-strategy.md)
 - [AI prompt log](docs/ai-prompt-log.md)
@@ -69,8 +70,8 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR9 | Set a daily calorie target and show an inline warning when today's intake is strictly more than 20% above or below it. | v0.3 |
 | FR10 | Show a recommended daily protein range based on body weight and training volume. | Planned |
 | FR11 | Sort and filter muscle groups using logged workout history. | Planned |
-| FR12 | Track consecutive calendar weeks with at least one workout. | Planned |
+| FR12 | Track daily workout streaks, allowing one rest day and resetting after two consecutive non-workout days. | v0.3 |
 | FR13 | Display the past 12 months of workouts in a calendar grid. | Planned |
-| FR14 | Dashboard with today's macros, calories versus target, warning, and workout streak. | v0.3 |
+| FR14 | Dashboard with today's macros, calories versus target, warning, and daily workout streak or loss message. | v0.3 |
 | FR15 | Reject nonnumeric, zero, and negative profile/workout measurements; reject negative food calories/macros and name invalid fields. | v0.1-v0.2 |
 | FR16 | Automatically save each profile's data to its own JSON file. | v0.1 |
