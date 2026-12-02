@@ -1,0 +1,56 @@
+package edu.pnw.buffstooges.service;
+
+import edu.pnw.buffstooges.model.FoodEntry;
+import edu.pnw.buffstooges.model.Profile;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Objects;
+
+/** JavaFX-independent dashboard aggregation for today's foods and workout streak. */
+public class DashboardService {
+    private final CalorieTargetService calorieTargetService;
+    private final StreakCalculator streakCalculator;
+    private final Clock clock;
+
+    public DashboardService(CalorieTargetService calorieTargetService) {
+        this(calorieTargetService, Clock.systemDefaultZone());
+    }
+
+    public DashboardService(CalorieTargetService calorieTargetService, Clock clock) {
+        this.calorieTargetService = Objects.requireNonNull(calorieTargetService, "calorieTargetService");
+        this.streakCalculator = new StreakCalculator();
+        this.clock = Objects.requireNonNull(clock, "clock");
+    }
+
+    public DashboardSnapshot getDashboard(Profile profile) {
+        return getDashboard(profile, LocalDate.now(clock));
+    }
+
+    public DashboardSnapshot getDashboard(Profile profile, LocalDate date) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(date, "date");
+
+        BigDecimal carbohydrates = BigDecimal.ZERO;
+        BigDecimal protein = BigDecimal.ZERO;
+        BigDecimal fat = BigDecimal.ZERO;
+        BigDecimal calories = BigDecimal.ZERO;
+        for (FoodEntry entry : profile.getFoodEntries()) {
+            if (entry.date().equals(date)) {
+                carbohydrates = carbohydrates.add(entry.carbohydrates());
+                protein = protein.add(entry.protein());
+                fat = fat.add(entry.fat());
+                calories = calories.add(entry.calories());
+            }
+        }
+
+        BigDecimal target = profile.getDailyCalorieTarget();
+        CalorieTargetService.WarningState warning =
+                calorieTargetService.classify(target, calories);
+        int streak = streakCalculator.calculate(profile, date);
+        boolean newUser = profile.getWorkoutSessions().isEmpty();
+        return new DashboardSnapshot(date, carbohydrates, protein, fat, calories, target,
+                warning, streak, newUser);
+    }
+}
