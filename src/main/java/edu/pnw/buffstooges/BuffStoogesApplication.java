@@ -209,9 +209,17 @@ public class BuffStoogesApplication extends Application {
                         : profileService.createProfile(name.getText(), sex.getValue(), heightCentimeters,
                                 weightKilograms, units.getValue(), parsedCalorieTarget);
                 if (editing) {
-                    profiles.set(profiles.indexOf(existing), saved);
-                    if (activeProfile != null && activeProfile.getId().equals(saved.getId())) activeProfile = saved;
-                    showProfilePicker();
+                    int profileIndex = indexOfProfile(saved.getId());
+                    if (profileIndex >= 0) profiles.set(profileIndex, saved);
+                    else profiles.add(saved);
+                    boolean editingActiveProfile = activeProfile != null
+                            && activeProfile.getId().equals(saved.getId());
+                    if (editingActiveProfile) {
+                        activeProfile = saved;
+                        showActiveProfile();
+                    } else {
+                        showProfilePicker();
+                    }
                 } else {
                     profiles.add(saved);
                     activeProfile = saved;
@@ -228,6 +236,13 @@ public class BuffStoogesApplication extends Application {
         VBox content = new VBox(20, heading, fields, actions);
         content.setPadding(new Insets(30));
         stage.setScene(new Scene(content, 540, 460));
+    }
+
+    private int indexOfProfile(java.util.UUID profileId) {
+        for (int index = 0; index < profiles.size(); index++) {
+            if (profiles.get(index).getId().equals(profileId)) return index;
+        }
+        return -1;
     }
 
     private void showActiveProfile() {

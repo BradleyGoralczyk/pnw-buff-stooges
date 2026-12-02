@@ -121,3 +121,4 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Log a workout after a lost streak and confirm a new streak starts at one workout day.
 - [ ] Finish a workout, return to the dashboard, and confirm the streak reflects it immediately without switching profiles or restarting.
 - [ ] Restart the application and confirm the dashboard reloads saved food and workout data for the selected profile.
+- [ ] Open **Edit Profile** from the dashboard, change the name or calorie target, save, and confirm the dashboard returns without an exception and the change persists when the profile is reopened from the picker.
