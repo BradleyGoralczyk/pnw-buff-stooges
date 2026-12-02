@@ -12,7 +12,7 @@ This document describes how to verify each functional requirement without coupli
 
 Treat the profile JSON as a versioned storage contract. A field addition, removal, rename, type change, default change, or semantic change requires a documented compatibility decision and normally a `dataVersion` increment. Defaulting a missing property only establishes that the new reader can read old JSON; it says nothing about whether an older application can read JSON written by the new release. Before shipping any schema change, add persistence tests with fixtures from the previous released format and verify the promised upgrade path, unknown/newer-version handling, data preservation, and no mutation of unsupported files. If downgrade is unsupported, document the limit and ensure a recovery path before writing the new format.
 
-The current `ProfileStore` binds JSON to `Profile` before checking `dataVersion`; unknown fields can therefore fail deserialization before the version policy runs. Future schema work must inspect the version before binding and return a clear unsupported-version outcome. Do not treat the current v2 format as proof that old v0.2 binaries can read newer profile files.
+`ProfileStore` scans the JSON root with a streaming parser to read `dataVersion` before binding it to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged, even if they contain fields unknown to the current model. The regression test places `dataVersion` after an unknown field to ensure the loader does not rely on property order.
 
 Run the automated suite from the repository root:
 
