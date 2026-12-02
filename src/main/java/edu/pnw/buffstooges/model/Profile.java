@@ -1,9 +1,9 @@
 package edu.pnw.buffstooges.model;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.math.BigDecimal;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

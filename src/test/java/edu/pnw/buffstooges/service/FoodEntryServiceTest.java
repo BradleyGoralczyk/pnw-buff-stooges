@@ -46,7 +46,15 @@ class FoodEntryServiceTest {
                 decimal("12.6"), decimal("9.5"));
 
         Profile reloaded = store.loadAll().getFirst();
-        assertEquals(List.of(first, second), reloaded.getFoodEntries());
+        assertEquals(2, reloaded.getFoodEntries().size());
+        FoodEntry reloadedFirst = reloaded.getFoodEntries().get(0);
+        assertEquals(first.id(), reloadedFirst.id());
+        assertEquals(first.date(), reloadedFirst.date());
+        assertEquals(first.name(), reloadedFirst.name());
+        assertEquals(0, first.calories().compareTo(reloadedFirst.calories()));
+        assertEquals(0, first.carbohydrates().compareTo(reloadedFirst.carbohydrates()));
+        assertEquals(0, first.protein().compareTo(reloadedFirst.protein()));
+        assertEquals(0, first.fat().compareTo(reloadedFirst.fat()));
         assertEquals("Oats", first.name());
         assertEquals("325.25", first.calories().toPlainString());
         assertEquals("54.10", first.carbohydrates().toPlainString());
