@@ -65,7 +65,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR4 | Start and finish workouts; add, edit, and delete lifting sets and cardio entries. | v0.1 |
 | FR5 | Adjustable rest timer with visual and audio alert. | Planned |
 | FR6 | Hydration reminder every 20 minutes during an active workout. | Planned |
-| FR7 | Calculate BMI and show its category. | Planned |
+| FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v1.0 (early) |
 | FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
 | FR9 | Set a daily calorie target and show an inline warning when today's intake is strictly more than 20% above or below it. | v0.3 |
 | FR10 | Show a recommended daily protein range based on body weight and training volume. | Planned |
