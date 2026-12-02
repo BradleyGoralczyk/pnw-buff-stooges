@@ -32,7 +32,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR4 | Workout-session service: start/finish timestamps and type; add/edit/delete lifting sets and cardio time; verify set weight conversion/storage in kilograms. Inject a `Clock` for date/time cases. |
 | FR5 | Rest-timer state/calculation separate from audio and JavaFX: test default and adjusted duration, pause/resume/reset if supported, and exact zero transition with a fake clock/scheduler. Verify alert adapter separately. |
 | FR6 | Reminder scheduler/state service: verify a reminder at each 20-minute interval only while a workout is active; use a fake clock/scheduler and a recording notifier. |
-| FR7 | Pure BMI calculator: metric and imperial reference cases, one-decimal rounding, and documented category boundaries. Keep the SRS category ambiguity visible until the team resolves it. |
+| FR7 | `BmiCalculator`: metric and imperial-equivalent reference cases, one-decimal formatting, positive finite measurements, and category boundary tests. The implementation uses obese at BMI 30 or above pending team confirmation of the SRS's apparent typo. |
 | FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
 | FR9 | `CalorieTargetService`: persist a nonnegative daily target, total calories for a date, keep zero target unset, suppress warnings at exact 80%/120% boundaries, and warn strictly outside them. Verify saved food entries affect the next calculation. |
 | FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
@@ -110,6 +110,18 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Clear the target field in either editor, save, and confirm it defaults to 0 and appears empty when reopened.
 - [ ] Save, edit, and delete today's food entries and confirm the displayed total and warning update each time.
 - [ ] Edit the profile, return to Food Log, and confirm the target is retained.
+
+## Current FR7 coverage
+
+`BmiCalculatorTest` verifies metric calculations, equivalent imperial profile measurements, one-decimal display, positive finite input validation, and every category boundary. FR7 reads the profile's canonical centimeter/kilogram measurements and presents the result on the dashboard; it does not change persisted profile data.
+
+### FR7 manual acceptance checklist
+
+- [ ] Open the dashboard for a profile with known height and weight; confirm BMI appears to one decimal place with a category.
+- [ ] Edit the profile height or weight, save, and confirm the dashboard BMI updates.
+- [ ] Switch preferred units and confirm the BMI remains the same because the underlying measurements are unchanged.
+- [ ] Check values around BMI 18.5, 25, and 30; confirm categories change at the documented boundaries.
+- [ ] Confirm the dashboard layout remains usable at the default window size.
 
 ## Current FR14 coverage
 

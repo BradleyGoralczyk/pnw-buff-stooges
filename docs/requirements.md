@@ -66,7 +66,7 @@ The class diagram and two sequence diagrams in the SRS express an earlier design
 
 Clarify these SRS inconsistencies rather than silently coding an interpretation:
 
-- The BMI category table lists underweight below 18.5, normal 18.5 to 25, overweight 25 to 30, and obese 50 and above. This leaves BMI values from 30 to 50 unspecified and appears likely to contain a typo. Confirm the intended boundary; NFR5 also requires comparison against a reference calculator.
+- The BMI category table lists underweight below 18.5, normal 18.5 to 25, overweight 25 to 30, and obese 50 and above. This leaves BMI values from 30 to 50 unspecified and appears likely to contain a typo. FR7 implementation treats 25 as the inclusive upper bound for normal and uses the conventional obese threshold of 30 or above; these are explicit working interpretations pending team confirmation. NFR5's 20-case reference comparison remains a release validation item.
 - US4 refers to NFR9, although the no-instructions first-use target is NFR8; NFR9 is field naming in validation errors.
 - Phase 3.2 handout says due Dec. 3, 2026; this SRS says Dec. 5, 2026. Use the earlier deadline pending instructor/course-site clarification.
 - The SRS says “Java (or the final language choice)” in NFR1 despite earlier Java-only phrasing. The team resolved this on 2026-11-30: use Java. JavaFX is selected as the GUI framework; Maven is the proposed build/dependency tool for straightforward VS Code support.
