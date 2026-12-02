@@ -192,16 +192,15 @@ class ProfileServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1", ""})
-    void skipsOutdatedProfileFormatWithoutChangingItsFile(String version) throws IOException {
+    @ValueSource(strings = {"1", "3", ""})
+    void skipsUnsupportedProfileFormatBeforeBindingUnknownFields(String version) throws IOException {
         Profile supported = service.createProfile("Current", Profile.Sex.MALE, 180, 80,
                 Profile.UnitPreference.METRIC);
         UUID legacyId = UUID.randomUUID();
         Path legacyFile = temporaryDirectory.resolve(legacyId + ".json");
-        String versionProperty = version.isBlank() ? "" : "\"dataVersion\": " + version + ",\n";
+        String versionProperty = version.isBlank() ? "" : ",\n  \"dataVersion\": " + version;
         Files.writeString(legacyFile, """
                 {
-                  %s
                   "id": "%s",
                   "name": "Legacy",
                   "sex": "MALE",
@@ -209,9 +208,10 @@ class ProfileServiceTest {
                   "weight": 180.0,
                   "preferredUnits": "IMPERIAL",
                   "workoutSessions": [],
-                  "foodEntries": []
+                  "foodEntries": [],
+                  "workoutPlans": []%s
                 }
-                """.formatted(versionProperty, legacyId));
+                """.formatted(legacyId, versionProperty));
         String originalJson = Files.readString(legacyFile);
 
         assertEquals(List.of(supported.getId()), service.listProfiles().stream().map(Profile::getId).toList());

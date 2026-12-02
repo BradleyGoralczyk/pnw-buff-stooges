@@ -2,6 +2,8 @@ package edu.pnw.buffstooges.storage;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import edu.pnw.buffstooges.model.Profile;
 
@@ -38,17 +40,38 @@ public class ProfileStore {
         try (Stream<Path> files = Files.list(directory)) {
             for (Path file : files.filter(path -> path.getFileName().toString().endsWith(".json"))
                     .sorted(Comparator.comparing(path -> path.getFileName().toString())).toList()) {
+                Integer dataVersion = readDataVersion(file);
+                if (dataVersion == null || dataVersion != Profile.CURRENT_STORAGE_VERSION) {
+                    continue;
+                }
                 Profile profile = mapper.readValue(file.toFile(), Profile.class);
                 if (profile.getId() == null) {
                     throw new IOException("Profile file is missing its identifier: " + file.getFileName());
-                }
-                if (profile.getDataVersion() != Profile.CURRENT_STORAGE_VERSION) {
-                    continue;
                 }
                 profiles.add(profile);
             }
         }
         return profiles;
+    }
+
+    private Integer readDataVersion(Path file) throws IOException {
+        try (JsonParser parser = mapper.getFactory().createParser(file.toFile())) {
+            if (parser.nextToken() != JsonToken.START_OBJECT) {
+                throw new IOException("Profile file is not a JSON object: " + file.getFileName());
+            }
+            while (parser.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = parser.currentName();
+                JsonToken valueToken = parser.nextToken();
+                if (valueToken == null) {
+                    break;
+                }
+                if ("dataVersion".equals(fieldName)) {
+                    return valueToken == JsonToken.VALUE_NUMBER_INT ? parser.getIntValue() : null;
+                }
+                parser.skipChildren();
+            }
+            return null;
+        }
     }
 
     public void save(Profile profile) throws IOException {
