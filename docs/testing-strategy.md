@@ -119,4 +119,5 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Confirm a workout yesterday still leaves the streak active today, even if no workout is logged today.
 - [ ] Leave two consecutive days without a workout and confirm the streak is zero and the dashboard says it was lost.
 - [ ] Log a workout after a lost streak and confirm a new streak starts at one workout day.
+- [ ] Finish a workout, return to the dashboard, and confirm the streak reflects it immediately without switching profiles or restarting.
 - [ ] Restart the application and confirm the dashboard reloads saved food and workout data for the selected profile.

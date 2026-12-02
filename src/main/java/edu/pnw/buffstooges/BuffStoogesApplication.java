@@ -17,11 +17,11 @@ import edu.pnw.buffstooges.model.LiftingSet;
 import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
-import edu.pnw.buffstooges.service.ExerciseService;
-import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.CalorieTargetService;
 import edu.pnw.buffstooges.service.DashboardService;
 import edu.pnw.buffstooges.service.DashboardSnapshot;
+import edu.pnw.buffstooges.service.ExerciseService;
+import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.ProfileService;
 import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.storage.ProfileStore;
@@ -260,15 +260,23 @@ public class BuffStoogesApplication extends Application {
         };
         Label warning = new Label(warningText);
         warning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
-        String streakText = dashboard.newUser()
-                ? "No workouts logged yet. Log workouts with no more than one rest day between them to build a daily streak."
+        String streakStatus = dashboard.newUser()
+                ? "No workouts logged yet."
                 : dashboard.streakLost()
-                        ? "Your streak was lost after two days without a workout. Log a workout to start a new streak."
+                        ? "Your streak was lost after two days without a workout."
                         : dashboard.workoutStreak() == 1
-                                ? "Current streak: 1 workout day"
-                                : "Current streak: " + dashboard.workoutStreak() + " workout days";
-        Label streak = new Label(streakText);
-        streak.setStyle("-fx-font-size: 15px;");
+                                ? "Current streak: 1 workout day."
+                                : "Current streak: " + dashboard.workoutStreak() + " workout days.";
+        String streakNextStep = dashboard.newUser()
+                ? "Log workouts with no more than one rest day between them to build a daily streak."
+                : dashboard.streakLost()
+                        ? "Log a workout to start a new streak."
+                        : "Log workouts with no more than one rest day between them to keep it up!";
+        Label streak = new Label(streakStatus);
+        streak.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        Label streakGuidance = new Label(streakNextStep);
+        streakGuidance.setWrapText(true);
+        streakGuidance.setMaxWidth(680);
         Label note = new Label("Profile data is stored locally and kept separate from other profiles.");
         Button edit = new Button("Edit Profile");
         Button exerciseLibrary = new Button("Exercise Library");
@@ -283,7 +291,8 @@ public class BuffStoogesApplication extends Application {
             activeProfile = null;
             showProfilePicker();
         });
-        VBox content = new VBox(14, heading, details, today, macros, calories, warning, streak, note,
+        VBox content = new VBox(8, heading, details, today, macros, calories, warning,
+                streak, streakGuidance, note,
                 new HBox(10, edit, exerciseLibrary, workouts, foodLog, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(36));
@@ -613,6 +622,8 @@ public class BuffStoogesApplication extends Application {
                 } else {
                     workoutService.finishSession(activeProfile.getId(), active.getId());
                 }
+                activeProfile = profileService.selectProfile(activeProfile.getId())
+                        .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
                 refreshSessions.run();
             } catch (IOException exception) {
                 showStorageError("Workout could not be updated", exception);
