@@ -111,6 +111,27 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Save, edit, and delete today's food entries and confirm the displayed total and warning update each time.
 - [ ] Edit the profile, return to Food Log, and confirm the target is retained.
 
+## Current FR3 coverage
+
+`WorkoutPlanServiceTest` runs with JUnit Jupiter through Maven Surefire and a temporary profile store. It verifies named plan create/retrieve/rename/delete operations, ordered exercise names after profile reload, unique names, required plan names, required and valid library exercise references, and missing plan IDs.
+
+`ProfileServiceTest` also verifies the v2-to-v3 profile-format migration, including an empty plan list after upgrade, a preserved `.v2.bak` recovery file, and skipping an unknown future format without changing or binding that file.
+
+### FR3 manual acceptance checklist
+
+- [ ] Select a profile and open **Workout Plans**.
+- [ ] Create a named plan, add multiple library exercises, reorder them, and confirm the plan saves.
+- [ ] Select the plan and confirm it displays its exercises in the saved order.
+- [ ] Rename the plan and confirm the new name appears after leaving and reopening it.
+- [ ] Try a blank plan name or create a plan with no exercises; confirm the screen identifies the offending field and no plan is saved.
+- [ ] Delete a plan and confirm it is removed without affecting workout sessions or other plans.
+- [ ] Restart the application and confirm saved plans remain with the selected profile.
+- [ ] Confirm plans owned by one profile do not appear while another profile is active.
+
+## Profile JSON v3 compatibility decision
+
+FR3 adds profile-owned `workoutPlans` data. The current profile format is therefore version 3. Current code reads supported v2 files, creates an empty workout-plan list, preserves the original v2 JSON in a `.v2.bak` file, and atomically rewrites the profile as v3. Missing and unknown-future versions are skipped before JSON binding and remain unchanged. Older v2 binaries cannot reliably read v3 files because strict Jackson binding rejects the new `workoutPlans` field and v3 profile data should not be assumed forward-compatible. A v2 backup is retained for recovery, but automatic downgrade is not supported.
+
 ## Current FR7 coverage
 
 `BmiCalculatorTest` verifies metric calculations, equivalent imperial profile measurements, one-decimal display, positive finite input validation, and every category boundary. FR7 reads the profile's canonical centimeter/kilogram measurements and presents the result on the dashboard; it does not change persisted profile data.

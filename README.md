@@ -61,7 +61,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 |---|---|---|
 | FR1 | Create, select, edit, and delete profiles with separate profile-owned data. | v0.1 |
 | FR2 | Search the built-in exercise library by muscle group and view exercise details. | v0.1 |
-| FR3 | Create reusable named workout plans from ordered library exercises. | Planned |
+| FR3 | Create reusable named workout plans from ordered library exercises. | v1.0 |
 | FR4 | Start and finish workouts; add, edit, and delete lifting sets and cardio entries. | v0.1 |
 | FR5 | Adjustable rest timer with visual and audio alert. | Planned |
 | FR6 | Hydration reminder every 20 minutes during an active workout. | Planned |

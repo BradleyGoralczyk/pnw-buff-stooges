@@ -218,4 +218,60 @@ class ProfileServiceTest {
         assertTrue(service.selectProfile(legacyId).isEmpty());
         assertEquals(originalJson, Files.readString(legacyFile));
     }
+
+    @Test
+    void migratesVersionTwoToCurrentAndPreservesBackup() throws IOException {
+        UUID profileId = UUID.randomUUID();
+        Path profileFile = temporaryDirectory.resolve(profileId + ".json");
+        Files.writeString(profileFile, """
+                {
+                  "dataVersion": 2,
+                  "id": "%s",
+                  "name": "Released Profile",
+                  "sex": "FEMALE",
+                  "height": 165.0,
+                  "weight": 60.0,
+                  "preferredUnits": "METRIC",
+                  "workoutSessions": [],
+                  "foodEntries": [],
+                  "dailyCalorieTarget": 2000
+                }
+                """.formatted(profileId));
+        String originalJson = Files.readString(profileFile);
+
+        Profile reloaded = service.listProfiles().getFirst();
+
+        assertEquals(profileId, reloaded.getId());
+        assertEquals(Profile.CURRENT_STORAGE_VERSION, reloaded.getDataVersion());
+        assertTrue(reloaded.getWorkoutPlans().isEmpty());
+        assertEquals(originalJson, Files.readString(temporaryDirectory.resolve(profileId + ".v2.bak")));
+        assertEquals(Profile.CURRENT_STORAGE_VERSION,
+                com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
+                        .readTree(profileFile.toFile()).get("dataVersion").intValue());
+    }
+
+    @Test
+    void skipsUnknownFutureProfileVersionWithoutChangingItsFile() throws IOException {
+        UUID profileId = UUID.randomUUID();
+        Path profileFile = temporaryDirectory.resolve(profileId + ".json");
+        Files.writeString(profileFile, """
+                {
+                  "dataVersion": 999,
+                  "id": "%s",
+                  "name": "Future Profile",
+                  "sex": "MALE",
+                  "height": 180.0,
+                  "weight": 80.0,
+                  "preferredUnits": "METRIC",
+                  "workoutSessions": [],
+                  "foodEntries": [],
+                  "workoutPlans": []
+                }
+                """.formatted(profileId));
+        String originalJson = Files.readString(profileFile);
+
+        assertTrue(service.listProfiles().isEmpty());
+        assertTrue(service.selectProfile(profileId).isEmpty());
+        assertEquals(originalJson, Files.readString(profileFile));
+    }
 }
