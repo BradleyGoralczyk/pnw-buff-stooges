@@ -1,12 +1,12 @@
 # Buff Stooges Requirements Summary
 
-Source: `SRS.pdf` (dated October 31, 2026). This document summarizes the product scope and requirement baseline for implementation. The SRS is authoritative where this summary is abbreviated; record approved changes here and in the final report.
+Source: `SRS.pdf` (dated October 31, 2026). This document summarizes the product scope and requirement baseline for implementation. See [`SRS-reference.md`](SRS-reference.md) for an unabridged Markdown transcription of the product perspective, product functions, requirements, priorities, constraints, assumptions, and user stories. Record approved changes here and in the final report.
 
 ## Product and users
 
 Buff Stooges is a single-user-at-a-time, offline fitness desktop application for Windows. It helps beginners and avid gym-goers plan workouts, log training and nutrition, and review progress. The team has locked Java as the implementation language and selected JavaFX for the graphical UI, with Maven as the proposed dependency/build manager for VS Code. The application will use one local JSON file per profile, operating-system time for dates/timers/reminders, and audio output for the rest timer. Profile height is stored in centimeters and weight in kilograms; the preferred unit setting controls display and input conversion without changing stored values. It makes no network connections. Profiles are not password-protected; data security is therefore limited to the local storage medium. The app is informational, not medical advice.
 
-The two primary user groups are beginners seeking guidance and avid gym-goers seeking detailed tracking. The app is English-only, supports imperial or metric preferences, and assumes users supply accurate personal/food data and have working sound output. The SRS assumes Monday-Sunday calendar weeks; a week counts toward a streak when it contains at least one workout.
+The two primary user groups are beginners seeking guidance and avid gym-goers seeking detailed tracking. The app is English-only, supports imperial or metric preferences, and assumes users supply accurate personal/food data and have working sound output. The SRS assumes Monday-Sunday calendar weeks; a week counts toward a streak when it contains at least one workout. **Approved variation (2026-12-01):** FR12 uses daily workout streaks instead of weekly streaks, permits one rest day between workout days, and resets after two consecutive days without a workout. The dashboard reports a lost streak until the user logs another workout.
 
 ## Functional requirements
 
@@ -23,7 +23,7 @@ The two primary user groups are beginners seeking guidance and avid gym-goers se
 | FR9 | Set a daily calorie target and show a non-intrusive warning when daily calories are strictly more than 20% above or below it. Target 0 means unset/no warning; recheck after each saved food entry. |
 | FR10 | Display a recommended daily protein range based on body weight and weekly training volume, using the referenced guidance. |
 | FR11 | Display muscle groups with sorting (forward/reverse) and filters for last-exercised date and body category; derive dates from logged sessions. |
-| FR12 | Track consecutive calendar weeks with at least one workout, stopping at the first empty week. For a user with no workouts, show an explanation rather than a streak number. |
+| FR12 | Track daily workout streaks, allowing up to one non-workout day between workout days; reset after two consecutive non-workout days and tell the user on the dashboard when a streak was lost. For a user with no workouts, show an explanation rather than a streak number. |
 | FR13 | Display the past 12 months of workouts in a calendar grid; greater daily activity uses a more intense color. |
 | FR14 | Dashboard shows today's carbohydrate/protein/fat totals, calories versus target, active calorie warning, and current streak or new-user explanation. |
 | FR15 | Reject nonnumeric, zero, or negative weight, height, reps, and durations; reject negative calories/macros. Name the invalid field in the error. Zero calories/macros are permitted. |
@@ -56,7 +56,7 @@ The two primary user groups are beginners seeking guidance and avid gym-goers se
 | Story | User need | Acceptance criterion |
 |---|---|---|
 | US1 (FR2) | A beginner searches the library by muscle group to choose exercises for that area. | Searching `chest` returns only chest-tagged exercises and includes every chest-tagged exercise in the library. |
-| US2 (FR12) | An avid gym-goer wants a weekly streak that permits rest days. | Workouts in each of the last three calendar weeks, including a week with only one workout day, and none in the prior week, displays `3 weeks`. |
+| US2 (FR12) | An avid gym-goer wants a daily workout streak that permits a rest day. | Workouts on three days, with at most one non-workout day between them, display `3 workout days`; after two consecutive non-workout days the streak resets to zero and the dashboard explains the loss. |
 | US3 (FR9) | A bodybuilder wants an alert when calories are more than 20% from target. | With a 2,000 kcal target, 2,401 kcal warns; exactly 2,400 kcal does not. |
 | US4 (NFR8) | A first-time user wants to create a profile and log a first workout without instructions. | Of three first-time testers, at least two finish within 10 minutes. |
 

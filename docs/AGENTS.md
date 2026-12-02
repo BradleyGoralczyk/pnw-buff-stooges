@@ -20,6 +20,7 @@ Treat the Markdown documents in `docs/` as the shared, evolving project summary 
 
 - [`implementation-plan.md`](implementation-plan.md): version roadmap and Phase 3.2 engineering, GitHub, AI, and submission procedure.
 - [`requirements.md`](requirements.md): SRS summary, FR/NFR baseline, user stories, priorities, and known ambiguities.
+- [`SRS-reference.md`](SRS-reference.md): unabridged Markdown transcription of the SRS product perspective, product functions, constraints, assumptions, apportionment, functional and non-functional requirements, and user stories. For these sections, reading the PDF is unnecessary; consult this Markdown edition instead. The PDF remains the source for diagrams and sections not transcribed here.
 - [`testing-strategy.md`](testing-strategy.md): isolated testing layers and a test plan for each functional requirement.
 - [`ai-prompt-log.md`](ai-prompt-log.md) (required by the assignment): significant AI prompts and how their output was reviewed or changed.
 - Future design, testing, and report documents should be linked here as they are added, with a sentence describing their role. The README should remain the quick-start and FR/version traceability entry point.

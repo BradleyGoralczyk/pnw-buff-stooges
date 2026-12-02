@@ -61,33 +61,40 @@ class DashboardServiceTest {
     }
 
     @Test
-    void dashboardShowsActiveCalorieWarningAndConsecutiveWeeklyStreak() {
+    void dashboardShowsActiveCalorieWarningAndDailyStreak() {
         LocalDate today = LocalDate.of(2026, 12, 2);
         profile.setDailyCalorieTarget(new BigDecimal("2000"));
         profile.getFoodEntries().add(new FoodEntry(UUID.randomUUID(), today, "Dinner",
                 new BigDecimal("2401"), new BigDecimal("10"), new BigDecimal("20"), new BigDecimal("30")));
         profile.getWorkoutSessions().add(session(today));
-        profile.getWorkoutSessions().add(session(today.minusWeeks(1)));
-        profile.getWorkoutSessions().add(session(today.minusWeeks(2)));
-        profile.getWorkoutSessions().add(session(today.minusWeeks(4)));
+        profile.getWorkoutSessions().add(session(today.minusDays(2)));
+        profile.getWorkoutSessions().add(session(today.minusDays(4)));
+        profile.getWorkoutSessions().add(session(today.minusDays(8)));
 
         DashboardSnapshot snapshot = dashboardService.getDashboard(profile);
 
         assertEquals(CalorieTargetService.WarningState.OVER, snapshot.calorieWarning());
         assertEquals(3, snapshot.workoutStreak());
+        assertFalse(snapshot.streakLost());
         assertFalse(snapshot.newUser());
     }
 
     @Test
-    void streakStopsAtFirstEmptyWeekAndNoWorkoutsIsZero() {
+    void streakAllowsSingleRestDayAndResetsAfterTwoDaysOff() {
         LocalDate today = LocalDate.of(2026, 12, 2);
         assertEquals(0, new StreakCalculator().calculate(profile, today));
 
         profile.getWorkoutSessions().add(session(today));
-        profile.getWorkoutSessions().add(session(today.minusWeeks(1)));
-        profile.getWorkoutSessions().add(session(today.minusWeeks(3)));
+        profile.getWorkoutSessions().add(session(today.minusDays(2)));
+        profile.getWorkoutSessions().add(session(today.minusDays(4)));
 
-        assertEquals(2, new StreakCalculator().calculate(profile, today));
+        StreakCalculator calculator = new StreakCalculator();
+        assertEquals(3, calculator.calculate(profile, today));
+
+        profile.getWorkoutSessions().clear();
+        profile.getWorkoutSessions().add(session(today.minusDays(2)));
+        assertEquals(0, calculator.calculate(profile, today));
+        assertTrue(calculator.calculateState(profile, today).lost());
     }
 
     private static WorkoutSession session(LocalDate date) {

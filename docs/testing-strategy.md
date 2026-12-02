@@ -31,7 +31,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR9 | `CalorieTargetService`: persist a nonnegative daily target, total calories for a date, keep zero target unset, suppress warnings at exact 80%/120% boundaries, and warn strictly outside them. Verify saved food entries affect the next calculation. |
 | FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
 | FR11 | Muscle-group query service: forward/reverse ordering and last-exercised/body-category filters from session fixtures; verify empty and boundary date cases. |
-| FR12 | Pure streak calculator with an injected `Clock` and fixed session dates: consecutive weeks, rest days within a week, gap stopping, calendar-year boundary, and no-workout explanation state. |
+| FR12 | Pure streak calculator with fixed session dates: consecutive workout days, one-rest-day allowance, reset after two consecutive non-workout days, lost-streak state, and no-workout explanation state. |
 | FR13 | Calendar aggregation service: map workout dates into the trailing 12-month grid and verify daily activity counts/colors; test month/year boundaries and empty days. |
 | FR14 | Dashboard aggregator: combine food totals, target/warning, and streak outputs for a fixed date; verify new-user state and exact totals. Use service fixtures rather than UI controls. |
 | FR15 | Validation unit tests by field: reject nonnumeric, zero, and negative weight/height/reps/durations; reject negative calories/macros but permit zero; assert each message names its field. |
@@ -107,14 +107,16 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR14 coverage
 
-`DashboardServiceTest` exercises the dashboard as a JavaFX-independent aggregation. It verifies exact today's carbohydrate, protein, fat, and calorie totals; excludes entries from previous dates; applies the strict calorie warning; shows new-user streak state; counts consecutive Monday-Sunday workout weeks; and stops the streak at the first empty week.
+`DashboardServiceTest` exercises the dashboard as a JavaFX-independent aggregation. It verifies exact today's carbohydrate, protein, fat, and calorie totals; excludes entries from previous dates; applies the strict calorie warning; shows new-user streak state; and reports the daily workout streak and loss state. The approved FR12 rule allows one non-workout day between logged workout days and resets after two consecutive non-workout days.
 
 ### FR14 manual acceptance checklist
 
 - [ ] Select a profile and confirm the dashboard opens with today's date.
 - [ ] Add or edit food entries for today and confirm carbohydrate, protein, fat, and calorie totals update exactly.
 - [ ] Confirm calories and the daily target are shown together and the warning follows the strict 80%/120% boundaries.
-- [ ] With no workouts, confirm the dashboard explains that there are no workouts rather than showing a streak number.
-- [ ] Log workouts in consecutive calendar weeks and confirm the dashboard shows the matching current streak.
-- [ ] Leave one calendar week empty before at least one older workout and confirm the dashboard stops the streak there.
+- [ ] With no workouts, confirm the dashboard explains how daily streaks work rather than showing a streak number.
+- [ ] Log workouts on three dates with one non-workout day between each and confirm the dashboard shows `3 workout days`.
+- [ ] Confirm a workout yesterday still leaves the streak active today, even if no workout is logged today.
+- [ ] Leave two consecutive days without a workout and confirm the streak is zero and the dashboard says it was lost.
+- [ ] Log a workout after a lost streak and confirm a new streak starts at one workout day.
 - [ ] Restart the application and confirm the dashboard reloads saved food and workout data for the selected profile.

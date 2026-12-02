@@ -13,5 +13,6 @@ public record DashboardSnapshot(
         BigDecimal calorieTarget,
         CalorieTargetService.WarningState calorieWarning,
         int workoutStreak,
+        boolean streakLost,
         boolean newUser) {
 }
