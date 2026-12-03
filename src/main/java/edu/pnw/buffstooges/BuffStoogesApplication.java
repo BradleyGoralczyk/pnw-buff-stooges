@@ -37,6 +37,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
@@ -522,9 +523,29 @@ public class BuffStoogesApplication extends Application {
 
         Button back = new Button("Back");
         back.setOnAction(event -> showActiveProfile());
+        Button addToPlan = new Button("Add to Workout Plan");
+        addToPlan.setOnAction(event -> {
+            Exercise selected = exercises.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            try {
+                List<WorkoutPlan> plans = workoutPlanService.listPlans(activeProfile.getId());
+                if (plans.isEmpty()) {
+                    showMessage(Alert.AlertType.INFORMATION, "No workout plans", "Create a workout plan first.");
+                    return;
+                }
+                ChoiceDialog<WorkoutPlan> choose = new ChoiceDialog<>(plans.getFirst(), plans);
+                choose.setTitle("Add Exercise to Plan");
+                choose.setHeaderText("Add " + selected.getName());
+                choose.setContentText("Workout plan");
+                choose.showAndWait().ifPresent(plan -> {
+                    try { workoutPlanService.addExercise(activeProfile.getId(), plan.getId(), selected.getName()); }
+                    catch (IOException exception) { showStorageError("Exercise could not be added", exception); }
+                });
+            } catch (IOException exception) { showStorageError("Workout plans could not be loaded", exception); }
+        });
         VBox content = new VBox(14, heading,
                 new HBox(10, new Label("Muscle group"), groupFilter),
-                exercises, details, back);
+                exercises, details, new HBox(10, addToPlan, back));
         content.setPadding(new Insets(28));
         refresh.run();
         stage.setScene(new Scene(content, 560, 520));
@@ -636,7 +657,11 @@ public class BuffStoogesApplication extends Application {
         }
         StringBuilder text = new StringBuilder(selected.getName()).append("\n");
         for (int index = 0; index < selected.getExerciseNames().size(); index++) {
-            text.append(index + 1).append(". ").append(selected.getExerciseNames().get(index)).append("\n");
+            String name = selected.getExerciseNames().get(index);
+            String description = exerciseService.getAllExercises().stream()
+                    .filter(exercise -> exercise.getName().equals(name)).findFirst()
+                    .map(Exercise::getDescription).orElse("");
+            text.append(index + 1).append(". ").append(name).append(" — ").append(description).append("\n\n");
         }
         exercises.setText(text.toString());
     }
@@ -661,6 +686,13 @@ public class BuffStoogesApplication extends Application {
                 setText(empty || exercise == null ? null : exercise.getName());
             }
         });
+        TextArea exerciseDescription = new TextArea("Select an exercise to view its description.");
+        exerciseDescription.setEditable(false);
+        exerciseDescription.setWrapText(true);
+        exerciseDescription.setPrefRowCount(4);
+        available.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, selected) ->
+                exerciseDescription.setText(selected == null ? "Select an exercise to view its description."
+                        : selected.getName() + " — " + selected.getDescription()));
         ListView<String> ordered = new ListView<>();
         ordered.setPrefHeight(220);
 
@@ -688,7 +720,7 @@ public class BuffStoogesApplication extends Application {
         fields.add(new Label("Plan name"), 0, 0);
         fields.add(name, 1, 0);
         fields.add(new Label("Exercise library"), 0, 1);
-        fields.add(available, 0, 2);
+        fields.add(new VBox(6, available, exerciseDescription), 0, 2);
         VBox orderedPane = new VBox(8, new Label("Ordered exercises"), ordered,
                 new HBox(8, add, remove, up, down));
         fields.add(orderedPane, 1, 1, 1, 2);
@@ -727,6 +759,20 @@ public class BuffStoogesApplication extends Application {
 
         ComboBox<SessionType> type = new ComboBox<>(FXCollections.observableArrayList(SessionType.values()));
         type.setValue(SessionType.MIXED);
+        ComboBox<WorkoutPlan> planChoice = new ComboBox<>();
+        try { planChoice.setItems(FXCollections.observableArrayList(workoutPlanService.listPlans(activeProfile.getId()))); }
+        catch (IOException exception) { showStorageError("Workout plans could not be loaded", exception); }
+        planChoice.setPromptText("Optional workout plan");
+        planChoice.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
+            @Override protected void updateItem(WorkoutPlan plan, boolean empty) {
+                super.updateItem(plan, empty); setText(empty || plan == null ? null : plan.getName());
+            }
+        });
+        planChoice.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override protected void updateItem(WorkoutPlan plan, boolean empty) {
+                super.updateItem(plan, empty); setText(empty || plan == null ? "Choose plan (optional)" : plan.getName());
+            }
+        });
         ListView<WorkoutSession> sessions = new ListView<>();
         sessions.setPrefHeight(150);
         sessions.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
@@ -734,10 +780,9 @@ public class BuffStoogesApplication extends Application {
             protected void updateItem(WorkoutSession session, boolean empty) {
                 super.updateItem(session, empty);
                 setText(empty || session == null ? null
-                        : session.getDate() + " " + session.getType()
-                        + "\nStarted: " + formatSessionTime(session.getStartTime())
-                        + "\nEnded: " + (session.getEndTime() == null
-                                ? "Still active" : formatSessionTime(session.getEndTime())));
+                        : session.getType() + " · " + session.getDate() + " · " + formatSessionTime(session.getStartTime())
+                        + " – " + (session.getEndTime() == null ? "Active" : formatSessionTime(session.getEndTime()))
+                        + (session.getPlanName() == null ? "" : " · " + session.getPlanName()));
             }
         });
 
@@ -781,7 +826,8 @@ public class BuffStoogesApplication extends Application {
                     .filter(WorkoutSession::isActive)
                     .findFirst()
                     .orElse(null);
-            startStop.setText(active == null ? "Start" : "Stop");
+            startStop.setText(active == null ? "Start" : active.getLiftingSets().isEmpty()
+                    && active.getCardioEntries().isEmpty() ? "Cancel" : "Stop");
             type.setDisable(active != null);
 
             WorkoutSession selected = sessions.getSelectionModel().getSelectedItem();
@@ -838,7 +884,8 @@ public class BuffStoogesApplication extends Application {
                         .findFirst()
                         .orElse(null);
                 if (active == null) {
-                    workoutService.startSession(activeProfile.getId(), type.getValue());
+                    workoutService.startSession(activeProfile.getId(), type.getValue(),
+                            planChoice.getValue() == null ? null : planChoice.getValue().getId());
                 } else {
                     workoutService.finishSession(activeProfile.getId(), active.getId());
                 }
@@ -864,20 +911,34 @@ public class BuffStoogesApplication extends Application {
 
         Button back = new Button("Back");
         back.setOnAction(event -> showActiveProfile());
-        VBox content = new VBox(10, heading,
-                new HBox(10, new Label("Session type"), type, startStop),
-                new Label("Sessions"), sessions,
-                new Label("Lifting sets"), liftingSets, setActions,
-                new Label("Cardio entries"), cardioEntries, cardioActions, back);
+        VBox liftingSection = new VBox(6, new Label("Lifting sets"), liftingSets, setActions);
+        VBox cardioSection = new VBox(6, new Label("Cardio entries"), cardioEntries, cardioActions);
+        Runnable refreshSections = () -> {
+            WorkoutSession chosen = sessions.getSelectionModel().getSelectedItem();
+            SessionType current = chosen == null ? type.getValue() : chosen.getType();
+            boolean showLifting = current != SessionType.CARDIO;
+            boolean showCardio = current != SessionType.LIFTING;
+            liftingSection.setManaged(showLifting); liftingSection.setVisible(showLifting);
+            cardioSection.setManaged(showCardio); cardioSection.setVisible(showCardio);
+        };
+        type.valueProperty().addListener((obs, old, value) -> refreshSections.run());
+        sessions.getSelectionModel().selectedItemProperty().addListener((obs, old, value) -> refreshSections.run());
+        VBox content = new VBox(8, heading,
+                new HBox(10, new Label("Session type"), type, new Label("Plan"), planChoice, startStop),
+                new Label("Sessions"), sessions, liftingSection, cardioSection, back);
         content.setPadding(new Insets(20));
         refreshSessions.run();
+        refreshSections.run();
         stage.setScene(new Scene(content, 620, 650));
     }
 
     private void addLiftingSet(ListView<WorkoutSession> sessions, Runnable refreshSessions) {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         if (session == null) return;
-        String[] values = showLiftingSetDialog("Add Lifting Set", "", "", "");
+        int nextExercise = session.getLiftingSets().size();
+        String suggestedExercise = nextExercise < session.getPlannedExerciseNames().size()
+                ? session.getPlannedExerciseNames().get(nextExercise) : "";
+        String[] values = showLiftingSetDialog("Add Lifting Set", suggestedExercise, "", "");
         if (values == null) return;
         try {
             workoutService.addLiftingSet(activeProfile.getId(), session.getId(), values[0],
@@ -1076,7 +1137,7 @@ public class BuffStoogesApplication extends Application {
     private static String formatSessionTime(String isoTime) {
         if (isoTime == null) return "Not recorded";
         try {
-            return DateTimeFormatter.ofPattern("yyyy-MM-dd h:mm:ss a")
+            return DateTimeFormatter.ofPattern("h:mm:ss a")
                     .withZone(ZoneId.systemDefault())
                     .format(Instant.parse(isoTime));
         } catch (RuntimeException exception) {

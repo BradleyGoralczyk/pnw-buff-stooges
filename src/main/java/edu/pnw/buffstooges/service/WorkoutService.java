@@ -35,6 +35,10 @@ public class WorkoutService {
     }
 
     public WorkoutSession startSession(UUID profileId, SessionType type) throws IOException {
+        return startSession(profileId, type, null);
+    }
+
+    public WorkoutSession startSession(UUID profileId, SessionType type, UUID planId) throws IOException {
         Objects.requireNonNull(type, "type");
         Profile profile = loadProfile(profileId);
         if (profile.getWorkoutSessions().stream().anyMatch(WorkoutSession::isActive)) {
@@ -45,6 +49,12 @@ public class WorkoutService {
         String date = DateTimeFormatter.ISO_LOCAL_DATE.format(now.atZone(zone).toLocalDate());
         String start = DateTimeFormatter.ISO_INSTANT.format(now);
         WorkoutSession session = new WorkoutSession(UUID.randomUUID(), type, date, start);
+        if (planId != null) {
+            var plan = profile.getWorkoutPlans().stream().filter(candidate -> candidate.getId().equals(planId))
+                    .findFirst().orElseThrow(() -> new IllegalArgumentException("Workout plan no longer exists."));
+            session.setPlanName(plan.getName());
+            session.setPlannedExerciseNames(plan.getExerciseNames());
+        }
         profile.getWorkoutSessions().add(session);
         store.save(profile);
         return session;
@@ -54,6 +64,11 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         if (!session.isActive()) throw new IllegalArgumentException("Workout is already finished.");
+        if (session.getLiftingSets().isEmpty() && session.getCardioEntries().isEmpty()) {
+            profile.getWorkoutSessions().remove(session);
+            store.save(profile);
+            return session;
+        }
         session.setEndTime(DateTimeFormatter.ISO_INSTANT.format(clock.instant()));
         store.save(profile);
         return session;
