@@ -50,7 +50,9 @@ public class DashboardService {
                 calorieTargetService.classify(target, calories);
         StreakCalculator.StreakState streak = streakCalculator.calculateState(profile, date);
         boolean newUser = profile.getWorkoutSessions().isEmpty();
+        ProteinRangeCalculator.Result proteinRange =
+                ProteinRangeCalculator.calculateForProfile(profile, date);
         return new DashboardSnapshot(date, carbohydrates, protein, fat, calories, target,
-                warning, streak.days(), streak.lost(), newUser);
+                warning, streak.days(), streak.lost(), newUser, proteinRange);
     }
 }

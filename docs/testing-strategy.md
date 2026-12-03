@@ -187,6 +187,18 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Check values around BMI 18.5, 25, and 30; confirm categories change at the documented boundaries.
 - [ ] Confirm the dashboard layout remains usable at the default window size.
 
+## Current FR10 coverage
+
+`ProteinRangeCalculatorTest` verifies metric and imperial-equivalent weights, the 0-3, 4-5, and 6+ workout bands at their boundaries, invalid weight/session input, and trailing seven-calendar-day distinct workout-day counting. The dashboard combines this pure calculation with the profile's canonical weight and logged workout sessions.
+
+### FR10 manual acceptance checklist
+
+- [ ] Open the dashboard and confirm the recommended protein range appears with a grams-per-day range.
+- [ ] For a profile at 70 kg, confirm 0-3 workout days use 84-98 g/day and 4-5 workout days use 98-112 g/day.
+- [ ] Confirm 6 or more distinct workout days in the trailing seven days use 112-119 g/day.
+- [ ] Confirm workout days outside the trailing seven-day window do not change the band.
+- [ ] Switch to imperial units and confirm the same protein recommendation is shown for the same canonical weight.
+
 ## Current FR14 coverage
 
 `DashboardServiceTest` exercises the dashboard as a JavaFX-independent aggregation. It verifies exact today's carbohydrate, protein, fat, and calorie totals; excludes entries from previous dates; applies the strict calorie warning; shows new-user streak state; and reports the daily workout streak and loss state. The approved FR12 rule allows one non-workout day between logged workout days and resets after two consecutive non-workout days.

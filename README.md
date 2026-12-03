@@ -68,7 +68,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v1.0 (early) |
 | FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
 | FR9 | Set calorie target and show inline warnings; approved lower/upper range improvement is deferred pending profile migration. | v0.3 + follow-up |
-| FR10 | Show a recommended daily protein range based on body weight and training volume. | Planned |
+| FR10 | Show a recommended daily protein range based on body weight and recent workout frequency. | v1.0 |
 | FR11 | Sort and filter muscle groups using logged workout history. | v1.0 |
 | FR12 | Track daily workout streaks, allowing one rest day and resetting after two consecutive non-workout days. | v0.3 |
 | FR13 | Display the past 12 months of workouts in a calendar grid. | Planned |

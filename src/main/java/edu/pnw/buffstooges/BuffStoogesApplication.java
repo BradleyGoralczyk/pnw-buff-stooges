@@ -312,6 +312,9 @@ public class BuffStoogesApplication extends Application {
         Label bmi = new Label(BmiCalculator.calculate(profile.getHeightCentimeters(),
                 profile.getWeightKilograms()).formatted());
         bmi.setStyle("-fx-font-size: 15px;");
+        Label protein = new Label(dashboard.proteinRange().formatted());
+        protein.setStyle("-fx-font-size: 15px;");
+        protein.setWrapText(true);
         Label today = new Label("Today (" + dashboard.date() + ")");
         today.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         Label macros = new Label(String.format(Locale.ROOT,
@@ -362,7 +365,7 @@ public class BuffStoogesApplication extends Application {
             activeProfile = null;
             showProfilePicker();
         });
-        VBox content = new VBox(8, heading, details, bmi, today, macros, calories, warning,
+        VBox content = new VBox(8, heading, details, bmi, protein, today, macros, calories, warning,
                 streak, streakGuidance, note,
                 new HBox(10, edit, exerciseLibrary, workoutPlans, workouts, foodLog, muscleGroups, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
