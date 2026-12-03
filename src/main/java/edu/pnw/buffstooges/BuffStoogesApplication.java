@@ -385,8 +385,8 @@ public class BuffStoogesApplication extends Application {
         Label title = new Label("Workout activity — past 12 months");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         GridPane grid = new GridPane();
-        grid.setHgap(3);
-        grid.setVgap(3);
+        grid.setHgap(4);
+        grid.setVgap(0);  // Hack.  Something is making the vertical gap taller than expected.
         grid.setGridLinesVisible(false);
         for (WorkoutCalendarService.Month month : data.months()) {
             Label monthLabel = new Label(month.month().getMonth().getDisplayName(
@@ -421,7 +421,9 @@ public class BuffStoogesApplication extends Application {
                     detail = day.sessionCount() + (day.sessionCount() == 1 ? " workout · " : " workouts · ")
                             + duration + " · " + exercises;
                 }
-                cell.setTooltip(new Tooltip(day.date() + " — " + detail));
+                Tooltip tooltip = new Tooltip(day.date() + " — " + detail);
+                tooltip.setShowDelay(Duration.ZERO);
+                cell.setTooltip(tooltip);
             }
             grid.add(cell, column, row);
         }
