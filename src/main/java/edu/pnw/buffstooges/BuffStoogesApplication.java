@@ -12,7 +12,6 @@ import java.util.Locale;
 
 import edu.pnw.buffstooges.model.CardioEntry;
 import edu.pnw.buffstooges.model.Exercise;
-import edu.pnw.buffstooges.model.Exercise.MuscleGroup;
 import edu.pnw.buffstooges.model.FoodEntry;
 import edu.pnw.buffstooges.model.LiftingSet;
 import edu.pnw.buffstooges.model.Profile;
@@ -27,6 +26,7 @@ import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.ProfileService;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService;
+import edu.pnw.buffstooges.service.MuscleGroupHistoryService.BodyCategory;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.DateFilter;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.SortOrder;
 import edu.pnw.buffstooges.service.WorkoutService;
@@ -491,8 +491,7 @@ public class BuffStoogesApplication extends Application {
                 "Forward (A-Z)", "Reverse (Z-A)"));
         sort.setValue("Forward (A-Z)");
         ComboBox<String> category = new ComboBox<>(FXCollections.observableArrayList(
-                "All categories", "Arms", "Chest", "Core", "Glutes",
-                "Upper Legs", "Lower Legs", "Shoulders", "Back"));
+                "All categories", "Upper body", "Lower body", "Core"));
         category.setValue("All categories");
         ComboBox<String> dateFilter = new ComboBox<>(FXCollections.observableArrayList(
                 "All dates", "Exercised on or after", "Exercised on or before", "Never exercised"));
@@ -520,8 +519,8 @@ public class BuffStoogesApplication extends Application {
         Runnable refresh = () -> {
             SortOrder sortOrder = "Reverse (Z-A)".equals(sort.getValue())
                     ? SortOrder.REVERSE : SortOrder.FORWARD;
-            MuscleGroup selectedCategory = "All categories".equals(category.getValue())
-                    ? null : muscleGroupForLabel(category.getValue());
+            BodyCategory selectedCategory = "All categories".equals(category.getValue())
+                    ? null : bodyCategoryForLabel(category.getValue());
             DateFilter selectedFilter = switch (dateFilter.getValue()) {
                 case "Exercised on or after" -> DateFilter.ON_OR_AFTER;
                 case "Exercised on or before" -> DateFilter.ON_OR_BEFORE;
@@ -555,10 +554,10 @@ public class BuffStoogesApplication extends Application {
         stage.setScene(new Scene(content, 760, 520));
     }
 
-    private static MuscleGroup muscleGroupForLabel(String label) {
-        for (MuscleGroup group : MuscleGroup.values()) {
-            if (group.toString().equals(label)) {
-                return group;
+    private static BodyCategory bodyCategoryForLabel(String label) {
+        for (BodyCategory category : BodyCategory.values()) {
+            if (category.toString().equalsIgnoreCase(label)) {
+                return category;
             }
         }
         return null;

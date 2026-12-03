@@ -5,6 +5,7 @@ import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.LiftingSet;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
+import edu.pnw.buffstooges.service.MuscleGroupHistoryService.BodyCategory;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.DateFilter;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.SortOrder;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MuscleGroupHistoryServiceTest {
     private final MuscleGroupHistoryService service = new MuscleGroupHistoryService();
@@ -28,7 +30,7 @@ class MuscleGroupHistoryServiceTest {
                 new LiftingSet(UUID.randomUUID(), "Push-Up", 0, 10));
 
         MuscleGroupHistoryService.MuscleGroupSnapshot chest = find(
-                service.query(profile, SortOrder.FORWARD, MuscleGroup.CHEST,
+                service.query(profile, SortOrder.FORWARD, BodyCategory.UPPER_BODY,
                         DateFilter.ANY, null),
                 MuscleGroup.CHEST);
 
@@ -44,12 +46,16 @@ class MuscleGroupHistoryServiceTest {
                 new LiftingSet(UUID.randomUUID(), "Push-Up", 0, 10));
 
         List<MuscleGroupHistoryService.MuscleGroupSnapshot> result =
-                service.query(profile, SortOrder.FORWARD, MuscleGroup.GLUTES,
+                service.query(profile, SortOrder.FORWARD, BodyCategory.LOWER_BODY,
                         DateFilter.ON_OR_AFTER, java.time.LocalDate.parse("2026-12-01"));
 
-        assertEquals(1, result.size());
-        assertEquals(MuscleGroup.GLUTES, result.get(0).group());
-        assertEquals(java.time.LocalDate.parse("2026-12-01"), result.get(0).lastExercised());
+        assertEquals(2, result.size());
+        assertTrue(result.stream().anyMatch(snapshot ->
+                snapshot.group() == MuscleGroup.GLUTES
+                        && java.time.LocalDate.parse("2026-12-01").equals(snapshot.lastExercised())));
+        assertTrue(result.stream().anyMatch(snapshot ->
+                snapshot.group() == MuscleGroup.UPPER_LEGS
+                        && java.time.LocalDate.parse("2026-12-01").equals(snapshot.lastExercised())));
     }
 
     @Test
@@ -85,9 +91,21 @@ class MuscleGroupHistoryServiceTest {
                 new LiftingSet(UUID.randomUUID(), "Unknown Exercise", 50, 5));
 
         MuscleGroupHistoryService.MuscleGroupSnapshot snapshot =
-                find(service.query(profile, SortOrder.FORWARD, MuscleGroup.CHEST,
+                find(service.query(profile, SortOrder.FORWARD, BodyCategory.UPPER_BODY,
                         DateFilter.ANY, null), MuscleGroup.CHEST);
         assertNull(snapshot.lastExercised());
+    }
+
+    @Test
+    void broadBodyCategoriesContainTheExpectedMuscleGroups() {
+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.ARMS));
+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.CHEST));
+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.SHOULDERS));
+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.BACK));
+        assertTrue(BodyCategory.LOWER_BODY.contains(MuscleGroup.GLUTES));
+        assertTrue(BodyCategory.LOWER_BODY.contains(MuscleGroup.UPPER_LEGS));
+        assertTrue(BodyCategory.LOWER_BODY.contains(MuscleGroup.LOWER_LEGS));
+        assertTrue(BodyCategory.CORE.contains(MuscleGroup.CORE));
     }
 
     private static Profile profileWithSessions() {
