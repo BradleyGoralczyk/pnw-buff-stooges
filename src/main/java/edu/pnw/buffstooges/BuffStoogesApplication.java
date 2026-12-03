@@ -284,7 +284,12 @@ public class BuffStoogesApplication extends Application {
                 showStorageError("Profile could not be saved", exception);
             }
         });
-        cancel.setOnAction(event -> showProfilePicker());
+        cancel.setOnAction(event -> {
+            boolean editingActiveProfile = editing && activeProfile != null
+                    && activeProfile.getId().equals(existing.getId());
+            if (editingActiveProfile) showActiveProfile();
+            else showProfilePicker();
+        });
         HBox actions = new HBox(10, save, cancel);
         VBox content = new VBox(20, heading, fields, actions);
         content.setPadding(new Insets(30));
