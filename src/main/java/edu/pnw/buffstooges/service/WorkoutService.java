@@ -64,14 +64,21 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         if (!session.isActive()) throw new IllegalArgumentException("Workout is already finished.");
-        if (session.getLiftingSets().isEmpty() && session.getCardioEntries().isEmpty()) {
-            profile.getWorkoutSessions().remove(session);
-            store.save(profile);
-            return session;
-        }
         session.setEndTime(DateTimeFormatter.ISO_INSTANT.format(clock.instant()));
         store.save(profile);
         return session;
+    }
+
+    /** Cancels an empty active workout without adding it to workout history. */
+    public void cancelEmptySession(UUID profileId, UUID sessionId) throws IOException {
+        Profile profile = loadProfile(profileId);
+        WorkoutSession session = findSession(profile, sessionId);
+        if (!session.isActive()) throw new IllegalArgumentException("Workout is already finished.");
+        if (!session.getLiftingSets().isEmpty() || !session.getCardioEntries().isEmpty()) {
+            throw new IllegalArgumentException("A workout with recorded activity cannot be canceled.");
+        }
+        profile.getWorkoutSessions().remove(session);
+        store.save(profile);
     }
 
     public LiftingSet addLiftingSet(UUID profileId, UUID sessionId, String exerciseName,

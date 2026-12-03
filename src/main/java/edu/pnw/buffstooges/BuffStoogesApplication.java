@@ -886,6 +886,8 @@ public class BuffStoogesApplication extends Application {
                 if (active == null) {
                     workoutService.startSession(activeProfile.getId(), type.getValue(),
                             planChoice.getValue() == null ? null : planChoice.getValue().getId());
+                } else if (active.getLiftingSets().isEmpty() && active.getCardioEntries().isEmpty()) {
+                    workoutService.cancelEmptySession(activeProfile.getId(), active.getId());
                 } else {
                     workoutService.finishSession(activeProfile.getId(), active.getId());
                 }
