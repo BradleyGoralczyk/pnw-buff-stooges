@@ -45,14 +45,16 @@ public class DashboardService {
             }
         }
 
-        BigDecimal target = profile.getDailyCalorieTarget();
+        BigDecimal lowerTarget = profile.getLowerCalorieTarget();
+        BigDecimal upperTarget = profile.getUpperCalorieTarget();
         CalorieTargetService.WarningState warning =
-                calorieTargetService.classify(target, calories);
+                calorieTargetService.classify(lowerTarget, upperTarget, calories);
         StreakCalculator.StreakState streak = streakCalculator.calculateState(profile, date);
         boolean newUser = profile.getWorkoutSessions().isEmpty();
         ProteinRangeCalculator.Result proteinRange =
                 ProteinRangeCalculator.calculateForProfile(profile, date);
-        return new DashboardSnapshot(date, carbohydrates, protein, fat, calories, target,
+        return new DashboardSnapshot(date, carbohydrates, protein, fat, calories,
+                lowerTarget, upperTarget,
                 warning, streak.days(), streak.lost(), newUser, proteinRange);
     }
 }

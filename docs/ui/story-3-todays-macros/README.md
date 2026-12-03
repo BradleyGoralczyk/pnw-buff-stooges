@@ -8,15 +8,15 @@
 
 ## User Story
 
-As a bodybuilder following a cutting or bulking plan, I want a warning when my logged calories are more than 20% off my daily target so that I can correct course for future days. 
+As a bodybuilder following a cutting or bulking plan, I want a warning when my logged calories are more than 20% below my lower daily target or above my upper daily target so that I can correct course for future days.
 
 ## Acceptance Criterion
 
-Given my daily calorie target is 2,000 kcal, when my logged total for the day reaches 2,401 kcal, then a warning is displayed (and none is displayed at exactly 2,400 kcal).
+Given my lower and upper daily targets are 1,800 and 2,200 kcal, when my logged total is below 1,440 kcal or above 2,640 kcal, a warning is displayed. No warning is displayed at those exact boundaries. Setting either bound to 0 disables warnings for that side.
 
 ## Screen 1 - Food Tracker Menu With List
 
-Shows today's meals with names, timestamps, calories, protein, carbohydrates, and fats.  New items can be added, and a warning message appears on the botton left when the total calories exceeds the user's calorie target by over 20%.
+Shows today's meals with names, timestamps, calories, protein, carbohydrates, and fats. New items can be added, and a warning appears when calories are strictly below 80% of the lower target or above 120% of the upper target.
 
 ![Food Tracker Menu With List](hifi/screen-1-food-tracker-menu-with-list.png)
 
@@ -28,6 +28,6 @@ Accepts user data for and photograph of a new meal.  An existing meal can be clo
 
 ## Screen 3 - Placeholder Settings Page
 
-A placeholder screen where the user's calorie target can be unset (set to the sentinel value 0).  This will be relocated to a proper settings page in the future (TODO).
+A placeholder screen where either calorie target can be unset with the sentinel value 0. This will be relocated to a proper settings page in the future (TODO).
 
 ![Placeholder Settings Page](hifi/screen-3-placeholder-settings-page.png)

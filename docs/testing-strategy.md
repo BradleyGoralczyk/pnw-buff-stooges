@@ -14,7 +14,7 @@ Before v1.0, profile JSON is a pre-release alpha format and may change without m
 
 Starting with v1.0, every incompatible schema change must increment the version and provide migration code from supported prior released versions. Before binding, check the stored version; migrate in explicit order; write atomically; preserve an original recovery copy; and leave unknown future versions untouched. Persistence tests must use representative fixtures for each supported source version and verify user-data preservation, new-version round trips, migration failure safety, unknown-future handling, and documented downgrade behavior. Older binaries may reject newer profile files.
 
-`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 4 includes the FR5/FR6 notification preference; format 5 adds the configurable hydration interval, defaulting to 20 minutes. Pre-release v3 and v4 profiles are skipped unchanged; no migration is implemented under the pre-v1.0 policy.
+`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 4 includes the FR5/FR6 notification preference; format 5 adds the configurable hydration interval, defaulting to 20 minutes; format 6 stores separate lower and upper calorie targets. Pre-release v3, v4, and v5 profiles are skipped unchanged; no migration is implemented under the pre-v1.0 policy.
 
 Run the automated suite from the repository root:
 
@@ -36,7 +36,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR6 | `HydrationReminderSchedule`: verify 20-minute default, positive custom interval, cadence anchored to session start, no duplicate/burst reminders after late polls, and no reminders for another/stopped session. `ProfileServiceTest` verifies interval and channel defaults, validation, save/reload, and preservation across profile edits. |
 | FR7 | `BmiCalculator`: metric and imperial-equivalent reference cases, one-decimal formatting, positive finite measurements, and category boundary tests. The implementation uses obese at BMI 30 or above pending team confirmation of the SRS's apparent typo. |
 | FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
-| FR9 | `CalorieTargetService`: persist a nonnegative daily target, total calories for a date, keep zero target unset, suppress warnings at exact 80%/120% boundaries, and warn strictly outside them. Verify saved food entries affect the next calculation. |
+| FR9 | `CalorieTargetService`: persist independent nonnegative lower/upper targets, reject lower greater than an enabled upper target, total calories for a date, treat 0 as disabling that side, suppress warnings at exact 80%/120% of each enabled boundary, and warn strictly outside. Verify saved food entries affect the next calculation and v5 profiles are skipped unchanged. |
 | FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
 | FR11 | Muscle-group query service: forward/reverse ordering and last-exercised/body-category filters from session fixtures; verify empty and boundary date cases. |
 | FR12 | Pure streak calculator with fixed session dates: consecutive workout days, one-rest-day allowance, reset after two consecutive non-workout days, lost-streak state, and no-workout explanation state. |
@@ -118,19 +118,19 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR9 coverage
 
-`CalorieTargetServiceTest` verifies target persistence, date-specific totals, the unset target behavior, strict 80%/120% boundaries, and the 2,401 kcal acceptance case. The target field was added while retaining dataVersion 2 because new code defaults it to 0 when absent. That only supports the new reader reading older JSON; older v0.2 binaries reject files written with this field. This is a documented compatibility gap and must not be treated as a general schema-evolution precedent.
+FR9 now stores independent lower and upper calorie targets in profile format 6. The pre-v1.0 loader skips existing v5 profiles unchanged; no migration is implemented.
 
 ### FR9 manual acceptance checklist
 
-- [ ] Set a daily target of 2,000 kcal and confirm it remains after leaving and reopening the profile.
-- [ ] Edit the profile and change its daily calorie target; confirm Food Log reflects the new value and still supports changing it there.
-- [ ] Confirm today's total of 2,400 kcal shows no warning and 2,401 kcal shows the inline warning.
-- [ ] Confirm the warning says whether today's total is below 80% or above 120% of the target.
-- [ ] With a target of 2,000 kcal, confirm 1,600 kcal shows no warning and a total strictly below 1,600 kcal does.
-- [ ] Set the target to 0 and confirm no warning appears for any total.
-- [ ] Clear the target field in either editor, save, and confirm it defaults to 0 and appears empty when reopened.
+- [ ] Set lower and upper targets of 1,800 and 2,200 kcal; confirm the range remains after leaving and reopening the profile.
+- [ ] Edit each bound in the profile editor and Food Log range editor; confirm both screens show the saved values consistently.
+- [ ] With bounds 1,800/2,200 kcal, confirm 1,440 and 2,640 show no warning, while 1,439.99 and 2,640.01 trigger the respective warning.
+- [ ] Set the lower target to 0 and confirm no low-calorie warning appears, while the enabled upper-bound warning still works.
+- [ ] Set the upper target to 0 and confirm no high-calorie warning appears, while the enabled lower-bound warning still works.
+- [ ] Set both targets to 0 and confirm no calorie warning appears for any total.
+- [ ] Enter a negative target and a lower target greater than the enabled upper target; confirm each is rejected with a field-specific message.
 - [ ] Save, edit, and delete today's food entries and confirm the displayed total and warning update each time.
-- [ ] Edit the profile, return to Food Log, and confirm the target is retained.
+- [ ] Confirm a v5 profile file is skipped unchanged by the v6 application.
 
 ## Current FR3 coverage
 
@@ -224,7 +224,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 - [ ] Select a profile and confirm the dashboard opens with today's date.
 - [ ] Add or edit food entries for today and confirm carbohydrate, protein, fat, and calorie totals update exactly.
-- [ ] Confirm calories and the daily target are shown together and the warning follows the strict 80%/120% boundaries.
+- [ ] Confirm calories and the configured target range are shown together and the warning follows the strict per-boundary 80%/120% limits.
 - [ ] With no workouts, confirm the dashboard explains how daily streaks work rather than showing a streak number.
 - [ ] Log workouts on three dates with one non-workout day between each and confirm the dashboard shows `3 workout days`.
 - [ ] Confirm a workout yesterday still leaves the streak active today, even if no workout is logged today.
@@ -232,6 +232,6 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Log a workout after a lost streak and confirm a new streak starts at one workout day.
 - [ ] Finish a workout, return to the dashboard, and confirm the streak reflects it immediately without switching profiles or restarting.
 - [ ] Restart the application and confirm the dashboard reloads saved food and workout data for the selected profile.
-- [ ] Open **Edit Profile** from the dashboard, change the name or calorie target, save, and confirm the dashboard returns without an exception and the change persists when the profile is reopened from the picker.
+- [ ] Open **Edit Profile** from the dashboard, change the name or calorie range, save, and confirm the dashboard returns without an exception and the change persists when the profile is reopened from the picker.
 - [ ] Open **Edit Profile** from the dashboard, change a field, then cancel; confirm the dashboard returns with the original profile data unchanged.
 - [ ] From the profile picker, edit a profile and cancel; confirm the picker remains visible. Also cancel profile creation and confirm the picker remains visible.

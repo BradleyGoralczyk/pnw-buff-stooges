@@ -18,18 +18,32 @@ public class CalorieTargetService {
         this.store = Objects.requireNonNull(store, "store");
     }
 
-    public void setTarget(Profile profile, BigDecimal target) throws IOException {
+    public void setTargets(Profile profile, BigDecimal lowerTarget, BigDecimal upperTarget) throws IOException {
         Objects.requireNonNull(profile, "profile");
-        if (target == null || target.signum() < 0) {
-            throw new IllegalArgumentException("Calorie target cannot be negative and is required.");
-        }
-        BigDecimal previous = profile.getDailyCalorieTarget();
-        profile.setDailyCalorieTarget(target);
+        validateTargets(lowerTarget, upperTarget);
+        BigDecimal previousLower = profile.getLowerCalorieTarget();
+        BigDecimal previousUpper = profile.getUpperCalorieTarget();
+        profile.setLowerCalorieTarget(lowerTarget);
+        profile.setUpperCalorieTarget(upperTarget);
         try {
             store.save(profile);
         } catch (IOException exception) {
-            profile.setDailyCalorieTarget(previous);
+            profile.setLowerCalorieTarget(previousLower);
+            profile.setUpperCalorieTarget(previousUpper);
             throw exception;
+        }
+    }
+
+    public static void validateTargets(BigDecimal lowerTarget, BigDecimal upperTarget) {
+        if (lowerTarget == null || lowerTarget.signum() < 0) {
+            throw new IllegalArgumentException("Lower calorie target cannot be negative and is required.");
+        }
+        if (upperTarget == null || upperTarget.signum() < 0) {
+            throw new IllegalArgumentException("Upper calorie target cannot be negative and is required.");
+        }
+        if (lowerTarget.signum() > 0 && upperTarget.signum() > 0
+                && lowerTarget.compareTo(upperTarget) > 0) {
+            throw new IllegalArgumentException("Lower calorie target must not exceed the upper target.");
         }
     }
 
@@ -40,21 +54,37 @@ public class CalorieTargetService {
                 .map(FoodEntry::calories).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public WarningState classify(BigDecimal target, BigDecimal total) {
-        Objects.requireNonNull(target, "target");
+    public WarningState classify(BigDecimal lowerTarget, BigDecimal upperTarget, BigDecimal total) {
+        Objects.requireNonNull(lowerTarget, "lowerTarget");
+        Objects.requireNonNull(upperTarget, "upperTarget");
         Objects.requireNonNull(total, "total");
-        if (target.signum() <= 0) return WarningState.WITHIN;
-        if (total.compareTo(target.multiply(LOWER_BOUND)) < 0) return WarningState.UNDER;
-        if (total.compareTo(target.multiply(UPPER_BOUND)) > 0) return WarningState.OVER;
+        if (lowerTarget.signum() > 0 && total.compareTo(lowerTarget.multiply(LOWER_BOUND)) < 0) {
+            return WarningState.UNDER;
+        }
+        if (upperTarget.signum() > 0 && total.compareTo(upperTarget.multiply(UPPER_BOUND)) > 0) {
+            return WarningState.OVER;
+        }
         return WarningState.WITHIN;
     }
 
-    public String warningMessage(BigDecimal target, BigDecimal total) {
-        return switch (classify(target, total)) {
-            case UNDER -> "Calorie warning: today's total is below 80% of your daily target.";
-            case OVER -> "Calorie warning: today's total is above 120% of your daily target.";
+    public String warningMessage(BigDecimal lowerTarget, BigDecimal upperTarget, BigDecimal total) {
+        return switch (classify(lowerTarget, upperTarget, total)) {
+            case UNDER -> "Calorie warning: today's total is below 80% of the lower target.";
+            case OVER -> "Calorie warning: today's total is above 120% of the upper target.";
             case WITHIN -> "";
         };
+    }
+
+    public static String formatTargetRange(BigDecimal lowerTarget, BigDecimal upperTarget) {
+        boolean hasLower = lowerTarget.signum() > 0;
+        boolean hasUpper = upperTarget.signum() > 0;
+        if (hasLower && hasUpper) {
+            return lowerTarget.stripTrailingZeros().toPlainString() + "–"
+                    + upperTarget.stripTrailingZeros().toPlainString() + " kcal";
+        }
+        if (hasLower) return "at least " + lowerTarget.stripTrailingZeros().toPlainString() + " kcal";
+        if (hasUpper) return "up to " + upperTarget.stripTrailingZeros().toPlainString() + " kcal";
+        return "off";
     }
 
     public enum WarningState { OVER, WITHIN, UNDER }
