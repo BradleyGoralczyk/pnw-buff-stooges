@@ -126,12 +126,14 @@ Let users start and finish a workout session and log sets (weight, reps) and car
 Provide a rest timer between sets (default 90 s, adjustable) that shows a visual notification and plays a sound at zero.
 
 - The user can change the duration of the timer.
+- Approved implementation presentation: show the visual alert as a desktop notification by default, with a per-profile option for an in-app toast and automatic in-app fallback when desktop notifications are unavailable.
 
 #### 3.1.6 FR6 – Hydration notifier
 
 Show a hydration reminder every 20 minutes during an active workout session.
 
 - A session is active from the moment a user starts it until the user finishes it (FR4).
+- Approved implementation presentation: use the same per-profile desktop/in-app notification preference as FR5; desktop unavailability falls back to an in-app toast.
 
 #### 3.1.7 FR7 – BMI calculator
 

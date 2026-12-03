@@ -12,7 +12,7 @@ This document describes how to verify each functional requirement without coupli
 
 Treat the profile JSON as a versioned storage contract. A field addition, removal, rename, type change, default change, or semantic change requires a documented compatibility decision and normally a `dataVersion` increment. Defaulting a missing property only establishes that the new reader can read old JSON; it says nothing about whether an older application can read JSON written by the new release. Before shipping any schema change, add persistence tests with fixtures from the previous released format and verify the promised upgrade path, unknown/newer-version handling, data preservation, and no mutation of unsupported files. If downgrade is unsupported, document the limit and ensure a recovery path before writing the new format.
 
-`ProfileStore` scans the JSON root with a streaming parser to read `dataVersion` before binding it to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged, even if they contain fields unknown to the current model. The regression test places `dataVersion` after an unknown field to ensure the loader does not rely on property order. Profile format 3 is the FR3 format; format migration and v2-to-v3 compatibility remain deferred until v1.0.
+`ProfileStore` scans the JSON root with a streaming parser to read `dataVersion` before binding it to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged, even if they contain fields unknown to the current model. The regression test places `dataVersion` after an unknown field to ensure the loader does not rely on property order. Profile format 3 remains unchanged for FR5/FR6; their notification preference is stored separately under `notification-preferences/<profile-id>.txt`, defaults to desktop when missing, and is removed with its profile. This sidecar does not migrate or rewrite profile JSON.
 
 Run the automated suite from the repository root:
 
@@ -30,8 +30,8 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR2 | Exercise-library repository and search service: for every supported group, results include every matching exercise and exclude all non-matches; test unknown and empty queries. Keep the exercise data fixture local and fixed. |
 | FR3 | Workout-plan service: create, rename, retrieve, and delete a named plan; verify exercise order and that invalid/missing exercise references are rejected. |
 | FR4 | Workout-session service: start/finish timestamps and type; add/edit/delete lifting sets and cardio time; verify set weight conversion/storage in kilograms. Inject a `Clock` for date/time cases. |
-| FR5 | Rest-timer state/calculation separate from audio and JavaFX: test default and adjusted duration, pause/resume/reset if supported, and exact zero transition with a fake clock/scheduler. Verify alert adapter separately. |
-| FR6 | Reminder scheduler/state service: verify a reminder at each 20-minute interval only while a workout is active; use a fake clock/scheduler and a recording notifier. |
+| FR5 | Rest timer uses a 90-second default, accepts a positive custom duration, and dispatches one sound plus visual alert at zero. Desktop notifications use the OS tray when available; in-app preference or unavailable tray uses a non-modal toast. |
+| FR6 | Hydration notification fires every 20 minutes from the active session start, stops after finish, and follows the same per-profile desktop/in-app choice and fallback as FR5. |
 | FR7 | `BmiCalculator`: metric and imperial-equivalent reference cases, one-decimal formatting, positive finite measurements, and category boundary tests. The implementation uses obese at BMI 30 or above pending team confirmation of the SRS's apparent typo. |
 | FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
 | FR9 | `CalorieTargetService`: persist a nonnegative daily target, total calories for a date, keep zero target unset, suppress warnings at exact 80%/120% boundaries, and warn strictly outside them. Verify saved food entries affect the next calculation. |
@@ -147,6 +147,28 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Filter by an on-or-after or on-or-before date and confirm boundary dates are included.
 - [ ] Switch profiles and confirm the displayed history belongs only to the selected profile.
 - [ ] Restart the application and confirm saved workout history remains the source for FR11 dates.
+
+## Current FR5/FR6 coverage
+
+The workout screen now offers a configurable rest timer (90 seconds initially) and an application-wide clock for timer and active-session hydration alerts. The per-profile channel preference is held in an independent sidecar file, leaving profile JSON version 3 unchanged. Desktop alerts use the Java desktop tray notification API and fall back to a six-second in-app toast when unavailable. Manual UI acceptance is outstanding.
+
+### FR5 manual acceptance checklist
+
+- [ ] Open **Edit Profile**, choose **Desktop notification**, save, and confirm the choice remains selected after reopening the profile editor.
+- [ ] In **Workouts**, start a rest timer with no duration change and confirm it counts down from 90 seconds.
+- [ ] Start a timer with a custom positive duration and confirm the displayed countdown follows it; try zero or nonnumeric input and confirm the error names Rest duration.
+- [ ] Let a timer reach zero and confirm a visual alert appears and the computer plays a sound.
+- [ ] Choose **In-app notification**, save, and confirm the timer alert appears as an in-app toast.
+- [ ] With desktop notifications selected on a system without tray support, confirm alerts fall back to the in-app toast.
+- [ ] Switch profiles and confirm each profile retains its own notification choice; delete a profile and confirm its preference is removed with it.
+
+### FR6 manual acceptance checklist
+
+- [ ] Start a workout and leave it active; confirm no hydration reminder appears before 20 minutes.
+- [ ] At 20 minutes, confirm a hydration reminder appears through the selected notification channel.
+- [ ] Keep the workout active and confirm another reminder appears 20 minutes later.
+- [ ] Finish the workout before the next interval and confirm no later hydration alert is shown for that session.
+- [ ] Restart the app with an active workout and confirm hydration timing resumes from that session's original start time.
 
 ## Current FR7 coverage
 
