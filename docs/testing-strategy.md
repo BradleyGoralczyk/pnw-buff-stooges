@@ -133,6 +133,21 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] In the plan creation dialog, select an exercise and confirm its description is visible.
 - [ ] Start a workout from a plan, then delete that plan; confirm the workout retains its plan name and exercise suggestions.
 
+## Current FR11 coverage
+
+`MuscleGroupHistoryServiceTest` exercises FR11 without JavaFX or profile-storage dependencies. It verifies that the latest lifted-exercise date is derived from matching built-in exercise names across logged sessions, category and date filters narrow the group list, never-exercised rows are returned correctly, sorting follows muscle-group labels in forward/reverse order, and invalid session dates or unknown exercises are ignored.
+
+### FR11 manual acceptance checklist
+
+- [ ] Open **Muscle Groups** from the dashboard and confirm all eight muscle groups appear.
+- [ ] Log or finish lifting exercises for a group and confirm that group shows the session date as `Last exercised`.
+- [ ] Switch from forward to reverse sorting and confirm the list order reverses.
+- [ ] Filter by each body-category muscle group and confirm only that group remains.
+- [ ] Filter by `Never exercised` and confirm only groups without matching logged lifting exercises appear.
+- [ ] Filter by an on-or-after or on-or-before date and confirm boundary dates are included.
+- [ ] Switch profiles and confirm the displayed history belongs only to the selected profile.
+- [ ] Restart the application and confirm saved workout history remains the source for FR11 dates.
+
 ## Current FR7 coverage
 
 `BmiCalculatorTest` verifies metric calculations, equivalent imperial profile measurements, one-decimal display, positive finite input validation, and every category boundary. FR7 reads the profile's canonical centimeter/kilogram measurements and presents the result on the dashboard; it does not change persisted profile data.
