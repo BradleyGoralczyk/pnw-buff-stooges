@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** A locally stored user and the data owned by that user. */
 public class Profile {
-    public static final int CURRENT_STORAGE_VERSION = 3;
+    public static final int CURRENT_STORAGE_VERSION = 4;
 
     // Missing dataVersion is invalid; automatic migration is deferred until the model stabilizes.
     private int dataVersion;
@@ -23,6 +23,7 @@ public class Profile {
     private List<FoodEntry> foodEntries = new ArrayList<>();
     private List<WorkoutPlan> workoutPlans = new ArrayList<>();
     private BigDecimal dailyCalorieTarget = BigDecimal.ZERO;
+    private NotificationPreference notificationPreference = NotificationPreference.DESKTOP;
 
     public Profile() {
     }
@@ -68,6 +69,11 @@ public class Profile {
     }
     public BigDecimal getDailyCalorieTarget() { return dailyCalorieTarget; }
     public void setDailyCalorieTarget(BigDecimal dailyCalorieTarget) { this.dailyCalorieTarget = dailyCalorieTarget; }
+    public NotificationPreference getNotificationPreference() { return notificationPreference; }
+    public void setNotificationPreference(NotificationPreference notificationPreference) {
+        this.notificationPreference = notificationPreference == null
+                ? NotificationPreference.DESKTOP : notificationPreference;
+    }
 
     public enum Sex {
         MALE("Male"), FEMALE("Female");

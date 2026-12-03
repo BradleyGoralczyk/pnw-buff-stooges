@@ -93,11 +93,6 @@ public class ProfileStore {
 
     public void delete(Profile profile) throws IOException {
         Files.deleteIfExists(fileFor(profile.getId()));
-        new NotificationPreferenceStore(directory).delete(profile.getId());
-    }
-
-    public Path getDirectory() {
-        return directory;
     }
 
     private Path fileFor(UUID id) {
