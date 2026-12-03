@@ -10,6 +10,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /** A locally stored user and the data owned by that user. */
 public class Profile {
     public static final int CURRENT_STORAGE_VERSION = 5;
+    public static final int DEFAULT_HYDRATION_REMINDER_INTERVAL_MINUTES = 20;
 
     // Missing dataVersion is invalid; automatic migration is deferred until the model stabilizes.
     private int dataVersion;
@@ -24,7 +25,7 @@ public class Profile {
     private List<WorkoutPlan> workoutPlans = new ArrayList<>();
     private BigDecimal dailyCalorieTarget = BigDecimal.ZERO;
     private NotificationPreference notificationPreference = NotificationPreference.DESKTOP;
-    private int hydrationReminderIntervalMinutes = 20;
+    private int hydrationReminderIntervalMinutes = DEFAULT_HYDRATION_REMINDER_INTERVAL_MINUTES;
 
     public Profile() {
     }

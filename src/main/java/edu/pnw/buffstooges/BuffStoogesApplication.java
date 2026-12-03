@@ -33,6 +33,8 @@ import edu.pnw.buffstooges.service.MuscleGroupHistoryService.SortOrder;
 import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.service.WorkoutPlanService;
 import edu.pnw.buffstooges.service.WorkoutNotifier;
+import edu.pnw.buffstooges.service.RestTimer;
+import edu.pnw.buffstooges.service.HydrationReminderSchedule;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import javafx.application.Application;
 import javafx.animation.KeyFrame;
@@ -78,8 +80,8 @@ public class BuffStoogesApplication extends Application {
     private Profile activeProfile;
     private WorkoutNotifier workoutNotifier;
     private Timeline workoutAlertClock;
-    private Instant restTimerEndsAt;
-    private Instant nextHydrationAt;
+    private final RestTimer restTimer = new RestTimer();
+    private final HydrationReminderSchedule hydrationReminderSchedule = new HydrationReminderSchedule();
     private java.util.UUID alertSessionId;
     private Label restTimerDisplay;
 
@@ -934,7 +936,7 @@ public class BuffStoogesApplication extends Application {
         });
 
         Button startStop = new Button("Start");
-        TextField restDuration = new TextField("90");
+        TextField restDuration = new TextField(Integer.toString(RestTimer.DEFAULT_DURATION_SECONDS));
         restDuration.setPrefColumnCount(5);
         restDuration.setPromptText("seconds");
         restTimerDisplay = new Label("Rest timer ready");
@@ -943,14 +945,14 @@ public class BuffStoogesApplication extends Application {
         startRestTimer.setOnAction(event -> {
             try {
                 int seconds = WorkoutService.parsePositiveInteger(restDuration.getText(), "Rest duration");
-                restTimerEndsAt = Instant.now().plusSeconds(seconds);
+                restTimer.start(Instant.now(), seconds);
                 updateRestTimerDisplay();
             } catch (IllegalArgumentException exception) {
                 showMessage(Alert.AlertType.WARNING, "Check rest duration", exception.getMessage());
             }
         });
         resetRestTimer.setOnAction(event -> {
-            restTimerEndsAt = null;
+            restTimer.reset();
             restTimerDisplay.setText("Rest timer ready");
         });
         updateRestTimerDisplay();
@@ -1079,7 +1081,7 @@ public class BuffStoogesApplication extends Application {
     private void refreshWorkoutAlerts() {
         if (activeProfile == null) {
             alertSessionId = null;
-            nextHydrationAt = null;
+            hydrationReminderSchedule.stop();
             return;
         }
         try {
@@ -1087,45 +1089,38 @@ public class BuffStoogesApplication extends Application {
                     .filter(WorkoutSession::isActive).findFirst().orElse(null);
             if (active == null) {
                 alertSessionId = null;
-                nextHydrationAt = null;
+                hydrationReminderSchedule.stop();
             } else if (!active.getId().equals(alertSessionId)) {
                 alertSessionId = active.getId();
-                Instant startedAt = Instant.parse(active.getStartTime());
-                Instant now = Instant.now();
-                long intervalSeconds = activeProfile.getHydrationReminderIntervalMinutes() * 60L;
-                nextHydrationAt = startedAt.plusSeconds(intervalSeconds);
-                while (!nextHydrationAt.isAfter(now)) nextHydrationAt = nextHydrationAt.plusSeconds(intervalSeconds);
+                hydrationReminderSchedule.start(active.getId(), Instant.parse(active.getStartTime()),
+                        activeProfile.getHydrationReminderIntervalMinutes(), Instant.now());
             }
         } catch (IOException | RuntimeException exception) {
             alertSessionId = null;
-            nextHydrationAt = null;
+            hydrationReminderSchedule.stop();
         }
     }
 
     private void tickWorkoutAlerts() {
         Instant now = Instant.now();
-        if (restTimerEndsAt != null && !now.isBefore(restTimerEndsAt)) {
-            restTimerEndsAt = null;
+        if (restTimer.poll(now)) {
             if (restTimerDisplay != null) restTimerDisplay.setText("Rest complete");
             notifyWorkout("Rest timer complete", "Your rest period is over.", true);
-        } else if (restTimerEndsAt != null) {
+        } else if (restTimer.isRunning()) {
             updateRestTimerDisplay();
         }
-        if (nextHydrationAt != null && !now.isBefore(nextHydrationAt)) {
+        if (hydrationReminderSchedule.poll(alertSessionId, now)) {
             notifyWorkout("Hydration reminder", "Take a moment to drink some water.", false);
-            long intervalSeconds = activeProfile.getHydrationReminderIntervalMinutes() * 60L;
-            do { nextHydrationAt = nextHydrationAt.plusSeconds(intervalSeconds); }
-            while (!nextHydrationAt.isAfter(now));
         }
     }
 
     private void updateRestTimerDisplay() {
         if (restTimerDisplay == null) return;
-        if (restTimerEndsAt == null) {
+        if (!restTimer.isRunning()) {
             restTimerDisplay.setText("Rest timer ready");
             return;
         }
-        long remaining = Math.max(0, java.time.Duration.between(Instant.now(), restTimerEndsAt).getSeconds());
+        long remaining = restTimer.remainingSeconds(Instant.now());
         restTimerDisplay.setText("Time remaining: " + (remaining / 60) + ":" + String.format("%02d", remaining % 60));
     }
 
