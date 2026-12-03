@@ -61,17 +61,19 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 |---|---|---|
 | FR1 | Create, select, edit, and delete profiles with separate profile-owned data. | v0.1 |
 | FR2 | Search the built-in exercise library by muscle group and view exercise details. | v0.1 |
-| FR3 | Create reusable named plans, add library exercises, and follow a plan in workout tracking. | v1.0 |
+| FR3 | Create reusable named plans, add library exercises, and follow a plan in workout tracking. | v0.4 |
 | FR4 | Start, finish, or cancel workouts; add, edit, and delete lifting sets and cardio entries. | v0.1 |
-| FR5 | Adjustable 90-second-default rest timer with sound and desktop/in-app visual alert. | v1.0 (early) |
-| FR6 | Configurable desktop/in-app hydration reminders during an active workout (20-minute default). | v1.0 (early) |
-| FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v1.0 (early) |
+| FR5 | Adjustable 90-second-default rest timer with sound and desktop/in-app visual alert. | v0.4 |
+| FR6 | Configurable desktop/in-app hydration reminders during an active workout (20-minute default). | v0.4 |
+| FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v0.4 |
 | FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
-| FR9 | Set calorie target and show inline warnings; approved lower/upper range improvement is deferred pending profile migration. | v0.3 + follow-up |
-| FR10 | Show a recommended daily protein range based on body weight and recent workout frequency. | v1.0 |
-| FR11 | Sort and filter muscle groups using logged workout history. | v1.0 |
+| FR9 | Set calorie target and show inline warnings; approved lower/upper range improvement is planned as follow-up work. | v0.3 + v0.5 planned |
+| FR10 | Show a recommended daily protein range based on body weight and recent workout frequency. | v0.4 |
+| FR11 | Sort and filter muscle groups using logged workout history. | v0.4 |
 | FR12 | Track daily workout streaks, allowing one rest day and resetting after two consecutive non-workout days. | v0.3 |
-| FR13 | Display the past 12 months of workout activity in a color intensity calendar grid on the dashboard. | v1.0 (early) |
+| FR13 | Display the past 12 months of workout activity in a color intensity calendar grid on the dashboard. | v0.4 |
 | FR14 | Dashboard with today's macros, calories versus target, warning, and daily workout streak or loss message. | v0.3 |
 | FR15 | Reject nonnumeric, zero, and negative profile/workout measurements; reject negative food calories/macros and name invalid fields. | v0.1-v0.2 |
 | FR16 | Automatically save each profile's data to its own JSON file. | v0.1 |
+
+The application was tagged **v0.4** after implementing every functional requirement in the SRS. This marks requirements completion, not course-project completion. **v0.5** is for extra features and fixes discovered during development and use; **v1.0** represents course-project completion and includes a graphical overhaul if time permits. See [the follow-up roadmap](docs/future-work.md).

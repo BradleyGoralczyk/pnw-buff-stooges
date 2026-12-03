@@ -1,6 +1,6 @@
 # Phase 3.2 Implementation Plan
 
-This plan summarizes the procedure in `Phase_3_2_Implementation.pdf` and gives an initial version roadmap for Buff Stooges. It is a working plan: update it when scope or sequencing changes and record the reason in the team report.
+This plan summarizes the procedure in `Phase_3_2_Implementation.pdf` and gives the current version roadmap for Buff Stooges. It is a working plan: update it when scope or sequencing changes and record the reason in the team report.
 
 ## Goal and constraints
 
@@ -14,18 +14,20 @@ The team has locked Java as the implementation language and selected JavaFX for 
 
 JavaFX is a good fit for this project because it is a current Java GUI toolkit with CSS styling, layouts, and controls suitable for the dashboard and multi-screen data entry. The trade-off is that it adds JavaFX dependencies and build configuration compared with Swing; Maven and the VS Code Java extensions keep that setup repeatable. Microsoft's VS Code Java GUI guide documents creating and running a Maven-based JavaFX project, and OpenJFX documents Maven/Gradle dependency setup.
 
-## Four-version roadmap
+## Version roadmap
 
-Each version must run and demonstrate new functionality. This initial grouping puts core, must-have capabilities first; refine it with the UI/UX design and team feedback.
+The original four-version plan is superseded by the milestone reached at v0.4. The tagged v0.4 release implements every functional requirement in the SRS. It is a meaningful requirements-completion milestone, not the course-project completion represented by v1.0. Work after v0.4 is additional functionality and fixes discovered through development and use.
 
 | Version | Target | Planned scope | GitHub evidence |
 |---|---|---|---|
 | v0.1 | End of week 1 | Runnable project skeleton, core domain and persistence foundation; first vertical slice for FR1 profiles and FR2 exercise search. | Tag `v0.1`; README install/run instructions. |
 | v0.2 | End of week 2 | Basic UI connected to logic; implement the core workout and food logging paths (FR4, FR8), validation (FR15), and automatic per-profile saving (FR16). Expand automated tests alongside each feature. | Merged feature PRs; tag `v0.2`; FR test coverage. |
 | v0.3 | End of week 3 | Complete the other must-have behavior: calorie target/warnings (FR9), streaks (FR12), and dashboard (FR14); validation/error handling across implemented flows. Add at least one test per implemented FR. | Tag `v0.3`; FR tests. |
-| v1.0 | Final deadline | Complete and polish the application; implement should-have FRs as time permits (FR3, FR5, FR6, FR7, FR10, FR11, FR13); document design changes and NFR evidence. | Tag `v1.0`; GitHub Release with release notes; final docs and report. |
+| v0.4 | Requirements-completion milestone | All functional requirements described in the SRS are implemented. This release does not signify course-project completion. | Tagged `v0.4`. |
+| v0.5 | Post-requirements follow-up | Features and bug fixes discovered during development and use; see [`future-work.md`](future-work.md). | Tag `v0.5` when the follow-up slice is ready. |
+| v1.0 | Course-project completion (time permitting) | Graphical overhaul; complete final project documentation, evidence, and submission materials. | Tag `v1.0`; GitHub Release with release notes; final docs and report. |
 
-This is a proposed allocation, not a claim that features are already implemented. Keep the README's FR-to-feature-to-version table synchronized with actual delivery. If a should-have requirement is deferred, state that honestly in the coverage table and report.
+Keep the README's FR-to-feature-to-version table synchronized with actual delivery. Additional post-v0.4 work does not change the SRS completion milestone; track it in `future-work.md` and report actual delivery versions.
 
 ## Engineering workflow
 
@@ -44,7 +46,7 @@ This is a proposed allocation, not a claim that features are already implemented
 - Create a feature branch for each feature or FR; do not develop directly on `main`. Before branching, inspect and preserve existing work, fetch `origin`, switch to local `master`, and run `git pull --ff-only origin master`. Confirm `git rev-parse master` equals `git rev-parse origin/master`, then create the feature branch from that up-to-date base. If another worktree has `master` checked out, update it there or base a new worktree on the verified `origin/master` commit rather than using stale local history.
 - Merge through pull requests. The teammate who did not author the change reviews it and leaves at least one comment.
 - Make small, logical commits with descriptive messages. Both team members must commit through their own GitHub accounts, with work spread over the month.
-- Tag `v0.1`, `v0.2`, `v0.3`, and `v1.0`; publish `v1.0` as a GitHub Release with short release notes.
+- Tag `v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, and `v1.0`; publish `v1.0` as a GitHub Release with short release notes.
 - Keep code, tests, README, diagrams, UI/UX files, report, slides, and AI prompt log in the repository (documents in `docs/`).
 
 ### AI use and evidence
@@ -64,6 +66,8 @@ The handout says the due date is Dec. 3, while the SRS states Dec. 5, 2026. Conf
 ## Working record
 
 As this plan changes, add a dated note below describing the change and reason.
+
+- 2026-12-03: Replaced the original four-version allocation after tagging v0.4 as the milestone where all SRS functional requirements are implemented. v0.5 now groups extra features and fixes discovered during development; v1.0 remains course-project completion and is planned for a graphical overhaul if time permits.
 
 - 2026-11-30: Initial plan drafted from the Phase 3.2 handout and SRS; FR sequencing is a proposed baseline and should be reconciled with the UI/UX design and team schedule.
 - 2026-11-30: Locked Java as the implementation language and selected JavaFX for the GUI; Maven is the proposed build/dependency manager for a repeatable VS Code workflow.
