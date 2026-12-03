@@ -14,6 +14,7 @@ import edu.pnw.buffstooges.model.CardioEntry;
 import edu.pnw.buffstooges.model.Exercise;
 import edu.pnw.buffstooges.model.FoodEntry;
 import edu.pnw.buffstooges.model.LiftingSet;
+import edu.pnw.buffstooges.model.NotificationPreference;
 import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutPlan;
 import edu.pnw.buffstooges.model.WorkoutSession;
@@ -31,8 +32,12 @@ import edu.pnw.buffstooges.service.MuscleGroupHistoryService.DateFilter;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.SortOrder;
 import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.service.WorkoutPlanService;
+import edu.pnw.buffstooges.service.WorkoutNotifier;
 import edu.pnw.buffstooges.storage.ProfileStore;
+import edu.pnw.buffstooges.storage.NotificationPreferenceStore;
 import javafx.application.Application;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -56,10 +61,13 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /** JavaFX entry point for local profile selection and management. */
 public class BuffStoogesApplication extends Application {
     private final ProfileStore profileStore = new ProfileStore();
+    private final NotificationPreferenceStore notificationPreferenceStore =
+            new NotificationPreferenceStore(profileStore.getDirectory());
     private final ProfileService profileService = new ProfileService(profileStore);
     private final ExerciseService exerciseService = new ExerciseService();
     private final WorkoutService workoutService = new WorkoutService(profileStore);
@@ -71,6 +79,12 @@ public class BuffStoogesApplication extends Application {
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
     private Profile activeProfile;
+    private WorkoutNotifier workoutNotifier;
+    private Timeline workoutAlertClock;
+    private Instant restTimerEndsAt;
+    private Instant nextHydrationAt;
+    private java.util.UUID alertSessionId;
+    private Label restTimerDisplay;
 
     private record WorkoutPlanDialogResult(String name, List<String> exerciseNames) {
     }
@@ -78,6 +92,10 @@ public class BuffStoogesApplication extends Application {
     @Override
     public void start(Stage stage) {
         this.stage = stage;
+        this.workoutNotifier = new WorkoutNotifier(stage);
+        workoutAlertClock = new Timeline(new KeyFrame(Duration.seconds(1), event -> tickWorkoutAlerts()));
+        workoutAlertClock.setCycleCount(Timeline.INDEFINITE);
+        workoutAlertClock.play();
         stage.setTitle("Buff Stooges");
         try {
             profiles.addAll(profileService.listProfiles());
@@ -122,6 +140,7 @@ public class BuffStoogesApplication extends Application {
                     showMessage(Alert.AlertType.WARNING, "Profile unavailable", "This profile no longer exists.");
                     showProfilePicker();
                 } else {
+                    refreshWorkoutAlerts();
                     showActiveProfile();
                 }
             } catch (IOException exception) {
@@ -166,6 +185,15 @@ public class BuffStoogesApplication extends Application {
         TextField calorieTarget = new TextField(editing && existing.getDailyCalorieTarget().signum() != 0
                 ? existing.getDailyCalorieTarget().toPlainString() : "");
         calorieTarget.setPromptText("kcal (0 = off)");
+        ComboBox<NotificationPreference> notificationPreference = new ComboBox<>(
+                FXCollections.observableArrayList(NotificationPreference.values()));
+        try {
+            notificationPreference.setValue(editing
+                    ? notificationPreferenceStore.load(existing.getId()) : NotificationPreference.DESKTOP);
+        } catch (IOException exception) {
+            showStorageError("Notification preference could not be loaded", exception);
+            notificationPreference.setValue(NotificationPreference.DESKTOP);
+        }
         boolean[] editedMeasurements = {false, false};
         boolean[] convertingForDisplay = {false};
         height.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -201,6 +229,7 @@ public class BuffStoogesApplication extends Application {
         fields.addRow(3, new Label("Height"), height);
         fields.addRow(4, new Label("Weight"), weight);
         fields.addRow(5, new Label("Daily calorie target"), calorieTarget);
+        fields.addRow(6, new Label("Workout notifications"), notificationPreference);
         Button save = new Button(editing ? "Save Changes" : "Create Profile");
         Button cancel = new Button("Cancel");
         save.setDefaultButton(true);
@@ -223,6 +252,7 @@ public class BuffStoogesApplication extends Application {
                                 heightCentimeters, weightKilograms, units.getValue(), parsedCalorieTarget)
                         : profileService.createProfile(name.getText(), sex.getValue(), heightCentimeters,
                                 weightKilograms, units.getValue(), parsedCalorieTarget);
+                notificationPreferenceStore.save(saved.getId(), notificationPreference.getValue());
                 if (editing) {
                     int profileIndex = indexOfProfile(saved.getId());
                     if (profileIndex >= 0) profiles.set(profileIndex, saved);
@@ -902,6 +932,26 @@ public class BuffStoogesApplication extends Application {
         });
 
         Button startStop = new Button("Start");
+        TextField restDuration = new TextField("90");
+        restDuration.setPrefColumnCount(5);
+        restDuration.setPromptText("seconds");
+        restTimerDisplay = new Label("Rest timer ready");
+        Button startRestTimer = new Button("Start Rest Timer");
+        Button resetRestTimer = new Button("Reset");
+        startRestTimer.setOnAction(event -> {
+            try {
+                int seconds = WorkoutService.parsePositiveInteger(restDuration.getText(), "Rest duration");
+                restTimerEndsAt = Instant.now().plusSeconds(seconds);
+                updateRestTimerDisplay();
+            } catch (IllegalArgumentException exception) {
+                showMessage(Alert.AlertType.WARNING, "Check rest duration", exception.getMessage());
+            }
+        });
+        resetRestTimer.setOnAction(event -> {
+            restTimerEndsAt = null;
+            restTimerDisplay.setText("Rest timer ready");
+        });
+        updateRestTimerDisplay();
         Button addSet = new Button("Add Set");
         Button editSet = new Button("Edit Set");
         Button deleteSet = new Button("Delete Set");
@@ -980,6 +1030,7 @@ public class BuffStoogesApplication extends Application {
                 }
                 activeProfile = profileService.selectProfile(activeProfile.getId())
                         .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
+                refreshWorkoutAlerts();
                 refreshSessions.run();
             } catch (IOException exception) {
                 showStorageError("Workout could not be updated", exception);
@@ -1013,12 +1064,75 @@ public class BuffStoogesApplication extends Application {
         type.valueProperty().addListener((obs, old, value) -> refreshSections.run());
         sessions.getSelectionModel().selectedItemProperty().addListener((obs, old, value) -> refreshSections.run());
         VBox content = new VBox(8, heading,
+                new HBox(8, new Label("Rest timer (seconds)"), restDuration, startRestTimer,
+                        resetRestTimer, restTimerDisplay),
                 new HBox(10, new Label("Session type"), type, new Label("Plan"), planChoice, startStop),
                 new Label("Sessions"), sessions, liftingSection, cardioSection, back);
         content.setPadding(new Insets(20));
         refreshSessions.run();
         refreshSections.run();
-        stage.setScene(new Scene(content, 620, 650));
+        stage.setScene(new Scene(content, 720, 710));
+    }
+
+    private void refreshWorkoutAlerts() {
+        if (activeProfile == null) {
+            alertSessionId = null;
+            nextHydrationAt = null;
+            return;
+        }
+        try {
+            WorkoutSession active = workoutService.listSessions(activeProfile.getId()).stream()
+                    .filter(WorkoutSession::isActive).findFirst().orElse(null);
+            if (active == null) {
+                alertSessionId = null;
+                nextHydrationAt = null;
+            } else if (!active.getId().equals(alertSessionId)) {
+                alertSessionId = active.getId();
+                Instant startedAt = Instant.parse(active.getStartTime());
+                Instant now = Instant.now();
+                nextHydrationAt = startedAt.plusSeconds(20 * 60L);
+                while (!nextHydrationAt.isAfter(now)) nextHydrationAt = nextHydrationAt.plusSeconds(20 * 60L);
+            }
+        } catch (IOException | RuntimeException exception) {
+            alertSessionId = null;
+            nextHydrationAt = null;
+        }
+    }
+
+    private void tickWorkoutAlerts() {
+        Instant now = Instant.now();
+        if (restTimerEndsAt != null && !now.isBefore(restTimerEndsAt)) {
+            restTimerEndsAt = null;
+            if (restTimerDisplay != null) restTimerDisplay.setText("Rest complete");
+            notifyWorkout("Rest timer complete", "Your rest period is over.", true);
+        } else if (restTimerEndsAt != null) {
+            updateRestTimerDisplay();
+        }
+        if (nextHydrationAt != null && !now.isBefore(nextHydrationAt)) {
+            notifyWorkout("Hydration reminder", "Take a moment to drink some water.", false);
+            do { nextHydrationAt = nextHydrationAt.plusSeconds(20 * 60L); }
+            while (!nextHydrationAt.isAfter(now));
+        }
+    }
+
+    private void updateRestTimerDisplay() {
+        if (restTimerDisplay == null) return;
+        if (restTimerEndsAt == null) {
+            restTimerDisplay.setText("Rest timer ready");
+            return;
+        }
+        long remaining = Math.max(0, java.time.Duration.between(Instant.now(), restTimerEndsAt).getSeconds());
+        restTimerDisplay.setText("Time remaining: " + (remaining / 60) + ":" + String.format("%02d", remaining % 60));
+    }
+
+    private void notifyWorkout(String title, String message, boolean playSound) {
+        NotificationPreference preference = NotificationPreference.DESKTOP;
+        try {
+            if (activeProfile != null) preference = notificationPreferenceStore.load(activeProfile.getId());
+        } catch (IOException exception) {
+            // A missing or unreadable setting uses the safe default and desktop failures fall back in-app.
+        }
+        workoutNotifier.notify(preference, title, message, playSound);
     }
 
     private void addLiftingSet(ListView<WorkoutSession> sessions, Runnable refreshSessions) {
