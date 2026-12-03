@@ -12,6 +12,7 @@ import java.util.Locale;
 
 import edu.pnw.buffstooges.model.CardioEntry;
 import edu.pnw.buffstooges.model.Exercise;
+import edu.pnw.buffstooges.model.Exercise.MuscleGroup;
 import edu.pnw.buffstooges.model.FoodEntry;
 import edu.pnw.buffstooges.model.LiftingSet;
 import edu.pnw.buffstooges.model.Profile;
@@ -25,6 +26,9 @@ import edu.pnw.buffstooges.service.BmiCalculator;
 import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.ProfileService;
+import edu.pnw.buffstooges.service.MuscleGroupHistoryService;
+import edu.pnw.buffstooges.service.MuscleGroupHistoryService.DateFilter;
+import edu.pnw.buffstooges.service.MuscleGroupHistoryService.SortOrder;
 import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.service.WorkoutPlanService;
 import edu.pnw.buffstooges.storage.ProfileStore;
@@ -63,6 +67,7 @@ public class BuffStoogesApplication extends Application {
     private final FoodEntryService foodEntryService = new FoodEntryService(profileStore);
     private final CalorieTargetService calorieTargetService = new CalorieTargetService(profileStore);
     private final DashboardService dashboardService = new DashboardService(calorieTargetService);
+    private final MuscleGroupHistoryService muscleGroupHistoryService = new MuscleGroupHistoryService();
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
     private Profile activeProfile;
@@ -311,19 +316,21 @@ public class BuffStoogesApplication extends Application {
         Button workoutPlans = new Button("Workout Plans");
         Button workouts = new Button("Workouts");
         Button foodLog = new Button("Food Log");
+        Button muscleGroups = new Button("Muscle Groups");
         Button switchProfile = new Button("Switch Profile");
         edit.setOnAction(event -> showProfileForm(profile));
         exerciseLibrary.setOnAction(event -> showExerciseLibrary());
         workoutPlans.setOnAction(event -> showWorkoutPlans());
         workouts.setOnAction(event -> showWorkouts());
         foodLog.setOnAction(event -> showFoodLog());
+        muscleGroups.setOnAction(event -> showMuscleGroups());
         switchProfile.setOnAction(event -> {
             activeProfile = null;
             showProfilePicker();
         });
         VBox content = new VBox(8, heading, details, bmi, today, macros, calories, warning,
                 streak, streakGuidance, note,
-                new HBox(10, edit, exerciseLibrary, workoutPlans, workouts, foodLog, switchProfile));
+                new HBox(10, edit, exerciseLibrary, workoutPlans, workouts, foodLog, muscleGroups, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(36));
         stage.setScene(new Scene(content, 760, 420));
@@ -474,6 +481,87 @@ public class BuffStoogesApplication extends Application {
 
     private static BigDecimal parseOptionalCalorieTarget(String text) {
         return text == null || text.isBlank() ? BigDecimal.ZERO : parseFoodNumber(text, "Calorie target");
+    }
+
+    private void showMuscleGroups() {
+        Label heading = new Label("Muscle Groups - " + activeProfile.getName());
+        heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+
+        ComboBox<String> sort = new ComboBox<>(FXCollections.observableArrayList(
+                "Forward (A-Z)", "Reverse (Z-A)"));
+        sort.setValue("Forward (A-Z)");
+        ComboBox<String> category = new ComboBox<>(FXCollections.observableArrayList(
+                "All categories", "Arms", "Chest", "Core", "Glutes",
+                "Upper Legs", "Lower Legs", "Shoulders", "Back"));
+        category.setValue("All categories");
+        ComboBox<String> dateFilter = new ComboBox<>(FXCollections.observableArrayList(
+                "All dates", "Exercised on or after", "Exercised on or before", "Never exercised"));
+        dateFilter.setValue("All dates");
+        DatePicker comparisonDate = new DatePicker(LocalDate.now());
+
+        ListView<MuscleGroupHistoryService.MuscleGroupSnapshot> groups = new ListView<>();
+        groups.setPrefHeight(300);
+        groups.setPrefWidth(520);
+        groups.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(MuscleGroupHistoryService.MuscleGroupSnapshot snapshot, boolean empty) {
+                super.updateItem(snapshot, empty);
+                if (empty || snapshot == null) {
+                    setText(null);
+                } else {
+                    String dateText = snapshot.lastExercised() == null
+                            ? "Never exercised"
+                            : "Last exercised: " + snapshot.lastExercised();
+                    setText(snapshot.group() + "   |   " + dateText);
+                }
+            }
+        });
+
+        Runnable refresh = () -> {
+            SortOrder sortOrder = "Reverse (Z-A)".equals(sort.getValue())
+                    ? SortOrder.REVERSE : SortOrder.FORWARD;
+            MuscleGroup selectedCategory = "All categories".equals(category.getValue())
+                    ? null : muscleGroupForLabel(category.getValue());
+            DateFilter selectedFilter = switch (dateFilter.getValue()) {
+                case "Exercised on or after" -> DateFilter.ON_OR_AFTER;
+                case "Exercised on or before" -> DateFilter.ON_OR_BEFORE;
+                case "Never exercised" -> DateFilter.NEVER;
+                default -> DateFilter.ANY;
+            };
+            groups.setItems(FXCollections.observableArrayList(
+                    muscleGroupHistoryService.query(activeProfile, sortOrder, selectedCategory,
+                            selectedFilter, comparisonDate.getValue())));
+        };
+        sort.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+        category.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+        dateFilter.valueProperty().addListener((observable, oldValue, newValue) -> {
+            comparisonDate.setDisable(newValue == null
+                    || "All dates".equals(newValue)
+                    || "Never exercised".equals(newValue));
+            refresh.run();
+        });
+        comparisonDate.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+
+        Button back = new Button("Back");
+        back.setOnAction(event -> showActiveProfile());
+        HBox controls = new HBox(10,
+                new VBox(4, new Label("Sort"), sort),
+                new VBox(4, new Label("Body category"), category),
+                new VBox(4, new Label("Date filter"), dateFilter),
+                new VBox(4, new Label("Comparison date"), comparisonDate));
+        VBox content = new VBox(12, heading, controls, groups, back);
+        content.setPadding(new Insets(36));
+        refresh.run();
+        stage.setScene(new Scene(content, 760, 520));
+    }
+
+    private static MuscleGroup muscleGroupForLabel(String label) {
+        for (MuscleGroup group : MuscleGroup.values()) {
+            if (group.toString().equals(label)) {
+                return group;
+            }
+        }
+        return null;
     }
 
     private void showExerciseLibrary() {
