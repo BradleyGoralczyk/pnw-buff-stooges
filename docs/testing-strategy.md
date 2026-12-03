@@ -32,8 +32,8 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR2 | Exercise-library repository and search service: for every supported group, results include every matching exercise and exclude all non-matches; test unknown and empty queries. Keep the exercise data fixture local and fixed. |
 | FR3 | Workout-plan service: create, rename, retrieve, and delete a named plan; verify exercise order and that invalid/missing exercise references are rejected. |
 | FR4 | Workout-session service: start/finish timestamps and type; add/edit/delete lifting sets and cardio time; verify set weight conversion/storage in kilograms. Inject a `Clock` for date/time cases. |
-| FR5 | Rest timer uses a 90-second default, accepts a positive custom duration, and dispatches one sound plus visual alert at zero. Desktop notifications use the OS tray when available; in-app preference or unavailable tray uses a non-modal toast. |
-| FR6 | Hydration notification fires at the profile's positive whole-minute interval from active-session start (20-minute default), stops after finish, and follows the same per-profile desktop/in-app choice and fallback as FR5. |
+| FR5 | `RestTimer`: verify 90-second default, positive custom duration, exact zero transition once, reset, and rejection of zero/negative durations. UI adapter acceptance verifies one sound and visual notification via the chosen channel/fallback. |
+| FR6 | `HydrationReminderSchedule`: verify 20-minute default, positive custom interval, cadence anchored to session start, no duplicate/burst reminders after late polls, and no reminders for another/stopped session. `ProfileServiceTest` verifies interval and channel defaults, validation, save/reload, and preservation across profile edits. |
 | FR7 | `BmiCalculator`: metric and imperial-equivalent reference cases, one-decimal formatting, positive finite measurements, and category boundary tests. The implementation uses obese at BMI 30 or above pending team confirmation of the SRS's apparent typo. |
 | FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
 | FR9 | `CalorieTargetService`: persist a nonnegative daily target, total calories for a date, keep zero target unset, suppress warnings at exact 80%/120% boundaries, and warn strictly outside them. Verify saved food entries affect the next calculation. |
@@ -152,7 +152,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR5/FR6 coverage
 
-The workout screen now offers a configurable rest timer (90 seconds initially) and an application-wide clock for timer and active-session hydration alerts. The per-profile channel preference is stored in profile JSON format 4; the configurable hydration interval is stored in format 5 and defaults to 20 minutes. Desktop alerts use the Java desktop tray notification API and fall back to a six-second in-app toast when unavailable. Manual UI acceptance is outstanding.
+`RestTimerTest` covers rest timer boundaries and one-shot expiry. `HydrationReminderScheduleTest` covers configured cadence, workout ownership, stopping, and late polling. `ProfileServiceTest` covers saved defaults and custom profile settings through edits and reloads. The JavaFX application polls these services once per second and presents alerts via the profile's desktop/in-app setting; desktop alerts use the Java desktop tray API and fall back to a six-second in-app toast when unavailable. Manual UI acceptance is outstanding.
 
 ### FR5 manual acceptance checklist
 

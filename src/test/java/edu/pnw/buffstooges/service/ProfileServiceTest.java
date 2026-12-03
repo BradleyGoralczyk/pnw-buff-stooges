@@ -1,6 +1,7 @@
 package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.NotificationPreference;
 import edu.pnw.buffstooges.model.FoodEntry;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.storage.ProfileStore;
@@ -51,6 +52,38 @@ class ProfileServiceTest {
         assertEquals(70, ProfileService.convertHeight(loaded.getHeightCentimeters(),
                 Profile.UnitPreference.METRIC, loaded.getPreferredUnits()), 0.1);
         assertTrue(Files.exists(temporaryDirectory.resolve(created.getId() + ".json")));
+    }
+
+    @Test
+    void profileDefaultsAndPersistsHydrationSettingsAcrossEdits() throws IOException {
+        Profile created = service.createProfile("Morgan", Profile.Sex.FEMALE, 165, 60,
+                Profile.UnitPreference.METRIC);
+        assertEquals(NotificationPreference.DESKTOP, created.getNotificationPreference());
+        assertEquals(20, created.getHydrationReminderIntervalMinutes());
+
+        created.setNotificationPreference(NotificationPreference.IN_APP);
+        created.setHydrationReminderIntervalMinutes(3);
+        store.save(created);
+        Profile edited = service.updateProfile(created.getId(), "Morgan Lee", Profile.Sex.FEMALE,
+                165, 60, Profile.UnitPreference.METRIC);
+        Profile reloaded = service.selectProfile(created.getId()).orElseThrow();
+
+        assertEquals(NotificationPreference.IN_APP, edited.getNotificationPreference());
+        assertEquals(3, edited.getHydrationReminderIntervalMinutes());
+        assertEquals(NotificationPreference.IN_APP, reloaded.getNotificationPreference());
+        assertEquals(3, reloaded.getHydrationReminderIntervalMinutes());
+        assertEquals(Profile.CURRENT_STORAGE_VERSION, reloaded.getDataVersion());
+    }
+
+    @Test
+    void profileRejectsNonpositiveHydrationIntervals() {
+        Profile profile = new Profile(UUID.randomUUID(), "Casey", Profile.Sex.MALE,
+                180, 80, Profile.UnitPreference.METRIC);
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> profile.setHydrationReminderIntervalMinutes(0));
+        assertTrue(error.getMessage().contains("Hydration reminder interval"));
+        assertThrows(IllegalArgumentException.class,
+                () -> profile.setHydrationReminderIntervalMinutes(-1));
     }
 
     @Test
