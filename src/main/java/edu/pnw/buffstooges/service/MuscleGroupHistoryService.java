@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 /** FR11 muscle-group history rules, independent of JavaFX. */
 public class MuscleGroupHistoryService {
@@ -23,7 +22,7 @@ public class MuscleGroupHistoryService {
     }
 
     public List<MuscleGroupSnapshot> query(Profile profile, SortOrder sortOrder,
-                                           MuscleGroup bodyCategory, DateFilter dateFilter,
+                                           BodyCategory bodyCategory, DateFilter dateFilter,
                                            LocalDate comparisonDate) {
         if (profile == null) {
             return List.of();
@@ -31,7 +30,7 @@ public class MuscleGroupHistoryService {
 
         List<MuscleGroupSnapshot> snapshots = new ArrayList<>();
         for (MuscleGroup group : MuscleGroup.values()) {
-            if (bodyCategory != null && group != bodyCategory) {
+            if (bodyCategory != null && !bodyCategory.contains(group)) {
                 continue;
             }
             LocalDate lastExercised = findLastExercised(profile, group);
@@ -107,6 +106,36 @@ public class MuscleGroupHistoryService {
         ON_OR_AFTER,
         ON_OR_BEFORE,
         NEVER
+    }
+
+    public enum BodyCategory {
+        UPPER_BODY("Upper body"),
+        LOWER_BODY("Lower body"),
+        CORE("Core");
+
+        private final String label;
+
+        BodyCategory(String label) {
+            this.label = label;
+        }
+
+        public boolean contains(MuscleGroup group) {
+            return switch (this) {
+                case UPPER_BODY -> group == MuscleGroup.ARMS
+                        || group == MuscleGroup.CHEST
+                        || group == MuscleGroup.SHOULDERS
+                        || group == MuscleGroup.BACK;
+                case LOWER_BODY -> group == MuscleGroup.GLUTES
+                        || group == MuscleGroup.UPPER_LEGS
+                        || group == MuscleGroup.LOWER_LEGS;
+                case CORE -> group == MuscleGroup.CORE;
+            };
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
     }
 
     public record MuscleGroupSnapshot(MuscleGroup group, LocalDate lastExercised) {

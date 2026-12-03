@@ -135,14 +135,14 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR11 coverage
 
-`MuscleGroupHistoryServiceTest` exercises FR11 without JavaFX or profile-storage dependencies. It verifies that the latest lifted-exercise date is derived from matching built-in exercise names across logged sessions, category and date filters narrow the group list, never-exercised rows are returned correctly, sorting follows muscle-group labels in forward/reverse order, and invalid session dates or unknown exercises are ignored.
+`MuscleGroupHistoryServiceTest` exercises FR11 without JavaFX or profile-storage dependencies. It verifies that the latest lifted-exercise date is derived from matching built-in exercise names across logged sessions, broad upper-body/lower-body/core filters narrow the group list, never-exercised rows are returned correctly, sorting follows muscle-group labels in forward/reverse order, and invalid session dates or unknown exercises are ignored.
 
 ### FR11 manual acceptance checklist
 
 - [ ] Open **Muscle Groups** from the dashboard and confirm all eight muscle groups appear.
 - [ ] Log or finish lifting exercises for a group and confirm that group shows the session date as `Last exercised`.
 - [ ] Switch from forward to reverse sorting and confirm the list order reverses.
-- [ ] Filter by each body-category muscle group and confirm only that group remains.
+- [ ] Filter by **Upper body**, **Lower body**, and **Core** and confirm the expected muscle groups remain in each category.
 - [ ] Filter by `Never exercised` and confirm only groups without matching logged lifting exercises appear.
 - [ ] Filter by an on-or-after or on-or-before date and confirm boundary dates are included.
 - [ ] Switch profiles and confirm the displayed history belongs only to the selected profile.
