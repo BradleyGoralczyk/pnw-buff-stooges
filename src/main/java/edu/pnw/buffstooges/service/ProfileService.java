@@ -71,6 +71,7 @@ public class ProfileService {
         updated.setWorkoutPlans(existing.getWorkoutPlans());
         updated.setDailyCalorieTarget(dailyCalorieTarget);
         updated.setNotificationPreference(existing.getNotificationPreference());
+        updated.setHydrationReminderIntervalMinutes(existing.getHydrationReminderIntervalMinutes());
         store.save(updated);
         return updated;
     }

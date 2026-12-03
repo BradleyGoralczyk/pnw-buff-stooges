@@ -14,7 +14,7 @@ Before v1.0, profile JSON is a pre-release alpha format and may change without m
 
 Starting with v1.0, every incompatible schema change must increment the version and provide migration code from supported prior released versions. Before binding, check the stored version; migrate in explicit order; write atomically; preserve an original recovery copy; and leave unknown future versions untouched. Persistence tests must use representative fixtures for each supported source version and verify user-data preservation, new-version round trips, migration failure safety, unknown-future handling, and documented downgrade behavior. Older binaries may reject newer profile files.
 
-`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 4 includes the FR5/FR6 notification preference, which defaults to desktop for new profiles. Pre-release v3 profiles are skipped unchanged; no migration is implemented under the pre-v1.0 policy.
+`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 4 includes the FR5/FR6 notification preference; format 5 adds the configurable hydration interval, defaulting to 20 minutes. Pre-release v3 and v4 profiles are skipped unchanged; no migration is implemented under the pre-v1.0 policy.
 
 Run the automated suite from the repository root:
 
@@ -33,7 +33,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR3 | Workout-plan service: create, rename, retrieve, and delete a named plan; verify exercise order and that invalid/missing exercise references are rejected. |
 | FR4 | Workout-session service: start/finish timestamps and type; add/edit/delete lifting sets and cardio time; verify set weight conversion/storage in kilograms. Inject a `Clock` for date/time cases. |
 | FR5 | Rest timer uses a 90-second default, accepts a positive custom duration, and dispatches one sound plus visual alert at zero. Desktop notifications use the OS tray when available; in-app preference or unavailable tray uses a non-modal toast. |
-| FR6 | Hydration notification fires every 20 minutes from the active session start, stops after finish, and follows the same per-profile desktop/in-app choice and fallback as FR5. |
+| FR6 | Hydration notification fires at the profile's positive whole-minute interval from active-session start (20-minute default), stops after finish, and follows the same per-profile desktop/in-app choice and fallback as FR5. |
 | FR7 | `BmiCalculator`: metric and imperial-equivalent reference cases, one-decimal formatting, positive finite measurements, and category boundary tests. The implementation uses obese at BMI 30 or above pending team confirmation of the SRS's apparent typo. |
 | FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
 | FR9 | `CalorieTargetService`: persist a nonnegative daily target, total calories for a date, keep zero target unset, suppress warnings at exact 80%/120% boundaries, and warn strictly outside them. Verify saved food entries affect the next calculation. |
@@ -152,7 +152,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR5/FR6 coverage
 
-The workout screen now offers a configurable rest timer (90 seconds initially) and an application-wide clock for timer and active-session hydration alerts. The per-profile channel preference is stored in profile JSON format 4. Desktop alerts use the Java desktop tray notification API and fall back to a six-second in-app toast when unavailable. Manual UI acceptance is outstanding.
+The workout screen now offers a configurable rest timer (90 seconds initially) and an application-wide clock for timer and active-session hydration alerts. The per-profile channel preference is stored in profile JSON format 4; the configurable hydration interval is stored in format 5 and defaults to 20 minutes. Desktop alerts use the Java desktop tray notification API and fall back to a six-second in-app toast when unavailable. Manual UI acceptance is outstanding.
 
 ### FR5 manual acceptance checklist
 
@@ -163,12 +163,15 @@ The workout screen now offers a configurable rest timer (90 seconds initially) a
 - [ ] Choose **In-app notification**, save, and confirm the timer alert appears as an in-app toast.
 - [ ] With desktop notifications selected on a system without tray support, confirm alerts fall back to the in-app toast.
 - [ ] Switch profiles and confirm each profile retains its own notification choice; delete a profile and confirm its preference is removed with it.
+- [ ] Change the hydration reminder interval in **Edit Profile**, save, reopen the editor, and confirm the custom interval remains selected.
+- [ ] Enter zero or nonnumeric text for the interval and confirm the form identifies Hydration reminder interval and does not save.
 
 ### FR6 manual acceptance checklist
 
-- [ ] Start a workout and leave it active; confirm no hydration reminder appears before 20 minutes.
+- [ ] Leave the interval at its default and start a workout; confirm no hydration reminder appears before 20 minutes.
 - [ ] At 20 minutes, confirm a hydration reminder appears through the selected notification channel.
-- [ ] Keep the workout active and confirm another reminder appears 20 minutes later.
+- [ ] Set the interval to 1 minute, start a new workout, and confirm reminders arrive at one-minute intervals.
+- [ ] Change the interval while editing the active profile and confirm the next reminder follows the new interval.
 - [ ] Finish the workout before the next interval and confirm no later hydration alert is shown for that session.
 - [ ] Restart the app with an active workout and confirm hydration timing resumes from that session's original start time.
 

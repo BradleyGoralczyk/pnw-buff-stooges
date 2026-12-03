@@ -64,7 +64,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR3 | Create reusable named plans, add library exercises, and follow a plan in workout tracking. | v1.0 |
 | FR4 | Start, finish, or cancel workouts; add, edit, and delete lifting sets and cardio entries. | v0.1 |
 | FR5 | Adjustable 90-second-default rest timer with sound and desktop/in-app visual alert. | v1.0 (early) |
-| FR6 | Desktop/in-app hydration reminder every 20 minutes during an active workout. | v1.0 (early) |
+| FR6 | Configurable desktop/in-app hydration reminders during an active workout (20-minute default). | v1.0 (early) |
 | FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v1.0 (early) |
 | FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
 | FR9 | Set calorie target and show inline warnings; approved lower/upper range improvement is deferred pending profile migration. | v0.3 + follow-up |
