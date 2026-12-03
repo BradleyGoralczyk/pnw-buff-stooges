@@ -4,7 +4,6 @@ This file tracks post-v0.4 features and fixes discovered during development and 
 
 ## v0.5 feature and bug-fix backlog
 
-- **Dashboard profile edit cancellation:** Editing the user profile from the dashboard and then cancelling currently returns to the profile selection screen. Return to the dashboard instead.
 - **Muscle Groups sorting:** Sort by date last exercised rather than alphabetically.
 - **Calorie Target Range:** See next section for more details.
 - **Dashboard protein warning:** Add a protein range warning based on the user's protein recommendation, similar to the calorie warning.
