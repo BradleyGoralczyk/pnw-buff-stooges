@@ -393,13 +393,13 @@ public class BuffStoogesApplication extends Application {
                     java.time.format.TextStyle.SHORT, Locale.getDefault()));
             grid.add(monthLabel, month.weekIndex() + 1, 0, 3, 1);
         }
-        String[] weekdays = {"M", "T", "W", "T", "F", "S", "S"};
+        String[] weekdays = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
         for (int row = 0; row < weekdays.length; row++) {
             Label dayLabel = new Label(weekdays[row]);
-            dayLabel.setMinSize(14, 14);
-            dayLabel.setPrefSize(14, 14);
-            dayLabel.setMaxSize(14, 14);
-            dayLabel.setStyle("-fx-font-size: 9px; -fx-padding: 0;");
+            dayLabel.setMinSize(20, 14);
+            dayLabel.setPrefSize(20, 14);
+            dayLabel.setMaxSize(20, 14);
+            dayLabel.setStyle("-fx-font-size: 9px; -fx-padding: 0; -fx-alignment: center; -fx-text-alignment: center;");
             grid.add(dayLabel, 0, row + 1);
         }
         String[] shades = {"#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"};
