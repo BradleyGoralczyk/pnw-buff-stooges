@@ -24,7 +24,7 @@ The two primary user groups are beginners seeking guidance and avid gym-goers se
 | FR10 | Display a recommended daily protein range based on body weight and weekly training volume, using the referenced guidance. |
 | FR11 | Display muscle groups with sorting (forward/reverse) and filters for last-exercised date and body category; derive dates from logged sessions. |
 | FR12 | Track daily workout streaks, allowing up to one non-workout day between workout days; reset after two consecutive non-workout days and tell the user on the dashboard when a streak was lost. For a user with no workouts, show an explanation rather than a streak number. |
-| FR13 | Display the past 12 months of workouts in a calendar grid; greater daily activity uses a more intense color. |
+| FR13 | Display the past 12 months of workouts in a calendar grid; greater daily activity uses a more intense color. The JavaFX calendar uses four activity levels based on completed session minutes, distinct logged lifting exercises, and logged entry count; no workout is clear. |
 | FR14 | Dashboard shows today's carbohydrate/protein/fat totals, calories versus target, active calorie warning, and current streak or new-user explanation. |
 | FR15 | Reject nonnumeric, zero, or negative weight, height, reps, and durations; reject negative calories/macros. Name the invalid field in the error. Zero calories/macros are permitted. |
 | FR16 | Automatically save each profile's data to its own JSON file; an interrupted save must preserve the prior valid file. |
