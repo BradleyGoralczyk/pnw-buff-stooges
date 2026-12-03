@@ -42,4 +42,9 @@ public class WorkoutPlan {
     public void setExerciseNames(List<String> exerciseNames) {
         this.exerciseNames = new ArrayList<>(exerciseNames);
     }
+
+    @Override
+    public String toString() {
+        return name == null ? "Workout plan" : name;
+    }
 }
