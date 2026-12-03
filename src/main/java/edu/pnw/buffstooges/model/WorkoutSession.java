@@ -13,6 +13,8 @@ public class WorkoutSession {
     private String date;
     private String startTime;
     private String endTime;
+    private String planName;
+    private List<String> plannedExerciseNames = new ArrayList<>();
     private List<LiftingSet> liftingSets = new ArrayList<>();
     private List<CardioEntry> cardioEntries = new ArrayList<>();
 
@@ -35,6 +37,12 @@ public class WorkoutSession {
     public void setStartTime(String startTime) { this.startTime = startTime; }
     public String getEndTime() { return endTime; }
     public void setEndTime(String endTime) { this.endTime = endTime; }
+    public String getPlanName() { return planName; }
+    public void setPlanName(String planName) { this.planName = planName; }
+    public List<String> getPlannedExerciseNames() { return plannedExerciseNames; }
+    public void setPlannedExerciseNames(List<String> names) {
+        this.plannedExerciseNames = names == null ? new ArrayList<>() : new ArrayList<>(names);
+    }
     public List<LiftingSet> getLiftingSets() { return liftingSets; }
     public void setLiftingSets(List<LiftingSet> liftingSets) { this.liftingSets = liftingSets; }
     public List<CardioEntry> getCardioEntries() { return cardioEntries; }

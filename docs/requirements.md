@@ -29,6 +29,8 @@ The two primary user groups are beginners seeking guidance and avid gym-goers se
 | FR15 | Reject nonnumeric, zero, or negative weight, height, reps, and durations; reject negative calories/macros. Name the invalid field in the error. Zero calories/macros are permitted. |
 | FR16 | Automatically save each profile's data to its own JSON file; an interrupted save must preserve the prior valid file. |
 
+**Approved FR9 improvement (2026-12-02):** calorie tracking will support independent lower and upper daily limits. Either limit may be 0 to disable that side; both 0 disables warnings. This extends the SRS single-target rule and requires a versioned profile migration before implementation. See [deferred integration work](future-work.md).
+
 ### Priority from the SRS
 
 - **Must have:** FR1, FR2, FR4, FR8, FR9, FR12, FR14, FR15, FR16.

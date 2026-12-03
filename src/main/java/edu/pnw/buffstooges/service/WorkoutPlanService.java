@@ -59,6 +59,15 @@ public class WorkoutPlanService {
         store.save(profile);
     }
 
+    public WorkoutPlan addExercise(UUID profileId, UUID planId, String exerciseName) throws IOException {
+        Profile profile = loadProfile(profileId);
+        WorkoutPlan plan = findPlan(profile, planId);
+        String validated = validateExercises(List.of(exerciseName)).getFirst();
+        plan.getExerciseNames().add(validated);
+        store.save(profile);
+        return plan;
+    }
+
     private Profile loadProfile(UUID profileId) throws IOException {
         Objects.requireNonNull(profileId, "profileId");
         return store.loadAll().stream()

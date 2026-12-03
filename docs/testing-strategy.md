@@ -80,6 +80,10 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Open **Add Cardio** and confirm Activity and Duration are shown in one dialog with the same retained-input behavior on validation failure.
 - [ ] Confirm Edit Set and Edit Cardio use the same modal-field behavior with existing values prefilled.
 - [ ] Confirm the workout control says **Start** when no session is active, changes to **Stop** when one is active, and stopping finishes that active session.
+- [ ] Choose a workout plan before starting; confirm the session retains the plan name and offers its ordered exercises as set-name suggestions.
+- [ ] Start and cancel an empty workout; confirm it disappears from history and does not contribute to streaks. Confirm the action says **Cancel** while it is empty.
+- [ ] Select lifting and cardio sessions and confirm only the relevant entry section is shown; select a mixed session and confirm both are shown.
+- [ ] Confirm each history row puts type and start/end timestamps on one line.
 
 ## Current FR8 coverage
 
@@ -125,6 +129,9 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Delete a plan and confirm it is removed without affecting workout sessions or other plans.
 - [ ] Restart the application and confirm saved plans remain with the selected profile.
 - [ ] Confirm plans owned by one profile do not appear while another profile is active.
+- [ ] In Exercise Library, select an exercise and add it to an existing plan; confirm it appears at the end.
+- [ ] In the plan creation dialog, select an exercise and confirm its description is visible.
+- [ ] Start a workout from a plan, then delete that plan; confirm the workout retains its plan name and exercise suggestions.
 
 ## Current FR7 coverage
 
