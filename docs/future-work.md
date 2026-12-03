@@ -4,7 +4,6 @@ This file tracks post-v0.4 features and fixes discovered during development and 
 
 ## v0.5 feature and bug-fix backlog
 
-- **Muscle Groups sorting:** Sort by date last exercised rather than alphabetically.
 - **Calorie Target Range:** See next section for more details.
 - **Dashboard protein warning:** Add a protein range warning based on the user's protein recommendation, similar to the calorie warning.
 - **Dashboard workout history:** Allow browsing historic workout streak data by month or year. Load only the data needed for the currently displayed calendar range rather than all history.

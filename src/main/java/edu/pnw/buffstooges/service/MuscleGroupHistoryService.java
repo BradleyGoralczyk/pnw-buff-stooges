@@ -39,8 +39,10 @@ public class MuscleGroupHistoryService {
             }
         }
 
-        Comparator<MuscleGroupSnapshot> comparator =
-                Comparator.comparing(snapshot -> snapshot.group().toString());
+        Comparator<MuscleGroupSnapshot> comparator = Comparator
+                .comparing(MuscleGroupSnapshot::lastExercised,
+                        Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(snapshot -> snapshot.group().toString());
         if (sortOrder == SortOrder.REVERSE) {
             comparator = comparator.reversed();
         }
