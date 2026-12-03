@@ -35,6 +35,7 @@ import edu.pnw.buffstooges.service.WorkoutPlanService;
 import edu.pnw.buffstooges.service.WorkoutNotifier;
 import edu.pnw.buffstooges.service.RestTimer;
 import edu.pnw.buffstooges.service.HydrationReminderSchedule;
+import edu.pnw.buffstooges.service.WorkoutCalendarService;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import javafx.application.Application;
 import javafx.animation.KeyFrame;
@@ -56,6 +57,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.layout.GridPane;
@@ -74,6 +77,7 @@ public class BuffStoogesApplication extends Application {
     private final FoodEntryService foodEntryService = new FoodEntryService(profileStore);
     private final CalorieTargetService calorieTargetService = new CalorieTargetService(profileStore);
     private final DashboardService dashboardService = new DashboardService(calorieTargetService);
+    private final WorkoutCalendarService workoutCalendarService = new WorkoutCalendarService();
     private final MuscleGroupHistoryService muscleGroupHistoryService = new MuscleGroupHistoryService();
     private final List<Profile> profiles = new ArrayList<>();
     private Stage stage;
@@ -354,6 +358,7 @@ public class BuffStoogesApplication extends Application {
         Button workouts = new Button("Workouts");
         Button foodLog = new Button("Food Log");
         Button muscleGroups = new Button("Muscle Groups");
+        VBox workoutCalendar = createWorkoutCalendar(profile);
         Button switchProfile = new Button("Switch Profile");
         edit.setOnAction(event -> showProfileForm(profile));
         exerciseLibrary.setOnAction(event -> showExerciseLibrary());
@@ -366,11 +371,73 @@ public class BuffStoogesApplication extends Application {
             showProfilePicker();
         });
         VBox content = new VBox(8, heading, details, bmi, protein, today, macros, calories, warning,
-                streak, streakGuidance, note,
+                streak, streakGuidance, workoutCalendar, note,
                 new HBox(10, edit, exerciseLibrary, workoutPlans, workouts, foodLog, muscleGroups, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(36));
-        stage.setScene(new Scene(content, 760, 420));
+        ScrollPane dashboardView = new ScrollPane(content);
+        dashboardView.setFitToWidth(true);
+        stage.setScene(new Scene(dashboardView, 1020, 720));
+    }
+
+    private VBox createWorkoutCalendar(Profile profile) {
+        WorkoutCalendarService.CalendarData data = workoutCalendarService.build(profile, LocalDate.now());
+        Label title = new Label("Workout activity — past 12 months");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+        GridPane grid = new GridPane();
+        grid.setHgap(3);
+        grid.setVgap(3);
+        grid.setGridLinesVisible(false);
+        for (WorkoutCalendarService.Month month : data.months()) {
+            Label monthLabel = new Label(month.month().getMonth().getDisplayName(
+                    java.time.format.TextStyle.SHORT, Locale.getDefault()));
+            grid.add(monthLabel, month.weekIndex() + 1, 0, 3, 1);
+        }
+        String[] weekdays = {"M", "T", "W", "T", "F", "S", "S"};
+        for (int row = 0; row < weekdays.length; row++) {
+            Label dayLabel = new Label(weekdays[row]);
+            dayLabel.setMinSize(14, 14);
+            grid.add(dayLabel, 0, row + 1);
+        }
+        String[] shades = {"#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"};
+        for (int index = 0; index < data.days().size(); index++) {
+            WorkoutCalendarService.Day day = data.days().get(index);
+            int column = index / 7 + 1;
+            int row = day.date().getDayOfWeek().getValue();
+            Label cell = new Label();
+            cell.setMinSize(13, 13);
+            cell.setPrefSize(13, 13);
+            cell.setMaxSize(13, 13);
+            cell.setStyle(day.inRange()
+                    ? "-fx-background-color: " + shades[day.intensity()] + "; -fx-background-radius: 2px;"
+                    : "-fx-background-color: transparent;");
+            if (day.inRange()) {
+                String detail;
+                if (day.sessionCount() == 0) {
+                    detail = "No workout";
+                } else {
+                    String duration = day.durationKnown() ? day.durationMinutes() + " min" : "Duration unavailable";
+                    String exercises = day.exerciseCount() + (day.exerciseCount() == 1 ? " exercise" : " exercises");
+                    detail = day.sessionCount() + (day.sessionCount() == 1 ? " workout · " : " workouts · ")
+                            + duration + " · " + exercises;
+                }
+                cell.setTooltip(new Tooltip(day.date() + " — " + detail));
+            }
+            grid.add(cell, column, row);
+        }
+        Label less = new Label("Less");
+        Label more = new Label("More");
+        HBox legend = new HBox(5, less);
+        for (String shade : shades) {
+            Label swatch = new Label();
+            swatch.setMinSize(13, 13);
+            swatch.setStyle("-fx-background-color: " + shade + "; -fx-background-radius: 2px;");
+            legend.getChildren().add(swatch);
+        }
+        legend.getChildren().add(more);
+        Label explanation = new Label("Color intensity reflects session duration and logged exercise volume. Hover over a day for details.");
+        explanation.setWrapText(true);
+        return new VBox(6, title, grid, legend, explanation);
     }
 
     private void showFoodLog() {

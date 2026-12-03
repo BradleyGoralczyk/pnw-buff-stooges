@@ -71,7 +71,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR10 | Show a recommended daily protein range based on body weight and recent workout frequency. | v1.0 |
 | FR11 | Sort and filter muscle groups using logged workout history. | v1.0 |
 | FR12 | Track daily workout streaks, allowing one rest day and resetting after two consecutive non-workout days. | v0.3 |
-| FR13 | Display the past 12 months of workouts in a calendar grid. | Planned |
+| FR13 | Display the past 12 months of workout activity in a color intensity calendar grid on the dashboard. | v1.0 (early) |
 | FR14 | Dashboard with today's macros, calories versus target, warning, and daily workout streak or loss message. | v0.3 |
 | FR15 | Reject nonnumeric, zero, and negative profile/workout measurements; reject negative food calories/macros and name invalid fields. | v0.1-v0.2 |
 | FR16 | Automatically save each profile's data to its own JSON file. | v0.1 |

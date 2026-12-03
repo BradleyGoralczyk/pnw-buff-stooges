@@ -40,12 +40,27 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
 | FR11 | Muscle-group query service: forward/reverse ordering and last-exercised/body-category filters from session fixtures; verify empty and boundary date cases. |
 | FR12 | Pure streak calculator with fixed session dates: consecutive workout days, one-rest-day allowance, reset after two consecutive non-workout days, lost-streak state, and no-workout explanation state. |
-| FR13 | Calendar aggregation service: map workout dates into the trailing 12-month grid and verify daily activity counts/colors; test month/year boundaries and empty days. |
+| FR13 | `WorkoutCalendarService`: map sessions into a Monday-first trailing 12-month grid; verify day range, duration/exercise-volume intensity levels, month/year boundaries, malformed dates, and empty days. |
 | FR14 | Dashboard aggregator: combine food totals, target/warning, and streak outputs for a fixed date; verify new-user state and exact totals. Use service fixtures rather than UI controls. |
 | FR15 | Validation unit tests by field: reject nonnumeric, zero, and negative weight/height/reps/durations; reject negative calories/macros but permit zero; assert each message names its field. |
 | FR16 | JSON repository tests in `@TempDir`: one file per profile, automatic save/reload, profile data isolation, and simulated write/move failure preserving the previous valid JSON. Keep tests off the user's data directory. |
 
 For each implemented FR, include at least one test of its primary rule in the same change. Add failure-path and boundary cases where the requirement defines them. UI usability targets such as first-use completion time require human acceptance sessions; unit tests cannot establish those outcomes.
+
+## Current FR13 coverage
+
+`WorkoutCalendarServiceTest` verifies the rolling 12-month boundary, Monday-first date grid, today's activity, empty-day level, duration plus logged exercise-volume scoring, and malformed/out-of-range date handling. The dashboard renders the result as a JavaFX calendar heatmap with hover details. Each workout day gets at least the lightest level. Intensity uses `minutes + 15 × distinct logged lifting exercises + logged entry count`, categorized as 1–29, 30–59, 60–89, and 90+ points. This is a visible interpretation of the SRS's undefined “greater daily activity” measure; no profile storage change is involved.
+
+### FR13 manual acceptance checklist
+
+- [ ] Open a profile dashboard and confirm the calendar shows the trailing 12 months in a Monday-first grid.
+- [ ] Confirm days without workouts are clear and a short workout appears in the lightest color.
+- [ ] Log a longer workout and a workout with more distinct exercises; confirm higher activity receives a darker level.
+- [ ] Hover over calendar days and confirm the date and activity detail appear.
+- [ ] Check the grid across a month boundary, a year boundary, and leap day when within the displayed range.
+- [ ] Finish a workout, return to the dashboard, and confirm its date appears; restart the app and confirm saved workout history remains visible.
+- [ ] Switch profiles and confirm the calendar only reflects the selected profile's sessions.
+- [ ] Confirm the dashboard remains usable at the default window size and can scroll to reach the calendar and controls.
 
 ## Current FR1 coverage
 
