@@ -602,8 +602,8 @@ public class BuffStoogesApplication extends Application {
         heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
         ComboBox<String> sort = new ComboBox<>(FXCollections.observableArrayList(
-                "Forward (A-Z)", "Reverse (Z-A)"));
-        sort.setValue("Forward (A-Z)");
+                "Oldest exercised first", "Newest exercised first"));
+        sort.setValue("Oldest exercised first");
         ComboBox<String> category = new ComboBox<>(FXCollections.observableArrayList(
                 "All categories", "Upper body", "Lower body", "Core"));
         category.setValue("All categories");
@@ -631,8 +631,8 @@ public class BuffStoogesApplication extends Application {
         });
 
         Runnable refresh = () -> {
-            SortOrder sortOrder = "Reverse (Z-A)".equals(sort.getValue())
-                    ? SortOrder.REVERSE : SortOrder.FORWARD;
+            SortOrder sortOrder = "Oldest exercised first".equals(sort.getValue())
+                    ? SortOrder.FORWARD : SortOrder.REVERSE;
             BodyCategory selectedCategory = "All categories".equals(category.getValue())
                     ? null : bodyCategoryForLabel(category.getValue());
             DateFilter selectedFilter = switch (dateFilter.getValue()) {
