@@ -386,7 +386,7 @@ public class BuffStoogesApplication extends Application {
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         GridPane grid = new GridPane();
         grid.setHgap(4);
-        grid.setVgap(0);  // Hack.  Something is making the vertical gap taller than expected.
+        grid.setVgap(4);
         grid.setGridLinesVisible(false);
         for (WorkoutCalendarService.Month month : data.months()) {
             Label monthLabel = new Label(month.month().getMonth().getDisplayName(
@@ -397,6 +397,9 @@ public class BuffStoogesApplication extends Application {
         for (int row = 0; row < weekdays.length; row++) {
             Label dayLabel = new Label(weekdays[row]);
             dayLabel.setMinSize(14, 14);
+            dayLabel.setPrefSize(14, 14);
+            dayLabel.setMaxSize(14, 14);
+            dayLabel.setStyle("-fx-font-size: 9px; -fx-padding: 0;");
             grid.add(dayLabel, 0, row + 1);
         }
         String[] shades = {"#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"};
@@ -405,9 +408,9 @@ public class BuffStoogesApplication extends Application {
             int column = index / 7 + 1;
             int row = day.date().getDayOfWeek().getValue();
             Label cell = new Label();
-            cell.setMinSize(13, 13);
-            cell.setPrefSize(13, 13);
-            cell.setMaxSize(13, 13);
+            cell.setMinSize(14, 14);
+            cell.setPrefSize(14, 14);
+            cell.setMaxSize(14, 14);
             cell.setStyle(day.inRange()
                     ? "-fx-background-color: " + shades[day.intensity()] + "; -fx-background-radius: 2px;"
                     : "-fx-background-color: transparent;");
