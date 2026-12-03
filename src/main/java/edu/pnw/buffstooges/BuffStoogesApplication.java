@@ -185,9 +185,12 @@ public class BuffStoogesApplication extends Application {
         TextField weight = new TextField(editing
                 ? formatMeasurement(ProfileService.convertWeight(existing.getWeightKilograms(),
                         Profile.UnitPreference.METRIC, existing.getPreferredUnits())) : "");
-        TextField calorieTarget = new TextField(editing && existing.getDailyCalorieTarget().signum() != 0
-                ? existing.getDailyCalorieTarget().toPlainString() : "");
-        calorieTarget.setPromptText("kcal (0 = off)");
+        TextField lowerCalorieTarget = new TextField(editing && existing.getLowerCalorieTarget().signum() != 0
+                ? existing.getLowerCalorieTarget().toPlainString() : "");
+        lowerCalorieTarget.setPromptText("kcal (blank or 0 = off)");
+        TextField upperCalorieTarget = new TextField(editing && existing.getUpperCalorieTarget().signum() != 0
+                ? existing.getUpperCalorieTarget().toPlainString() : "");
+        upperCalorieTarget.setPromptText("kcal (blank or 0 = off)");
         ComboBox<NotificationPreference> notificationPreference = new ComboBox<>(
                 FXCollections.observableArrayList(NotificationPreference.values()));
         notificationPreference.setValue(editing
@@ -229,9 +232,10 @@ public class BuffStoogesApplication extends Application {
         fields.addRow(2, new Label("Preferred units"), units);
         fields.addRow(3, new Label("Height"), height);
         fields.addRow(4, new Label("Weight"), weight);
-        fields.addRow(5, new Label("Daily calorie target"), calorieTarget);
-        fields.addRow(6, new Label("Workout notifications"), notificationPreference);
-        fields.addRow(7, new Label("Hydration reminder interval (minutes)"), hydrationInterval);
+        fields.addRow(5, new Label("Lower daily calorie target"), lowerCalorieTarget);
+        fields.addRow(6, new Label("Upper daily calorie target"), upperCalorieTarget);
+        fields.addRow(7, new Label("Workout notifications"), notificationPreference);
+        fields.addRow(8, new Label("Hydration reminder interval (minutes)"), hydrationInterval);
         Button save = new Button(editing ? "Save Changes" : "Create Profile");
         Button cancel = new Button("Cancel");
         save.setDefaultButton(true);
@@ -240,7 +244,8 @@ public class BuffStoogesApplication extends Application {
                 if (units.getValue() == null) throw new IllegalArgumentException("Choose preferred units.");
                 double parsedHeight = ProfileService.parsePositiveMeasurement(height.getText(), "Height");
                 double parsedWeight = ProfileService.parsePositiveMeasurement(weight.getText(), "Weight");
-                BigDecimal parsedCalorieTarget = parseOptionalCalorieTarget(calorieTarget.getText());
+                BigDecimal parsedLowerCalorieTarget = parseOptionalCalorieTarget(lowerCalorieTarget.getText());
+                BigDecimal parsedUpperCalorieTarget = parseOptionalCalorieTarget(upperCalorieTarget.getText());
                 int parsedHydrationInterval = WorkoutService.parsePositiveInteger(
                         hydrationInterval.getText(), "Hydration reminder interval");
                 double heightCentimeters = editing
@@ -253,9 +258,11 @@ public class BuffStoogesApplication extends Application {
                         : ProfileService.convertWeight(parsedWeight, units.getValue(), Profile.UnitPreference.METRIC);
                 Profile saved = editing
                         ? profileService.updateProfile(existing.getId(), name.getText(), sex.getValue(),
-                                heightCentimeters, weightKilograms, units.getValue(), parsedCalorieTarget)
+                                heightCentimeters, weightKilograms, units.getValue(),
+                                parsedLowerCalorieTarget, parsedUpperCalorieTarget)
                         : profileService.createProfile(name.getText(), sex.getValue(), heightCentimeters,
-                                weightKilograms, units.getValue(), parsedCalorieTarget);
+                                weightKilograms, units.getValue(),
+                                parsedLowerCalorieTarget, parsedUpperCalorieTarget);
                 saved.setNotificationPreference(notificationPreference.getValue());
                 saved.setHydrationReminderIntervalMinutes(parsedHydrationInterval);
                 profileStore.save(saved);
@@ -293,7 +300,7 @@ public class BuffStoogesApplication extends Application {
         HBox actions = new HBox(10, save, cancel);
         VBox content = new VBox(20, heading, fields, actions);
         content.setPadding(new Insets(30));
-        stage.setScene(new Scene(content, 640, 560));
+        stage.setScene(new Scene(content, 680, 610));
     }
 
     private int indexOfProfile(java.util.UUID profileId) {
@@ -329,14 +336,12 @@ public class BuffStoogesApplication extends Application {
         Label macros = new Label(String.format(Locale.ROOT,
                 "Carbohydrates: %.1fg   |   Protein: %.1fg   |   Fat: %.1fg",
                 dashboard.carbohydrates(), dashboard.protein(), dashboard.fat()));
-        Label calories = new Label(String.format(Locale.ROOT, "Calories: %s kcal  |  Daily target: %s kcal",
+        Label calories = new Label(String.format(Locale.ROOT, "Calories: %s kcal  |  Target range: %s",
                 dashboard.calories().stripTrailingZeros().toPlainString(),
-                dashboard.calorieTarget().stripTrailingZeros().toPlainString()));
-        String warningText = switch (dashboard.calorieWarning()) {
-            case UNDER -> "Calorie warning: today's total is below 80% of your daily target.";
-            case OVER -> "Calorie warning: today's total is above 120% of your daily target.";
-            case WITHIN -> "No calorie warning.";
-        };
+                CalorieTargetService.formatTargetRange(dashboard.lowerCalorieTarget(),
+                        dashboard.upperCalorieTarget())));
+        String warningText = calorieTargetService.warningMessage(dashboard.lowerCalorieTarget(),
+                dashboard.upperCalorieTarget(), dashboard.calories());
         Label warning = new Label(warningText);
         warning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
         String streakStatus = dashboard.newUser()
@@ -467,14 +472,16 @@ public class BuffStoogesApplication extends Application {
             }
         });
         Button add = new Button("Add Food");
-        BigDecimal target = activeProfile.getDailyCalorieTarget();
+        BigDecimal lowerTarget = activeProfile.getLowerCalorieTarget();
+        BigDecimal upperTarget = activeProfile.getUpperCalorieTarget();
         BigDecimal todayTotal = calorieTargetService.totalForDate(activeProfile, LocalDate.now());
         Label calorieSummary = new Label(String.format(Locale.ROOT,
-                "Today: %s kcal  |  Daily target: %s kcal",
-                todayTotal.stripTrailingZeros().toPlainString(), target.stripTrailingZeros().toPlainString()));
-        Label calorieWarning = new Label(calorieTargetService.warningMessage(target, todayTotal));
+                "Today: %s kcal  |  Target range: %s",
+                todayTotal.stripTrailingZeros().toPlainString(),
+                CalorieTargetService.formatTargetRange(lowerTarget, upperTarget)));
+        Label calorieWarning = new Label(calorieTargetService.warningMessage(lowerTarget, upperTarget, todayTotal));
         calorieWarning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
-        Button setTarget = new Button("Set Daily Target");
+        Button setTarget = new Button("Set Calorie Range");
         setTarget.setOnAction(event -> showCalorieTargetForm());
         Button edit = new Button("Edit Selected");
         Button delete = new Button("Delete Selected");
@@ -506,29 +513,37 @@ public class BuffStoogesApplication extends Application {
     }
 
     private void showCalorieTargetForm() {
-        Label heading = new Label("Daily Calorie Target");
+        Label heading = new Label("Daily Calorie Target Range");
         heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-        BigDecimal storedTarget = activeProfile.getDailyCalorieTarget();
-        TextField target = new TextField(storedTarget.signum() == 0 ? "" : storedTarget.toPlainString());
-        target.setPromptText("kcal (0 = off)");
-        Button save = new Button("Save Target");
+        BigDecimal storedLowerTarget = activeProfile.getLowerCalorieTarget();
+        BigDecimal storedUpperTarget = activeProfile.getUpperCalorieTarget();
+        TextField lowerTarget = new TextField(storedLowerTarget.signum() == 0
+                ? "" : storedLowerTarget.toPlainString());
+        TextField upperTarget = new TextField(storedUpperTarget.signum() == 0
+                ? "" : storedUpperTarget.toPlainString());
+        lowerTarget.setPromptText("Lower kcal target (0 = off)");
+        upperTarget.setPromptText("Upper kcal target (0 = off)");
+        Button save = new Button("Save Range");
         Button cancel = new Button("Cancel");
         save.setDefaultButton(true);
         save.setOnAction(event -> {
             try {
-                calorieTargetService.setTarget(activeProfile, parseOptionalCalorieTarget(target.getText()));
+                calorieTargetService.setTargets(activeProfile,
+                        parseOptionalCalorieTarget(lowerTarget.getText()),
+                        parseOptionalCalorieTarget(upperTarget.getText()));
                 showFoodLog();
             } catch (IllegalArgumentException exception) {
-                showMessage(Alert.AlertType.WARNING, "Check calorie target", exception.getMessage());
+                showMessage(Alert.AlertType.WARNING, "Check calorie targets", exception.getMessage());
             } catch (IOException exception) {
-                showStorageError("Calorie target could not be saved", exception);
+                showStorageError("Calorie range could not be saved", exception);
             }
         });
         cancel.setOnAction(event -> showFoodLog());
-        VBox content = new VBox(16, heading, new Label("Enter a nonnegative daily target. Set 0 to unset it."),
-                target, new HBox(10, save, cancel));
+        VBox content = new VBox(16, heading,
+                new Label("Enter lower and upper calorie targets. Set either side to 0 or leave it blank to disable it."),
+                lowerTarget, upperTarget, new HBox(10, save, cancel));
         content.setPadding(new Insets(30));
-        stage.setScene(new Scene(content, 520, 230));
+        stage.setScene(new Scene(content, 560, 300));
     }
 
     private void showFoodEntryForm(FoodEntry existing) {

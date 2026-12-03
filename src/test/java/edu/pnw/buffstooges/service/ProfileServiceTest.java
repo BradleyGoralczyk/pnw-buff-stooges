@@ -76,6 +76,24 @@ class ProfileServiceTest {
     }
 
     @Test
+    void calorieTargetRangePersistsAndSurvivesProfileEdits() throws IOException {
+        BigDecimal lower = new BigDecimal("1800");
+        BigDecimal upper = new BigDecimal("2200");
+        Profile created = service.createProfile("Taylor", Profile.Sex.FEMALE, 165, 60,
+                Profile.UnitPreference.METRIC, lower, upper);
+
+        Profile edited = service.updateProfile(created.getId(), "Taylor Lee", Profile.Sex.FEMALE,
+                165, 60, Profile.UnitPreference.METRIC, lower, upper);
+        Profile reloaded = service.selectProfile(created.getId()).orElseThrow();
+
+        assertEquals(lower, edited.getLowerCalorieTarget());
+        assertEquals(upper, edited.getUpperCalorieTarget());
+        assertEquals(lower, reloaded.getLowerCalorieTarget());
+        assertEquals(upper, reloaded.getUpperCalorieTarget());
+        assertEquals(Profile.CURRENT_STORAGE_VERSION, reloaded.getDataVersion());
+    }
+
+    @Test
     void profileRejectsNonpositiveHydrationIntervals() {
         Profile profile = new Profile(UUID.randomUUID(), "Casey", Profile.Sex.MALE,
                 180, 80, Profile.UnitPreference.METRIC);
@@ -225,7 +243,7 @@ class ProfileServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1", "2", ""})
+    @ValueSource(strings = {"1", "2", "3", "4", "5", ""})
     void skipsUnsupportedProfileFormatBeforeBindingUnknownFields(String version) throws IOException {
         Profile supported = service.createProfile("Current", Profile.Sex.MALE, 180, 80,
                 Profile.UnitPreference.METRIC);

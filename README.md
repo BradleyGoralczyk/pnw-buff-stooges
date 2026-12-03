@@ -27,7 +27,7 @@ On macOS or Linux:
 ./mvnw javafx:run
 ```
 
-The application opens with profile selection. Create a profile with a name, sex, height, weight, and preferred unit system, or select, edit, or delete an existing profile. Height and weight must be positive numbers; profile height is stored in centimeters and weight in kilograms, then converted for display according to the preferred units. Each profile and its owned workout and food data are stored together in a separate JSON file under `%APPDATA%\BuffStooges\profiles` on Windows. On other systems, files are stored under `~/.buff-stooges/profiles`. Profile files include a data format version; files with unsupported versions are skipped during loading and left unchanged. Automatic migration is deferred while the profile model is changing.
+The application opens with profile selection. Create a profile with a name, sex, height, weight, and preferred unit system, or select, edit, or delete an existing profile. Height and weight must be positive numbers; profile height is stored in centimeters and weight in kilograms, then converted for display according to the preferred units. Each profile and its owned workout and food data are stored together in a separate JSON file under `%APPDATA%\BuffStooges\profiles` on Windows. On other systems, files are stored under `~/.buff-stooges/profiles`. Profile files include a data format version; files with unsupported versions are skipped during loading and left unchanged. The current format is version 6; existing version 5 alpha profiles are skipped unchanged because the calorie target range changes the profile schema. Automatic migration is deferred while the profile model is changing.
 
 ## Build
 
@@ -67,7 +67,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR6 | Configurable desktop/in-app hydration reminders during an active workout (20-minute default). | v0.4 |
 | FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v0.4 |
 | FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
-| FR9 | Set calorie target and show inline warnings; approved lower/upper range improvement is planned as follow-up work. | v0.3 + v0.5 planned |
+| FR9 | Configure independent lower/upper calorie targets and show inline warnings outside their strict 80%/120% thresholds. | v0.3 + v0.5 |
 | FR10 | Show a recommended daily protein range based on body weight and recent workout frequency. | v0.4 |
 | FR11 | Sort and filter muscle groups using logged workout history. | v0.4 |
 | FR12 | Track daily workout streaks, allowing one rest day and resetting after two consecutive non-workout days. | v0.3 |

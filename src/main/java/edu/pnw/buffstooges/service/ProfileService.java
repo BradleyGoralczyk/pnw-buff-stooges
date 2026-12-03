@@ -32,18 +32,21 @@ public class ProfileService {
     public Profile createProfile(String name, Profile.Sex sex,
                                  double heightCentimeters, double weightKilograms,
                                  Profile.UnitPreference preferredUnits) throws IOException {
-        return createProfile(name, sex, heightCentimeters, weightKilograms, preferredUnits, BigDecimal.ZERO);
+        return createProfile(name, sex, heightCentimeters, weightKilograms, preferredUnits,
+                BigDecimal.ZERO, BigDecimal.ZERO);
     }
 
     public Profile createProfile(String name, Profile.Sex sex,
                                  double heightCentimeters, double weightKilograms,
                                  Profile.UnitPreference preferredUnits,
-                                 BigDecimal dailyCalorieTarget) throws IOException {
+                                 BigDecimal lowerCalorieTarget,
+                                 BigDecimal upperCalorieTarget) throws IOException {
         validate(name, sex, heightCentimeters, weightKilograms, preferredUnits);
-        validateCalorieTarget(dailyCalorieTarget);
+        CalorieTargetService.validateTargets(lowerCalorieTarget, upperCalorieTarget);
         Profile profile = new Profile(UUID.randomUUID(), name.trim(), sex, heightCentimeters,
                 weightKilograms, preferredUnits);
-        profile.setDailyCalorieTarget(dailyCalorieTarget);
+        profile.setLowerCalorieTarget(lowerCalorieTarget);
+        profile.setUpperCalorieTarget(upperCalorieTarget);
         store.save(profile);
         return profile;
     }
@@ -54,32 +57,28 @@ public class ProfileService {
         Profile existing = selectProfile(id)
                 .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
         return updateProfile(id, name, sex, heightCentimeters, weightKilograms, preferredUnits,
-                existing.getDailyCalorieTarget());
+                existing.getLowerCalorieTarget(), existing.getUpperCalorieTarget());
     }
 
     public Profile updateProfile(UUID id, String name, Profile.Sex sex,
                                  double heightCentimeters, double weightKilograms,
                                  Profile.UnitPreference preferredUnits,
-                                 BigDecimal dailyCalorieTarget) throws IOException {
+                                 BigDecimal lowerCalorieTarget,
+                                 BigDecimal upperCalorieTarget) throws IOException {
         validate(name, sex, heightCentimeters, weightKilograms, preferredUnits);
-        validateCalorieTarget(dailyCalorieTarget);
+        CalorieTargetService.validateTargets(lowerCalorieTarget, upperCalorieTarget);
         Profile existing = selectProfile(id)
                 .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
         Profile updated = new Profile(id, name.trim(), sex, heightCentimeters, weightKilograms, preferredUnits);
         updated.setWorkoutSessions(existing.getWorkoutSessions());
         updated.setFoodEntries(existing.getFoodEntries());
         updated.setWorkoutPlans(existing.getWorkoutPlans());
-        updated.setDailyCalorieTarget(dailyCalorieTarget);
+        updated.setLowerCalorieTarget(lowerCalorieTarget);
+        updated.setUpperCalorieTarget(upperCalorieTarget);
         updated.setNotificationPreference(existing.getNotificationPreference());
         updated.setHydrationReminderIntervalMinutes(existing.getHydrationReminderIntervalMinutes());
         store.save(updated);
         return updated;
-    }
-
-    private static void validateCalorieTarget(BigDecimal target) {
-        if (target == null || target.signum() < 0) {
-            throw new IllegalArgumentException("Calorie target cannot be negative and is required.");
-        }
     }
 
     public void deleteProfile(UUID id) throws IOException {

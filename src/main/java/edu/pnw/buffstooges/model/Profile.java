@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** A locally stored user and the data owned by that user. */
 public class Profile {
-    public static final int CURRENT_STORAGE_VERSION = 5;
+    public static final int CURRENT_STORAGE_VERSION = 6;
     public static final int DEFAULT_HYDRATION_REMINDER_INTERVAL_MINUTES = 20;
 
     // Missing dataVersion is invalid; automatic migration is deferred until the model stabilizes.
@@ -23,7 +23,8 @@ public class Profile {
     private List<WorkoutSession> workoutSessions = new ArrayList<>();
     private List<FoodEntry> foodEntries = new ArrayList<>();
     private List<WorkoutPlan> workoutPlans = new ArrayList<>();
-    private BigDecimal dailyCalorieTarget = BigDecimal.ZERO;
+    private BigDecimal lowerCalorieTarget = BigDecimal.ZERO;
+    private BigDecimal upperCalorieTarget = BigDecimal.ZERO;
     private NotificationPreference notificationPreference = NotificationPreference.DESKTOP;
     private int hydrationReminderIntervalMinutes = DEFAULT_HYDRATION_REMINDER_INTERVAL_MINUTES;
 
@@ -69,8 +70,14 @@ public class Profile {
     public void setWorkoutPlans(List<WorkoutPlan> workoutPlans) {
         this.workoutPlans = workoutPlans == null ? new ArrayList<>() : workoutPlans;
     }
-    public BigDecimal getDailyCalorieTarget() { return dailyCalorieTarget; }
-    public void setDailyCalorieTarget(BigDecimal dailyCalorieTarget) { this.dailyCalorieTarget = dailyCalorieTarget; }
+    public BigDecimal getLowerCalorieTarget() { return lowerCalorieTarget; }
+    public void setLowerCalorieTarget(BigDecimal lowerCalorieTarget) {
+        this.lowerCalorieTarget = lowerCalorieTarget == null ? BigDecimal.ZERO : lowerCalorieTarget;
+    }
+    public BigDecimal getUpperCalorieTarget() { return upperCalorieTarget; }
+    public void setUpperCalorieTarget(BigDecimal upperCalorieTarget) {
+        this.upperCalorieTarget = upperCalorieTarget == null ? BigDecimal.ZERO : upperCalorieTarget;
+    }
     public NotificationPreference getNotificationPreference() { return notificationPreference; }
     public void setNotificationPreference(NotificationPreference notificationPreference) {
         this.notificationPreference = notificationPreference == null

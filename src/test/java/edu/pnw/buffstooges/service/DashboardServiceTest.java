@@ -46,7 +46,8 @@ class DashboardServiceTest {
                 new BigDecimal("900"), new BigDecimal("120"), new BigDecimal("60"), new BigDecimal("30")));
         profile.getFoodEntries().add(new FoodEntry(UUID.randomUUID(), today.minusDays(1), "Yesterday",
                 new BigDecimal("500"), new BigDecimal("500"), new BigDecimal("500"), new BigDecimal("500")));
-        profile.setDailyCalorieTarget(new BigDecimal("2000"));
+        profile.setLowerCalorieTarget(new BigDecimal("2000"));
+        profile.setUpperCalorieTarget(new BigDecimal("2400"));
 
         DashboardSnapshot snapshot = dashboardService.getDashboard(profile);
 
@@ -55,6 +56,8 @@ class DashboardServiceTest {
         assertEquals(new BigDecimal("100"), snapshot.protein());
         assertEquals(new BigDecimal("50"), snapshot.fat());
         assertEquals(new BigDecimal("1500"), snapshot.calories());
+        assertEquals(new BigDecimal("2000"), snapshot.lowerCalorieTarget());
+        assertEquals(new BigDecimal("2400"), snapshot.upperCalorieTarget());
         assertEquals(CalorieTargetService.WarningState.UNDER, snapshot.calorieWarning());
         assertEquals(0, snapshot.workoutStreak());
         assertTrue(snapshot.newUser());
@@ -65,9 +68,10 @@ class DashboardServiceTest {
     @Test
     void dashboardShowsActiveCalorieWarningAndDailyStreak() {
         LocalDate today = LocalDate.of(2026, 12, 2);
-        profile.setDailyCalorieTarget(new BigDecimal("2000"));
+        profile.setLowerCalorieTarget(new BigDecimal("1800"));
+        profile.setUpperCalorieTarget(new BigDecimal("2200"));
         profile.getFoodEntries().add(new FoodEntry(UUID.randomUUID(), today, "Dinner",
-                new BigDecimal("2401"), new BigDecimal("10"), new BigDecimal("20"), new BigDecimal("30")));
+                new BigDecimal("2641"), new BigDecimal("10"), new BigDecimal("20"), new BigDecimal("30")));
         profile.getWorkoutSessions().add(session(today));
         profile.getWorkoutSessions().add(session(today.minusDays(2)));
         profile.getWorkoutSessions().add(session(today.minusDays(4)));
