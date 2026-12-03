@@ -14,5 +14,6 @@ public record DashboardSnapshot(
         CalorieTargetService.WarningState calorieWarning,
         int workoutStreak,
         boolean streakLost,
-        boolean newUser) {
+        boolean newUser,
+        ProteinRangeCalculator.Result proteinRange) {
 }

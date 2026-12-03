@@ -58,6 +58,8 @@ class DashboardServiceTest {
         assertEquals(CalorieTargetService.WarningState.UNDER, snapshot.calorieWarning());
         assertEquals(0, snapshot.workoutStreak());
         assertTrue(snapshot.newUser());
+        assertEquals(78, snapshot.proteinRange().lowerGrams());
+        assertEquals(91, snapshot.proteinRange().upperGrams());
     }
 
     @Test
