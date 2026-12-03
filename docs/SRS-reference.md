@@ -134,6 +134,7 @@ Show a hydration reminder every 20 minutes during an active workout session.
 
 - A session is active from the moment a user starts it until the user finishes it (FR4).
 - Approved implementation presentation: use the same per-profile desktop/in-app notification preference as FR5; desktop unavailability falls back to an in-app toast.
+- Approved customization: the hydration interval is configurable in the profile, with the SRS's 20-minute interval as the default.
 
 #### 3.1.7 FR7 – BMI calculator
 

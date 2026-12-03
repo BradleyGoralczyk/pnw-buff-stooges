@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** A locally stored user and the data owned by that user. */
 public class Profile {
-    public static final int CURRENT_STORAGE_VERSION = 4;
+    public static final int CURRENT_STORAGE_VERSION = 5;
 
     // Missing dataVersion is invalid; automatic migration is deferred until the model stabilizes.
     private int dataVersion;
@@ -24,6 +24,7 @@ public class Profile {
     private List<WorkoutPlan> workoutPlans = new ArrayList<>();
     private BigDecimal dailyCalorieTarget = BigDecimal.ZERO;
     private NotificationPreference notificationPreference = NotificationPreference.DESKTOP;
+    private int hydrationReminderIntervalMinutes = 20;
 
     public Profile() {
     }
@@ -73,6 +74,11 @@ public class Profile {
     public void setNotificationPreference(NotificationPreference notificationPreference) {
         this.notificationPreference = notificationPreference == null
                 ? NotificationPreference.DESKTOP : notificationPreference;
+    }
+    public int getHydrationReminderIntervalMinutes() { return hydrationReminderIntervalMinutes; }
+    public void setHydrationReminderIntervalMinutes(int minutes) {
+        if (minutes <= 0) throw new IllegalArgumentException("Hydration reminder interval must be greater than zero.");
+        this.hydrationReminderIntervalMinutes = minutes;
     }
 
     public enum Sex {

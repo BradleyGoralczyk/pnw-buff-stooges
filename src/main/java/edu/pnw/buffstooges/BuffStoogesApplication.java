@@ -186,6 +186,9 @@ public class BuffStoogesApplication extends Application {
                 FXCollections.observableArrayList(NotificationPreference.values()));
         notificationPreference.setValue(editing
                 ? existing.getNotificationPreference() : NotificationPreference.DESKTOP);
+        TextField hydrationInterval = new TextField(editing
+                ? Integer.toString(existing.getHydrationReminderIntervalMinutes()) : "20");
+        hydrationInterval.setPromptText("minutes between reminders");
         boolean[] editedMeasurements = {false, false};
         boolean[] convertingForDisplay = {false};
         height.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -222,6 +225,7 @@ public class BuffStoogesApplication extends Application {
         fields.addRow(4, new Label("Weight"), weight);
         fields.addRow(5, new Label("Daily calorie target"), calorieTarget);
         fields.addRow(6, new Label("Workout notifications"), notificationPreference);
+        fields.addRow(7, new Label("Hydration reminder interval (minutes)"), hydrationInterval);
         Button save = new Button(editing ? "Save Changes" : "Create Profile");
         Button cancel = new Button("Cancel");
         save.setDefaultButton(true);
@@ -231,6 +235,8 @@ public class BuffStoogesApplication extends Application {
                 double parsedHeight = ProfileService.parsePositiveMeasurement(height.getText(), "Height");
                 double parsedWeight = ProfileService.parsePositiveMeasurement(weight.getText(), "Weight");
                 BigDecimal parsedCalorieTarget = parseOptionalCalorieTarget(calorieTarget.getText());
+                int parsedHydrationInterval = WorkoutService.parsePositiveInteger(
+                        hydrationInterval.getText(), "Hydration reminder interval");
                 double heightCentimeters = editing
                         ? ProfileService.resolveEditedHeightCentimeters(existing.getHeightCentimeters(),
                                 parsedHeight, units.getValue(), editedMeasurements[0])
@@ -245,6 +251,7 @@ public class BuffStoogesApplication extends Application {
                         : profileService.createProfile(name.getText(), sex.getValue(), heightCentimeters,
                                 weightKilograms, units.getValue(), parsedCalorieTarget);
                 saved.setNotificationPreference(notificationPreference.getValue());
+                saved.setHydrationReminderIntervalMinutes(parsedHydrationInterval);
                 profileStore.save(saved);
                 if (editing) {
                     int profileIndex = indexOfProfile(saved.getId());
@@ -254,6 +261,8 @@ public class BuffStoogesApplication extends Application {
                             && activeProfile.getId().equals(saved.getId());
                     if (editingActiveProfile) {
                         activeProfile = saved;
+                        alertSessionId = null;
+                        refreshWorkoutAlerts();
                         showActiveProfile();
                     } else {
                         showProfilePicker();
@@ -273,7 +282,7 @@ public class BuffStoogesApplication extends Application {
         HBox actions = new HBox(10, save, cancel);
         VBox content = new VBox(20, heading, fields, actions);
         content.setPadding(new Insets(30));
-        stage.setScene(new Scene(content, 540, 460));
+        stage.setScene(new Scene(content, 640, 560));
     }
 
     private int indexOfProfile(java.util.UUID profileId) {
@@ -1083,8 +1092,9 @@ public class BuffStoogesApplication extends Application {
                 alertSessionId = active.getId();
                 Instant startedAt = Instant.parse(active.getStartTime());
                 Instant now = Instant.now();
-                nextHydrationAt = startedAt.plusSeconds(20 * 60L);
-                while (!nextHydrationAt.isAfter(now)) nextHydrationAt = nextHydrationAt.plusSeconds(20 * 60L);
+                long intervalSeconds = activeProfile.getHydrationReminderIntervalMinutes() * 60L;
+                nextHydrationAt = startedAt.plusSeconds(intervalSeconds);
+                while (!nextHydrationAt.isAfter(now)) nextHydrationAt = nextHydrationAt.plusSeconds(intervalSeconds);
             }
         } catch (IOException | RuntimeException exception) {
             alertSessionId = null;
@@ -1103,7 +1113,8 @@ public class BuffStoogesApplication extends Application {
         }
         if (nextHydrationAt != null && !now.isBefore(nextHydrationAt)) {
             notifyWorkout("Hydration reminder", "Take a moment to drink some water.", false);
-            do { nextHydrationAt = nextHydrationAt.plusSeconds(20 * 60L); }
+            long intervalSeconds = activeProfile.getHydrationReminderIntervalMinutes() * 60L;
+            do { nextHydrationAt = nextHydrationAt.plusSeconds(intervalSeconds); }
             while (!nextHydrationAt.isAfter(now));
         }
     }

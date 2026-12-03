@@ -225,7 +225,7 @@ class ProfileServiceTest {
         Path futureFile = temporaryDirectory.resolve(futureId + ".json");
         Files.writeString(futureFile, """
                 {
-                  "dataVersion": 4,
+                  "dataVersion": 99999999,
                   "id": "%s",
                   "name": "Future",
                   "sex": "MALE",
