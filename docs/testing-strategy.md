@@ -14,7 +14,7 @@ Before v1.0, profile JSON is a pre-release alpha format and may change without m
 
 Starting with v1.0, every incompatible schema change must increment the version and provide migration code from supported prior released versions. Before binding, check the stored version; migrate in explicit order; write atomically; preserve an original recovery copy; and leave unknown future versions untouched. Persistence tests must use representative fixtures for each supported source version and verify user-data preservation, new-version round trips, migration failure safety, unknown-future handling, and documented downgrade behavior. Older binaries may reject newer profile files.
 
-`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 3 remains unchanged for FR5/FR6; their notification preference is stored separately under `notification-preferences/<profile-id>.txt`, defaults to desktop when missing, and is removed with its profile. This sidecar does not migrate or rewrite profile JSON.
+`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 4 includes the FR5/FR6 notification preference, which defaults to desktop for new profiles. Pre-release v3 profiles are skipped unchanged; no migration is implemented under the pre-v1.0 policy.
 
 Run the automated suite from the repository root:
 
@@ -152,7 +152,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR5/FR6 coverage
 
-The workout screen now offers a configurable rest timer (90 seconds initially) and an application-wide clock for timer and active-session hydration alerts. The per-profile channel preference is held in an independent sidecar file, leaving profile JSON version 3 unchanged. Desktop alerts use the Java desktop tray notification API and fall back to a six-second in-app toast when unavailable. Manual UI acceptance is outstanding.
+The workout screen now offers a configurable rest timer (90 seconds initially) and an application-wide clock for timer and active-session hydration alerts. The per-profile channel preference is stored in profile JSON format 4. Desktop alerts use the Java desktop tray notification API and fall back to a six-second in-app toast when unavailable. Manual UI acceptance is outstanding.
 
 ### FR5 manual acceptance checklist
 

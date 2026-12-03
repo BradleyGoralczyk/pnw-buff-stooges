@@ -34,7 +34,6 @@ import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.service.WorkoutPlanService;
 import edu.pnw.buffstooges.service.WorkoutNotifier;
 import edu.pnw.buffstooges.storage.ProfileStore;
-import edu.pnw.buffstooges.storage.NotificationPreferenceStore;
 import javafx.application.Application;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -66,8 +65,6 @@ import javafx.util.Duration;
 /** JavaFX entry point for local profile selection and management. */
 public class BuffStoogesApplication extends Application {
     private final ProfileStore profileStore = new ProfileStore();
-    private final NotificationPreferenceStore notificationPreferenceStore =
-            new NotificationPreferenceStore(profileStore.getDirectory());
     private final ProfileService profileService = new ProfileService(profileStore);
     private final ExerciseService exerciseService = new ExerciseService();
     private final WorkoutService workoutService = new WorkoutService(profileStore);
@@ -187,13 +184,8 @@ public class BuffStoogesApplication extends Application {
         calorieTarget.setPromptText("kcal (0 = off)");
         ComboBox<NotificationPreference> notificationPreference = new ComboBox<>(
                 FXCollections.observableArrayList(NotificationPreference.values()));
-        try {
-            notificationPreference.setValue(editing
-                    ? notificationPreferenceStore.load(existing.getId()) : NotificationPreference.DESKTOP);
-        } catch (IOException exception) {
-            showStorageError("Notification preference could not be loaded", exception);
-            notificationPreference.setValue(NotificationPreference.DESKTOP);
-        }
+        notificationPreference.setValue(editing
+                ? existing.getNotificationPreference() : NotificationPreference.DESKTOP);
         boolean[] editedMeasurements = {false, false};
         boolean[] convertingForDisplay = {false};
         height.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -252,7 +244,8 @@ public class BuffStoogesApplication extends Application {
                                 heightCentimeters, weightKilograms, units.getValue(), parsedCalorieTarget)
                         : profileService.createProfile(name.getText(), sex.getValue(), heightCentimeters,
                                 weightKilograms, units.getValue(), parsedCalorieTarget);
-                notificationPreferenceStore.save(saved.getId(), notificationPreference.getValue());
+                saved.setNotificationPreference(notificationPreference.getValue());
+                profileStore.save(saved);
                 if (editing) {
                     int profileIndex = indexOfProfile(saved.getId());
                     if (profileIndex >= 0) profiles.set(profileIndex, saved);
@@ -1126,12 +1119,8 @@ public class BuffStoogesApplication extends Application {
     }
 
     private void notifyWorkout(String title, String message, boolean playSound) {
-        NotificationPreference preference = NotificationPreference.DESKTOP;
-        try {
-            if (activeProfile != null) preference = notificationPreferenceStore.load(activeProfile.getId());
-        } catch (IOException exception) {
-            // A missing or unreadable setting uses the safe default and desktop failures fall back in-app.
-        }
+        NotificationPreference preference = activeProfile == null
+                ? NotificationPreference.DESKTOP : activeProfile.getNotificationPreference();
         workoutNotifier.notify(preference, title, message, playSound);
     }
 

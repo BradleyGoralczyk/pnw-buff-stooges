@@ -70,6 +70,7 @@ public class ProfileService {
         updated.setFoodEntries(existing.getFoodEntries());
         updated.setWorkoutPlans(existing.getWorkoutPlans());
         updated.setDailyCalorieTarget(dailyCalorieTarget);
+        updated.setNotificationPreference(existing.getNotificationPreference());
         store.save(updated);
         return updated;
     }
