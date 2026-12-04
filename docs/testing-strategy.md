@@ -8,6 +8,10 @@ This document describes how to verify each functional requirement without coupli
 2. **Persistence integration tests** use the real JSON repository with a JUnit `@TempDir`. Each test receives a fresh directory, checks the files written and data reloaded, and lets JUnit remove the directory afterward. Never point tests at `%APPDATA%` or `~/.buff-stooges`.
 3. **UI acceptance checks** verify JavaFX navigation and user-visible behavior after the service tests pass. Keep a short manual checklist for each screen. Add automated UI tests only where stable test hooks make them reliable; do not put calculations or persistence rules exclusively in UI event handlers.
 
+### Test stable behavior, not presentation wording
+
+Prefer frontend-independent functions that return domain values or enums, then map those values to display strings in JavaFX. Unit tests should assert the lower-level result once; do not also assert the frontend string when it is only a presentation of that same result. If there is no lower-level value-producing function, a string assertion can be appropriate when needed to cover behavior, but do not add future unit tests that depend on exact UI wording unless the wording itself is a defined requirement. This keeps tests useful through ordinary text and UI refinements.
+
 ### Profile JSON version policy
 
 Before v1.0, profile JSON is a pre-release alpha format and may change without migration code. Increment `Profile.CURRENT_STORAGE_VERSION` when a schema change is incompatible. Older alpha profile files may be skipped by the new app; the current loader checks the version before binding and is believed to leave mismatched files unchanged, but this has not been verified for every failure mode. Record the change and its data impact. Persistence fixtures and migration tests are useful but are not a release gate for pre-v1.0 schema changes.
