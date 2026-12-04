@@ -3,7 +3,10 @@ package edu.pnw.buffstooges.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /** A workout session owned by a profile. */
@@ -55,16 +58,17 @@ public class WorkoutSession {
         if (plannedExerciseNames.isEmpty()) {
             return null;
         }
+        Map<String, Long> loggedCounts = new HashMap<>();
+        liftingSets.stream().map(LiftingSet::getExerciseName).filter(name -> name != null)
+                .forEach(name -> loggedCounts.merge(name.toLowerCase(Locale.ROOT), 1L, Long::sum));
+        cardioEntries.stream().map(CardioEntry::getActivityName).filter(name -> name != null)
+                .forEach(name -> loggedCounts.merge(name.toLowerCase(Locale.ROOT), 1L, Long::sum));
+        Map<String, Long> plannedOccurrences = new HashMap<>();
         for (String plannedName : plannedExerciseNames) {
-            boolean logged = liftingSets.stream()
-                    .anyMatch(set -> plannedName != null
-                            && set.getExerciseName() != null
-                            && set.getExerciseName().equalsIgnoreCase(plannedName));
-            logged = logged || cardioEntries.stream()
-                    .anyMatch(entry -> plannedName != null
-                            && entry.getActivityName() != null
-                            && entry.getActivityName().equalsIgnoreCase(plannedName));
-            if (!logged) {
+            if (plannedName == null) return null;
+            String key = plannedName.toLowerCase(Locale.ROOT);
+            long occurrence = plannedOccurrences.merge(key, 1L, Long::sum);
+            if (loggedCounts.getOrDefault(key, 0L) < occurrence) {
                 return plannedName;
             }
         }

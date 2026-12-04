@@ -172,6 +172,7 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] In the plan creation dialog, select an exercise and confirm its description is visible.
 - [ ] In the create and edit plan dialogs, confirm muscle-group filtering is enabled for All exercises and Strength and disabled only for Cardio; filter exercises and confirm Add moves only selected visible exercises into the ordered plan list.
 - [ ] Start a workout from a plan, then delete that plan; confirm the workout retains its plan name and exercise suggestions.
+- [ ] Create a plan with the same exercise listed multiple times; confirm each occurrence appears as the next exercise in order and only advances after a matching set/cardio entry is logged.
 - [ ] Start a mixed plan with a strength exercise followed by a cardio activity; confirm the next-exercise label identifies each type, Add Set pre-fills the strength name, Add Cardio pre-fills the cardio name, and logging either advances the plan in order.
 - [ ] Select a plan and use **Edit** to change its name and ordered exercises; confirm saving updates the plan and preserves its ID.
 - [ ] Try editing a plan to a blank name, no exercises, or another plan's name; confirm the screen explains the issue and does not save.
