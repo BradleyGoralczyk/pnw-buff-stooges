@@ -34,7 +34,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 |---|---|
 | FR1 | `ProfileService` with a temporary `ProfileStore`: create/serialize/reload all fields with height in centimeters and weight in kilograms regardless of preference; list/select separate profiles; edit fields while preserving owned data; change preference without changing unedited canonical measurements; delete one profile file and its workout/food data without affecting another; reject invalid required fields and skip older or missing data versions without modifying those files. UI acceptance checks cover startup picker and confirmation/error messages. |
 | FR2 | Exercise-library repository and search service: for every supported group, results include every matching exercise and exclude all non-matches; test unknown and empty queries. Keep the exercise data fixture local and fixed. |
-| FR3 | Workout-plan service: create, rename, retrieve, and delete a named plan; verify exercise order and that invalid/missing exercise references are rejected. |
+| FR3 | Workout-plan service: create, edit, clone, rename, retrieve, and delete named plans; verify independent copies and exercise order, reject invalid/duplicate names and exercise references, and cover missing plan IDs. |
 | FR4 | Workout-session service: start/finish timestamps and type; add/edit/delete lifting sets and cardio time; verify set weight conversion/storage in kilograms. Inject a `Clock` for date/time cases. |
 | FR5 | `RestTimer`: verify 90-second default, positive custom duration, exact zero transition once, reset, and rejection of zero/negative durations. UI adapter acceptance verifies one sound and visual notification via the chosen channel/fallback. |
 | FR6 | `HydrationReminderSchedule`: verify 20-minute default, positive custom interval, cadence anchored to session start, no duplicate/burst reminders after late polls, and no reminders for another/stopped session. `ProfileServiceTest` verifies interval and channel defaults, validation, save/reload, and preservation across profile edits. |
@@ -153,6 +153,10 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] In Exercise Library, select an exercise and add it to an existing plan; confirm it appears at the end.
 - [ ] In the plan creation dialog, select an exercise and confirm its description is visible.
 - [ ] Start a workout from a plan, then delete that plan; confirm the workout retains its plan name and exercise suggestions.
+- [ ] Select a plan and use **Edit** to change its name and ordered exercises; confirm saving updates the plan and preserves its ID.
+- [ ] Try editing a plan to a blank name, no exercises, or another plan's name; confirm the screen explains the issue and does not save.
+- [ ] Select a plan and use **Clone**; confirm a new plan receives a suggested unique name and a copy of the ordered exercises.
+- [ ] Edit the clone and confirm the original plan's name and exercises remain unchanged.
 
 ## Current FR11 coverage
 

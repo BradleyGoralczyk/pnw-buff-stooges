@@ -96,4 +96,49 @@ class WorkoutPlanServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> planService.deletePlan(profile.getId(), missing));
     }
+
+    @Test
+    void editsAndClonesPlansWithoutSharingMutableExerciseLists() throws IOException {
+        WorkoutPlan source = planService.createPlan(profile.getId(), "Upper Body",
+                List.of("Barbell Bench Press", "Biceps Curl"));
+
+        WorkoutPlan edited = planService.updatePlan(profile.getId(), source.getId(), "Push Day",
+                List.of("Triceps Pushdown", "Barbell Bench Press"));
+        assertEquals("Push Day", edited.getName());
+        assertEquals(List.of("Triceps Pushdown", "Barbell Bench Press"), edited.getExerciseNames());
+
+        WorkoutPlan clone = planService.clonePlan(profile.getId(), source.getId(), "Push Day Copy");
+        assertEquals(List.of("Triceps Pushdown", "Barbell Bench Press"), clone.getExerciseNames());
+
+        planService.updatePlan(profile.getId(), clone.getId(), "Modified Copy",
+                List.of("Lateral Raise"));
+        WorkoutPlan reloadedClone = planService.getPlan(profile.getId(), clone.getId());
+        WorkoutPlan reloadedSource = planService.getPlan(profile.getId(), source.getId());
+        assertEquals(List.of("Lateral Raise"), reloadedClone.getExerciseNames());
+        assertEquals(List.of("Triceps Pushdown", "Barbell Bench Press"),
+                reloadedSource.getExerciseNames());
+    }
+
+    @Test
+    void rejectsInvalidEditedPlansAndDuplicateCloneNames() throws IOException {
+        WorkoutPlan plan = planService.createPlan(profile.getId(), "Leg Day",
+                List.of("Barbell Squat"));
+
+        assertTrue(assertThrows(IllegalArgumentException.class,
+                () -> planService.updatePlan(profile.getId(), plan.getId(), " ",
+                        List.of("Barbell Squat"))).getMessage().contains("Plan name"));
+        assertTrue(assertThrows(IllegalArgumentException.class,
+                () -> planService.updatePlan(profile.getId(), plan.getId(), "Leg Day",
+                        List.of())).getMessage().contains("exercise"));
+        assertTrue(assertThrows(IllegalArgumentException.class,
+                () -> planService.clonePlan(profile.getId(), plan.getId(), "leg day"))
+                .getMessage().contains("unique"));
+
+        java.util.UUID missing = java.util.UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class,
+                () -> planService.updatePlan(profile.getId(), missing, "Missing",
+                        List.of("Barbell Squat")));
+        assertThrows(IllegalArgumentException.class,
+                () -> planService.clonePlan(profile.getId(), missing, "Missing"));
+    }
 }
