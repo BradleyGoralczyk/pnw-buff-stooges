@@ -413,10 +413,11 @@ public class BuffStoogesApplication extends Application {
 
         final LocalDate[] anchor = {LocalDate.now()};
         ComboBox<String> viewMode = new ComboBox<>(FXCollections.observableArrayList("Month", "Year"));
-        viewMode.setValue("Month");
+        viewMode.setValue("Year");
         ComboBox<Integer> month = new ComboBox<>();
         for (int value = 1; value <= 12; value++) month.getItems().add(value);
         month.setValue(anchor[0].getMonthValue());
+        month.setDisable(true);
         TextField year = new TextField(Integer.toString(anchor[0].getYear()));
         year.setPrefWidth(70);
         Label yearError = new Label();
@@ -553,9 +554,9 @@ public class BuffStoogesApplication extends Application {
         Label explanation = new Label("Color intensity reflects session duration and logged exercise volume. Hover over a day for details.");
         explanation.setWrapText(true);
         HBox controls = new HBox(8,
-                new VBox(3, new Label("View"), viewMode),
-                new VBox(3, new Label("Month"), month),
                 new VBox(3, new Label("Year"), year, yearError),
+                new VBox(3, new Label("Month"), month),
+                new VBox(3, new Label("View"), viewMode),
                 previous, next, period);
         controls.setAlignment(Pos.CENTER_LEFT);
         refresh.run();

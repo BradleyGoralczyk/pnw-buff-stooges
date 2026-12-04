@@ -58,8 +58,10 @@ For each implemented FR, include at least one test of its primary rule in the sa
 ### FR13 manual acceptance checklist
 
 - [ ] Open a profile dashboard and confirm the calendar shows the trailing 12 months in a Monday-first grid.
+- [ ] Open the dashboard and confirm Year is the default calendar display mode.
+- [ ] Confirm the controls appear in Year, Month, View, Previous, Next order.
 - [ ] Switch the calendar to Month view, choose a month and year, and confirm only that month is displayed with that month's workout summary.
-- [ ] Switch to Year view and confirm the full-year grid and workout/streak summary update.
+- [ ] Switch to Year view and confirm the full-year grid and workout/streak summary update and the Month field becomes inactive.
 - [ ] Use Previous and Next and confirm they move the selected month or year and reload the corresponding range.
 - [ ] Enter a year outside 1–9999 or enter a nonnumeric year and confirm the calendar shows a field-specific validation message.
 - [ ] Enter a valid historic or future year and confirm Month/Year view updates beyond the previous selector limits.
