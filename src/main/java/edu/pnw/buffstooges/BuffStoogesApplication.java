@@ -1462,6 +1462,16 @@ public class BuffStoogesApplication extends Application {
             boolean liftingAllowed = selected != null && selected.getType() != SessionType.CARDIO;
             boolean cardioAllowed = selected != null && selected.getType() != SessionType.LIFTING;
             boolean selectedActive = selected != null && selected.isActive();
+            String nextPlanned = selectedActive ? selected.getNextPlannedExerciseName() : null;
+            boolean nextIsCardio = nextPlanned != null && isCardioExercise(nextPlanned);
+            if (!selectedActive || selected.getPlanName() == null) {
+                addSet.setText("Add Set");
+                addCardio.setText("Add Cardio");
+            } else {
+                addSet.setText(nextPlanned != null && !nextIsCardio
+                        ? "Add Next Set" : "Add Extra Set");
+                addCardio.setText(nextIsCardio ? "Add Next Cardio" : "Add Extra Cardio");
+            }
             addSet.setDisable(!selectedActive || !liftingAllowed);
             editSet.setDisable(!selectedActive || !liftingAllowed);
             deleteSet.setDisable(!selectedActive || !liftingAllowed);
