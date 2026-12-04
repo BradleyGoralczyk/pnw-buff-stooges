@@ -54,6 +54,22 @@ public class WorkoutSession {
     public boolean isActive() { return endTime == null; }
 
     @JsonIgnore
+    public SessionType deriveTypeFromContents() {
+        boolean hasLifting = !liftingSets.isEmpty();
+        boolean hasCardio = !cardioEntries.isEmpty();
+        if (hasLifting && hasCardio) {
+            return SessionType.MIXED;
+        }
+        if (hasLifting) {
+            return SessionType.LIFTING;
+        }
+        if (hasCardio) {
+            return SessionType.CARDIO;
+        }
+        return SessionType.MIXED;
+    }
+
+    @JsonIgnore
     public String getNextPlannedExerciseName() {
         if (plannedExerciseNames.isEmpty()) {
             return null;

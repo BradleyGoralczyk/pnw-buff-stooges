@@ -10,6 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,6 +23,7 @@ class WorkoutPlanServiceTest {
     private ProfileService profileService;
     private WorkoutPlanService planService;
     private Profile profile;
+
 
     @BeforeEach
     void setUp() throws IOException {
@@ -151,5 +153,28 @@ class WorkoutPlanServiceTest {
                         List.of("Barbell Squat")));
         assertThrows(IllegalArgumentException.class,
                 () -> planService.clonePlan(profile.getId(), missing, "Missing"));
+    }
+
+    @Test
+    void derivesPlanTypesAndFiltersPlansByContents() throws IOException {
+        WorkoutPlan lifting = planService.createPlan(profile.getId(), "Lifting",
+                List.of("Barbell Squat", "Barbell Bench Press"));
+        WorkoutPlan cardio = planService.createPlan(profile.getId(), "Cardio",
+                List.of("Cycling", "Running"));
+        WorkoutPlan mixed = planService.createPlan(profile.getId(), "Mixed",
+                List.of("Cycling", "Barbell Squat"));
+
+        assertEquals(SessionType.LIFTING, planService.derivePlanType(lifting));
+        assertEquals(SessionType.CARDIO, planService.derivePlanType(cardio));
+        assertEquals(SessionType.MIXED, planService.derivePlanType(mixed));
+        assertEquals(List.of(lifting.getId()),
+                planService.listPlans(profile.getId(), SessionType.LIFTING).stream()
+                        .map(WorkoutPlan::getId).toList());
+        assertEquals(List.of(cardio.getId()),
+                planService.listPlans(profile.getId(), SessionType.CARDIO).stream()
+                        .map(WorkoutPlan::getId).toList());
+        assertEquals(List.of(mixed.getId()),
+                planService.listPlans(profile.getId(), SessionType.MIXED).stream()
+                        .map(WorkoutPlan::getId).toList());
     }
 }
