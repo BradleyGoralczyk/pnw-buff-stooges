@@ -71,8 +71,26 @@ class ExerciseServiceTest {
             assertFalse(exercise.getName().isBlank());
             assertFalse(exercise.getEquipment().isBlank());
             assertFalse(exercise.getDescription().isBlank());
-            assertFalse(exercise.getMuscleGroups().isEmpty());
+            if (exercise.getType() == Exercise.Type.CARDIO) {
+                assertTrue(exercise.getMuscleGroups().isEmpty());
+            } else {
+                assertFalse(exercise.getMuscleGroups().isEmpty());
+            }
             assertTrue(supported.containsAll(exercise.getMuscleGroups()));
         }
+    }
+
+    @Test
+    void cardioActivitiesAreSearchableByTypeAndExcludedFromStrengthGroupSearches() {
+        List<Exercise> cardio = service.searchByType(Exercise.Type.CARDIO);
+
+        assertTrue(cardio.size() >= 5);
+        assertTrue(cardio.stream().allMatch(exercise -> exercise.getType() == Exercise.Type.CARDIO));
+        assertTrue(cardio.stream().anyMatch(exercise -> exercise.getName().equals("Cycling")));
+        assertTrue(cardio.stream().anyMatch(exercise -> exercise.getName().equals("Running")));
+        assertTrue(service.searchByType(Exercise.Type.STRENGTH).stream()
+                .allMatch(exercise -> exercise.getType() == Exercise.Type.STRENGTH));
+        assertTrue(service.searchByGroup(MuscleGroup.CHEST).stream()
+                .noneMatch(exercise -> exercise.getType() == Exercise.Type.CARDIO));
     }
 }
