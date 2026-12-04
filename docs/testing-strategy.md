@@ -299,3 +299,16 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] Open **Edit Profile** from the dashboard, change the name or calorie range, save, and confirm the dashboard returns without an exception and the change persists when the profile is reopened from the picker.
 - [ ] Open **Edit Profile** from the dashboard, change a field, then cancel; confirm the dashboard returns with the original profile data unchanged.
 - [ ] From the profile picker, edit a profile and cancel; confirm the picker remains visible. Also cancel profile creation and confirm the picker remains visible.
+
+### Graphical overhaul manual acceptance checklist
+
+- [ ] Launch the app and confirm the profile picker uses consistent spaced controls and readable theme styling.
+- [ ] Select a profile and confirm the dashboard has a left navigation shell, page title, and pale central workspace.
+- [ ] Navigate from the sidebar to Discovery, Daily Calories, Workout Plans, Workouts, Settings, and back to Home; confirm each screen remains usable and navigation preserves the active profile.
+- [ ] Open the Food Log and confirm entries are readable in a wide list with date, calories, protein, carbohydrates, and fats visible.
+- [ ] Add and edit a food entry and confirm the themed form controls retain validation behavior and return to the Food Log after saving or canceling.
+- [ ] Resize the default dashboard window and confirm the sidebar, dashboard content, and workout calendar remain reachable without overlapping controls.
+- [ ] On the dashboard, confirm BMI and protein guidance appear in the compact summary row, and nutrition totals and streak guidance appear side by side.
+- [ ] Confirm BMI appears in the profile details row beside sex, units, height, and weight rather than in a separate card.
+- [ ] With a profile that has no workouts, confirm the no-workouts-logged card sits beside Recommended protein and nutrition totals remain below.
+- [ ] Confirm the compact dashboard summary leaves substantially more vertical room for the workout streak-history calendar.
