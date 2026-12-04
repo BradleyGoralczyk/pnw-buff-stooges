@@ -1386,6 +1386,7 @@ public class BuffStoogesApplication extends Application {
         restDuration.setPrefColumnCount(5);
         restDuration.setPromptText("seconds");
         restTimerDisplay = new Label("Rest timer ready");
+        Label nextExercise = new Label("Next exercise: Choose an optional plan");
         Button startRestTimer = new Button("Start Rest Timer");
         Button resetRestTimer = new Button("Reset");
         startRestTimer.setOnAction(event -> {
@@ -1427,7 +1428,24 @@ public class BuffStoogesApplication extends Application {
             addCardio.setDisable(!selectedActive || !cardioAllowed);
             editCardio.setDisable(!selectedActive || !cardioAllowed);
             deleteCardio.setDisable(!selectedActive || !cardioAllowed);
+
+            if (active == null) {
+                nextExercise.setText(planChoice.getValue() == null
+                        ? "Next exercise: Choose an optional plan"
+                        : "Next exercise: " + planChoice.getValue().getExerciseNames().getFirst());
+            } else if (active.getType() == SessionType.CARDIO) {
+                nextExercise.setText("Next exercise: No lifting exercise in a cardio plan");
+            } else {
+                String next = active.getNextPlannedExerciseName();
+                nextExercise.setText(next == null
+                        ? (active.getPlanName() == null
+                                ? "Next exercise: Not following a plan"
+                                : "Next exercise: Plan complete")
+                        : "Next exercise: " + next);
+            }
         };
+        planChoice.valueProperty().addListener(
+                (observable, oldValue, selected) -> refreshControls.run());
         Runnable refreshSessions = () -> {
             try {
                 List<WorkoutSession> values = workoutService.listSessions(activeProfile.getId());
@@ -1517,6 +1535,7 @@ public class BuffStoogesApplication extends Application {
                 new HBox(8, new Label("Rest timer (seconds)"), restDuration, startRestTimer,
                         resetRestTimer, restTimerDisplay),
                 new HBox(10, new Label("Session type"), type, new Label("Plan"), planChoice, startStop),
+                nextExercise,
                 new Label("Sessions"), sessions, liftingSection, cardioSection, back);
         content.setPadding(new Insets(20));
         refreshSessions.run();
@@ -1579,9 +1598,10 @@ public class BuffStoogesApplication extends Application {
     private void addLiftingSet(ListView<WorkoutSession> sessions, Runnable refreshSessions) {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         if (session == null) return;
-        int nextExercise = session.getLiftingSets().size();
-        String suggestedExercise = nextExercise < session.getPlannedExerciseNames().size()
-                ? session.getPlannedExerciseNames().get(nextExercise) : "";
+        String suggestedExercise = session.getNextPlannedExerciseName();
+        if (suggestedExercise == null) {
+            suggestedExercise = "";
+        }
         String[] values = showLiftingSetDialog("Add Lifting Set", suggestedExercise, "", "");
         if (values == null) return;
         try {

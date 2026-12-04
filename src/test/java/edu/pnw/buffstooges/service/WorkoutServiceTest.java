@@ -3,6 +3,7 @@ package edu.pnw.buffstooges.service;
 import edu.pnw.buffstooges.model.CardioEntry;
 import edu.pnw.buffstooges.model.LiftingSet;
 import edu.pnw.buffstooges.model.Profile;
+import edu.pnw.buffstooges.model.WorkoutPlan;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.storage.ProfileStore;
@@ -19,6 +20,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -70,6 +72,33 @@ class WorkoutServiceTest {
         workoutService.deleteLiftingSet(profile.getId(), session.getId(), set.getId());
 
         assertTrue(workoutService.listSessions(profile.getId()).getFirst().getLiftingSets().isEmpty());
+    }
+
+    @Test
+    void showsNextPlannedExerciseAndAdvancesAfterEachExerciseIsLogged() throws IOException {
+        WorkoutPlanService planService = new WorkoutPlanService(
+                new ProfileStore(temporaryDirectory));
+        WorkoutPlan plan = planService.createPlan(profile.getId(), "Push Day",
+                List.of("Barbell Bench Press", "Lateral Raise", "Triceps Pushdown"));
+
+        WorkoutSession session = workoutService.startSession(profile.getId(),
+                SessionType.LIFTING, plan.getId());
+        assertEquals("Barbell Bench Press", session.getNextPlannedExerciseName());
+
+        workoutService.addLiftingSet(profile.getId(), session.getId(),
+                "Barbell Bench Press", 80, 8);
+        session = workoutService.listSessions(profile.getId()).getFirst();
+        assertEquals("Lateral Raise", session.getNextPlannedExerciseName());
+
+        workoutService.addLiftingSet(profile.getId(), session.getId(),
+                "Lateral Raise", 12, 10);
+        session = workoutService.listSessions(profile.getId()).getFirst();
+        assertEquals("Triceps Pushdown", session.getNextPlannedExerciseName());
+
+        workoutService.addLiftingSet(profile.getId(), session.getId(),
+                "Triceps Pushdown", 30, 12);
+        session = workoutService.listSessions(profile.getId()).getFirst();
+        assertNull(session.getNextPlannedExerciseName());
     }
 
     @Test

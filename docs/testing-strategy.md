@@ -100,6 +100,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 ## Current FR4 coverage
 
 `WorkoutServiceTest` runs through Maven Surefire with a fixed `Clock` and a temporary JSON directory. It verifies session type, date, start/finish timestamps, prevention of overlapping active sessions, lifting-set and cardio create/edit/delete behavior, session-type restrictions (lifting, cardio, and mixed), metric kilogram persistence for lifting weights, positive-value validation with field-named errors, and rejection of entries or edits after a session is finished.
+It also verifies that a followed workout plan advances from the first unlogged planned exercise to the next and reports plan completion after all planned exercises have lifting sets.
 
 ### FR4 manual modal acceptance checklist
 
@@ -109,6 +110,8 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Confirm Edit Set and Edit Cardio use the same modal-field behavior with existing values prefilled.
 - [ ] Confirm the workout control says **Start** when no session is active, changes to **Stop** when one is active, and stopping finishes that active session.
 - [ ] Choose a workout plan before starting; confirm the session retains the plan name and offers its ordered exercises as set-name suggestions.
+- [ ] While following a lifting or mixed plan, confirm the next-exercise guidance shows the first planned exercise, advances after a set is logged for that exercise, and says **Plan complete** after the final planned exercise is logged.
+- [ ] Confirm deleted or changed set exercise names update the next-exercise guidance correctly.
 - [ ] Start and cancel an empty workout; confirm it disappears from history and does not contribute to streaks. Confirm the action says **Cancel** while it is empty.
 - [ ] Select lifting and cardio sessions and confirm only the relevant entry section is shown; select a mixed session and confirm both are shown.
 - [ ] Confirm each history row puts type and start/end timestamps on one line.
