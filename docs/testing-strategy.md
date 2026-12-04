@@ -98,7 +98,7 @@ Cardio entries use a separate exercise type and are returned by type search, wit
 - [ ] Select an exercise and confirm it shows equipment, muscle groups, and a description.
 - [ ] Search for **Chest** and confirm every chest-tagged library exercise appears.
 - [ ] Return to the profile and confirm the library is available without losing the selected profile.
-- [ ] Choose **Cardio** and confirm the library shows cardio activities with equipment and descriptions, while muscle-group filtering remains available for Strength.
+- [ ] Choose **Cardio** and confirm the library shows cardio activities with equipment and descriptions, while muscle-group filtering is enabled for All exercises and Strength and disabled only for Cardio.
 - [ ] Add a cardio activity to a workout plan and confirm it appears in the plan's saved order and details.
 
 ## Current FR4 coverage
@@ -170,7 +170,7 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] Confirm plans owned by one profile do not appear while another profile is active.
 - [ ] In Exercise Library, select an exercise and add it to an existing plan; confirm it appears at the end.
 - [ ] In the plan creation dialog, select an exercise and confirm its description is visible.
-- [ ] In the create and edit plan dialogs, filter available exercises by Strength and muscle group, then by Cardio; confirm Add moves only selected visible exercises into the ordered plan list.
+- [ ] In the create and edit plan dialogs, confirm muscle-group filtering is enabled for All exercises and Strength and disabled only for Cardio; filter exercises and confirm Add moves only selected visible exercises into the ordered plan list.
 - [ ] Start a workout from a plan, then delete that plan; confirm the workout retains its plan name and exercise suggestions.
 - [ ] Select a plan and use **Edit** to change its name and ordered exercises; confirm saving updates the plan and preserves its ID.
 - [ ] Try editing a plan to a blank name, no exercises, or another plan's name; confirm the screen explains the issue and does not save.

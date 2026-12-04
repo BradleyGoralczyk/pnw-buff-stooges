@@ -891,7 +891,7 @@ public class BuffStoogesApplication extends Application {
                     : "Select an exercise to view its equipment and description.");
         };
         typeFilter.valueProperty().addListener((observable, oldValue, newValue) -> {
-            groupFilter.setDisable(!"Strength".equals(newValue));
+            groupFilter.setDisable("Cardio".equals(newValue));
             refresh.run();
         });
         groupFilter.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
@@ -1196,7 +1196,7 @@ public class BuffStoogesApplication extends Application {
             available.setItems(FXCollections.observableArrayList(matches));
         };
         typeFilter.valueProperty().addListener((observable, oldValue, newValue) -> {
-            groupFilter.setDisable(!"Strength".equals(newValue));
+            groupFilter.setDisable("Cardio".equals(newValue));
             refreshAvailable.run();
         });
         groupFilter.valueProperty().addListener((observable, oldValue, newValue) -> refreshAvailable.run());
