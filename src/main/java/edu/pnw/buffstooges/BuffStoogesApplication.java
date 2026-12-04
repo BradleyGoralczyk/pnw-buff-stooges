@@ -68,6 +68,7 @@ import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.FileChooser;
@@ -125,9 +126,64 @@ public class BuffStoogesApplication extends Application {
             showProfilePicker();
         } catch (IOException exception) {
             showStorageError("Profiles could not be loaded", exception);
-            stage.setScene(new Scene(new VBox(new Label("Close and check the profile data folder.")), 420, 160));
-            stage.show();
+            setThemedScene(new Scene(new VBox(new Label("Close and check the profile data folder.")), 420, 160));
         }
+    }
+
+    private void setThemedScene(Scene scene) {
+        scene.getStylesheets().add(getClass().getResource("/app.css").toExternalForm());
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    private VBox createSidebar(String activeSection) {
+        Label brand = new Label("Buff Stooges");
+        brand.getStyleClass().add("brand");
+        Label profileName = new Label(activeProfile == null ? "Find your fuel" : activeProfile.getName());
+        profileName.getStyleClass().add("profile-subtitle");
+        VBox sidebar = new VBox(8);
+        sidebar.getStyleClass().add("sidebar");
+        sidebar.setPadding(new Insets(22, 16, 22, 16));
+        sidebar.setPrefWidth(210);
+
+        java.util.function.Function<String, Button> navButton = label -> {
+            Button button = new Button(label);
+            button.getStyleClass().addAll("nav-button");
+            if (label.equals(activeSection)) button.getStyleClass().add("nav-button-active");
+            return button;
+        };
+
+        Button home = navButton.apply("Home");
+        Button discovery = navButton.apply("Discovery");
+        Button streak = navButton.apply("Streak");
+        Button dailyCalories = navButton.apply("Daily Calories");
+        home.setOnAction(event -> showActiveProfile());
+        discovery.setOnAction(event -> showExerciseLibrary());
+        streak.setOnAction(event -> showMuscleGroups());
+        dailyCalories.setOnAction(event -> showFoodLog());
+
+        Label library = new Label("Library");
+        library.getStyleClass().add("sidebar-section");
+        Button createRoutine = navButton.apply("Create Plan / Routine");
+        Button workoutPlans = navButton.apply("Workout Plans");
+        Button workouts = navButton.apply("Your Workouts");
+        Button settings = navButton.apply("Settings");
+        createRoutine.setOnAction(event -> showWorkoutPlans());
+        workoutPlans.setOnAction(event -> showWorkoutPlans());
+        workouts.setOnAction(event -> showWorkouts());
+        settings.setOnAction(event -> showProfileForm(activeProfile));
+
+        Label help = new Label("Profiles");
+        help.getStyleClass().add("sidebar-section");
+        Button switchProfile = navButton.apply("Switch Profile");
+        switchProfile.setOnAction(event -> {
+            activeProfile = null;
+            showProfilePicker();
+        });
+
+        sidebar.getChildren().addAll(brand, profileName, home, discovery, streak, dailyCalories,
+                library, createRoutine, workoutPlans, workouts, settings, help, switchProfile);
+        return sidebar;
     }
 
     private void showProfilePicker() {
@@ -188,8 +244,7 @@ public class BuffStoogesApplication extends Application {
         actions.setAlignment(Pos.CENTER_LEFT);
         VBox content = new VBox(14, heading, hint, list, actions);
         content.setPadding(new Insets(28));
-        stage.setScene(new Scene(content, 560, 410));
-        stage.show();
+        setThemedScene(new Scene(content, 560, 410));
     }
 
     private void showProfileForm(Profile existing) {
@@ -325,7 +380,7 @@ public class BuffStoogesApplication extends Application {
         HBox actions = new HBox(10, save, cancel);
         VBox content = new VBox(20, heading, fields, actions);
         content.setPadding(new Insets(30));
-        stage.setScene(new Scene(content, 680, 610));
+        setThemedScene(new Scene(content, 680, 610));
     }
 
     private int indexOfProfile(java.util.UUID profileId) {
@@ -338,8 +393,8 @@ public class BuffStoogesApplication extends Application {
     private void showActiveProfile() {
         Profile profile = activeProfile;
         DashboardSnapshot dashboard = dashboardService.getDashboard(profile);
-        Label heading = new Label("Dashboard - " + profile.getName());
-        heading.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
+        Label heading = new Label("Welcome, " + profile.getName() + "!");
+        heading.getStyleClass().add("page-title");
         boolean metric = profile.getPreferredUnits() == Profile.UnitPreference.METRIC;
         double displayedHeight = ProfileService.convertHeight(profile.getHeightCentimeters(),
                 Profile.UnitPreference.METRIC, profile.getPreferredUnits());
@@ -348,19 +403,29 @@ public class BuffStoogesApplication extends Application {
         String measurement = metric
                 ? String.format(Locale.ROOT, "Height: %.1f cm   |   Weight: %.1f kg", displayedHeight, displayedWeight)
                 : String.format(Locale.ROOT, "Height: %.1f in   |   Weight: %.1f lb", displayedHeight, displayedWeight);
-        Label details = new Label(profile.getSex() + "   |   " + profile.getPreferredUnits() + "\n" + measurement);
+        String bmi = BmiCalculator.calculate(profile.getHeightCentimeters(),
+                profile.getWeightKilograms()).formatted();
+        Label details = new Label(profile.getSex() + "  |  " + profile.getPreferredUnits()
+                + "  |  " + measurement + "  |  BMI: " + bmi);
         details.setStyle("-fx-font-size: 15px;");
-        Label bmi = new Label(BmiCalculator.calculate(profile.getHeightCentimeters(),
-                profile.getWeightKilograms()).formatted());
-        bmi.setStyle("-fx-font-size: 15px;");
+
+        Label proteinTitle = new Label("Recommended protein");
+        proteinTitle.getStyleClass().add("sidebar-section");
         Label protein = new Label(dashboard.proteinRange().formatted());
         protein.setStyle("-fx-font-size: 15px;");
         protein.setWrapText(true);
+        VBox proteinCard = new VBox(2, proteinTitle, protein);
+        proteinCard.getStyleClass().add("card");
+        proteinCard.setPadding(new Insets(10, 14, 10, 14));
+        proteinCard.setPrefWidth(300);
+
         Label proteinWarning = new Label(ProteinRangeCalculator.warningMessage(
                 dashboard.proteinWarning(), dashboard.proteinRange()));
         proteinWarning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
+        proteinWarning.setWrapText(true);
+        proteinCard.getChildren().add(proteinWarning);
         Label today = new Label("Today (" + dashboard.date() + ")");
-        today.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+        today.getStyleClass().add("section-title");
         Label macros = new Label(String.format(Locale.ROOT,
                 "Carbohydrates: %.1fg   |   Protein: %.1fg   |   Fat: %.1fg",
                 dashboard.carbohydrates(), dashboard.protein(), dashboard.fat()));
@@ -372,6 +437,7 @@ public class BuffStoogesApplication extends Application {
                 dashboard.upperCalorieTarget(), dashboard.calories());
         Label warning = new Label(warningText);
         warning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
+        warning.setWrapText(true);
         String streakStatus = dashboard.newUser()
                 ? "No workouts logged yet."
                 : dashboard.streakLost()
@@ -389,6 +455,23 @@ public class BuffStoogesApplication extends Application {
         Label streakGuidance = new Label(streakNextStep);
         streakGuidance.setWrapText(true);
         streakGuidance.setMaxWidth(680);
+        VBox streakCard = new VBox(3, streak, streakGuidance);
+        streakCard.getStyleClass().add("card");
+        streakCard.setPadding(new Insets(10, 14, 10, 14));
+
+        VBox nutritionCard = new VBox(4, today, macros, calories, warning);
+        nutritionCard.getStyleClass().add("card");
+        nutritionCard.setPadding(new Insets(10, 14, 10, 14));
+        nutritionCard.setPrefWidth(620);
+
+        HBox summaryRow = dashboard.newUser()
+                ? new HBox(10, proteinCard, streakCard)
+                : new HBox(10, proteinCard);
+        summaryRow.setAlignment(Pos.CENTER_LEFT);
+        HBox lowerSummaryRow = dashboard.newUser()
+                ? new HBox(10, nutritionCard)
+                : new HBox(10, nutritionCard, streakCard);
+        lowerSummaryRow.setAlignment(Pos.TOP_LEFT);
         Label note = new Label("Profile data is stored locally and kept separate from other profiles.");
         Button edit = new Button("Edit Profile");
         Button exerciseLibrary = new Button("Exercise Library");
@@ -408,14 +491,16 @@ public class BuffStoogesApplication extends Application {
             activeProfile = null;
             showProfilePicker();
         });
-        VBox content = new VBox(8, heading, details, bmi, protein, today, macros, proteinWarning, calories, warning,
-                streak, streakGuidance, workoutCalendar, note,
-                new HBox(10, edit, exerciseLibrary, workoutPlans, workouts, foodLog, muscleGroups, switchProfile));
+        VBox content = new VBox(8, heading, details, summaryRow, lowerSummaryRow, workoutCalendar, note);
         content.setAlignment(Pos.CENTER_LEFT);
-        content.setPadding(new Insets(36));
+        content.setPadding(new Insets(28, 36, 36, 36));
+        content.getStyleClass().add("main-content");
         ScrollPane dashboardView = new ScrollPane(content);
         dashboardView.setFitToWidth(true);
-        stage.setScene(new Scene(dashboardView, 1020, 720));
+        BorderPane shell = new BorderPane();
+        shell.setLeft(createSidebar("Home"));
+        shell.setCenter(dashboardView);
+        setThemedScene(new Scene(shell, 1100, 720));
     }
 
     private VBox createWorkoutCalendar(Profile profile) {
@@ -584,7 +669,7 @@ public class BuffStoogesApplication extends Application {
 
     private void showFoodLog(LocalDate logDate) {
         Label heading = new Label("Food Log — " + activeProfile.getName());
-        heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        heading.getStyleClass().add("page-title");
         DatePicker selectedDate = new DatePicker(logDate);
         ListView<FoodEntry> entries = new ListView<>();
         entries.setPrefHeight(310);
@@ -660,9 +745,13 @@ public class BuffStoogesApplication extends Application {
         VBox content = new VBox(14, heading, new HBox(10, new Label("Date"), selectedDate),
                 calorieSummary, calorieWarning, entries,
                 new HBox(10, add, edit, delete, setTarget, back));
-        content.setPadding(new Insets(28));
+        content.setPadding(new Insets(28, 36, 36, 36));
+        content.getStyleClass().add("main-content");
         refresh.run();
-        stage.setScene(new Scene(content, 760, 470));
+        BorderPane shell = new BorderPane();
+        shell.setLeft(createSidebar("Daily Calories"));
+        shell.setCenter(content);
+        setThemedScene(new Scene(shell, 1050, 620));
     }
 
     private void showCalorieTargetForm(LocalDate returnDate) {
@@ -696,7 +785,7 @@ public class BuffStoogesApplication extends Application {
                 new Label("Enter lower and upper calorie targets. Set either side to 0 or leave it blank to disable it."),
                 lowerTarget, upperTarget, new HBox(10, save, cancel));
         content.setPadding(new Insets(30));
-        stage.setScene(new Scene(content, 560, 300));
+        setThemedScene(new Scene(content, 560, 300));
     }
 
     private void showFoodEntryForm(FoodEntry existing, LocalDate returnDate) {
@@ -744,7 +833,7 @@ public class BuffStoogesApplication extends Application {
         cancel.setOnAction(event -> showFoodLog(returnDate));
         VBox content = new VBox(18, heading, fields, new HBox(10, save, cancel));
         content.setPadding(new Insets(30));
-        stage.setScene(new Scene(content, 540, 390));
+        setThemedScene(new Scene(content, 540, 390));
     }
 
     private static TextField foodNumberField(BigDecimal value, String prompt) {
@@ -848,7 +937,7 @@ public class BuffStoogesApplication extends Application {
         VBox content = new VBox(12, heading, controls, groups, back);
         content.setPadding(new Insets(36));
         refresh.run();
-        stage.setScene(new Scene(content, 760, 520));
+        setThemedScene(new Scene(content, 760, 520));
     }
 
     private static BodyCategory bodyCategoryForLabel(String label) {
@@ -984,7 +1073,7 @@ public class BuffStoogesApplication extends Application {
                 exercises, details, new HBox(10, addToPlan, createCustom, back));
         content.setPadding(new Insets(28));
         refresh.run();
-        stage.setScene(new Scene(content, 560, 520));
+        setThemedScene(new Scene(content, 560, 520));
     }
 
     private void showCreateCustomExercise(Runnable refreshLibrary) {
@@ -1180,7 +1269,7 @@ public class BuffStoogesApplication extends Application {
                 new HBox(10, create, rename, edit, clone, delete, back));
         content.setPadding(new Insets(24));
         refresh.run();
-        stage.setScene(new Scene(content, 600, 520));
+        setThemedScene(new Scene(content, 600, 520));
     }
 
     private String uniqueCloneName(String sourceName) {
@@ -1707,7 +1796,7 @@ public class BuffStoogesApplication extends Application {
                 new Label("Sessions"), sessions, liftingSection, cardioSection, back);
         content.setPadding(new Insets(20));
         refreshSessions.run();
-        stage.setScene(new Scene(content, 720, 710));
+        setThemedScene(new Scene(content, 720, 710));
     }
 
     private void offerSaveWorkoutAsPlan(WorkoutSession session, ComboBox<String> planTypeFilter,
