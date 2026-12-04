@@ -158,6 +158,9 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] Enter a duplicate name or blank name in the create/edit dialog; confirm the dialog remains open, entered exercises are retained, and the name can be corrected and retried.
 - [ ] Select a plan and use **Clone**; confirm a new plan receives a suggested unique name and a copy of the ordered exercises.
 - [ ] Edit the clone and confirm the original plan's name and exercises remain unchanged.
+- [ ] In Exercise Library, select an exercise, then choose **Create new workout plan**; enter a unique name and confirm a plan is created containing only that exercise.
+- [ ] With no existing plans, select an exercise in Exercise Library and confirm the app offers a plan name instead of reporting that plans must be created elsewhere.
+- [ ] Try a blank or duplicate name in the single-exercise plan dialog; confirm it remains open and can be corrected.
 
 ## Current FR11 coverage
 
