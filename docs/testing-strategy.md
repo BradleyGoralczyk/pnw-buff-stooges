@@ -114,6 +114,10 @@ It also verifies that a followed workout plan advances from the first unlogged p
 - [ ] Confirm Edit Set and Edit Cardio use the same modal-field behavior with existing values prefilled.
 - [ ] Confirm the workout control says **Start** when no session is active, changes to **Stop** when one is active, and stopping finishes that active session.
 - [ ] Choose a workout plan before starting; confirm the session retains the plan name and offers its ordered exercises as set-name suggestions.
+- [ ] Select a workout plan, then choose **No Plan** from the plan dropdown and confirm the next workout starts without a plan.
+- [ ] Finish an unplanned workout and choose to save it as a new plan; enter only a title, confirm its distinct recorded activities are saved automatically, and verify the new plan is selected in the dropdown.
+- [ ] Finish another unplanned workout and decline the save prompt; confirm no plan is created.
+- [ ] In an unplanned workout, add a lifting set and confirm the Exercise field offers strength exercises in a dropdown; add cardio and confirm the Cardio activity field offers cardio activities.
 - [ ] While following a lifting or mixed plan, confirm the next-exercise guidance shows the first planned exercise, advances after a set is logged for that exercise, and says **Plan complete** after the final planned exercise is logged.
 - [ ] Confirm deleted or changed set exercise names update the next-exercise guidance correctly.
 - [ ] Start and cancel an empty workout; confirm it disappears from history and does not contribute to streaks. Confirm the action says **Cancel** while it is empty.
@@ -158,7 +162,7 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 
 ## Current FR3 coverage
 
-`WorkoutPlanServiceTest` runs with JUnit Jupiter through Maven Surefire and a temporary profile store. It verifies named plan create/retrieve/rename/delete operations, ordered exercise names after profile reload, unique names, required plan names, required and valid library exercise references, missing plan IDs, lifting/cardio/mixed plan classification, and plan filtering by session type.
+`WorkoutPlanServiceTest` runs with JUnit Jupiter through Maven Surefire and a temporary profile store. It verifies named plan create/retrieve/rename/delete operations, ordered exercise names after profile reload, unique names, required plan names, required and valid library exercise references, missing plan IDs, lifting/cardio/mixed plan classification, plan filtering by session type, and creation from the distinct recorded activities in an unplanned workout.
 
 ### FR3 manual acceptance checklist
 

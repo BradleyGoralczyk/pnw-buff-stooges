@@ -2,6 +2,10 @@ package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutPlan;
+import edu.pnw.buffstooges.model.WorkoutSession;
+import edu.pnw.buffstooges.model.CardioEntry;
+import edu.pnw.buffstooges.model.LiftingSet;
+import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,7 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
-import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -176,5 +179,23 @@ class WorkoutPlanServiceTest {
         assertEquals(List.of(mixed.getId()),
                 planService.listPlans(profile.getId(), SessionType.MIXED).stream()
                         .map(WorkoutPlan::getId).toList());
+    }
+
+    @Test
+    void createsPlanFromDistinctActivitiesInUnplannedWorkout() throws IOException {
+        WorkoutSession session = new WorkoutSession(java.util.UUID.randomUUID(),
+                SessionType.MIXED, "2026-12-03", "2026-12-03T10:00:00Z");
+        session.getLiftingSets().add(new LiftingSet(java.util.UUID.randomUUID(),
+                "Barbell Bench Press", 80, 8));
+        session.getLiftingSets().add(new LiftingSet(java.util.UUID.randomUUID(),
+                "barbell bench press", 82, 6));
+        session.getCardioEntries().add(new CardioEntry(java.util.UUID.randomUUID(), "Cycling", 600));
+
+        List<String> exerciseNames = planService.getExerciseNamesFromSession(session);
+        WorkoutPlan plan = planService.createPlan(profile.getId(), "Lunch Workout", exerciseNames);
+
+        assertEquals(List.of("Barbell Bench Press", "Cycling"), plan.getExerciseNames());
+        assertEquals(List.of("Barbell Bench Press", "Cycling"),
+                planService.getPlan(profile.getId(), plan.getId()).getExerciseNames());
     }
 }
