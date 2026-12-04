@@ -1,0 +1,182 @@
+User: Hey Copilot,
+Read the AGENTS.md document found in the docs.
+
+Copilot: Find files matching `docs/**/AGENTS.md`
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\AGENTS.md"
+}
+
+Read `docs/AGENTS.md`.
+
+User:  Now we will be implemeting (Next exercise guidance) found in the furture-work.md, yay.
+
+Once you finish it, remove it from the list in future-work.md
+
+Copilot: I’m checking the project guidance and the next approved work item before editing.
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\future-work.md"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\implementation-plan.md"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ai-prompt-log.md"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\requirements.md"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\README.md"
+}
+
+Find files matching `pom.xml`
+
+Find files matching `src/**/*`
+
+Ran terminal command: git --no-pager status --short --branch
+
+The backlog item is implementation-only scope: next exercise guidance during a followed workout. I’m establishing the branch and tracing the existing plan/session flow before changes.
+
+Ran terminal command: git fetch origin; git switch master; git pull --ff-only origin master; git rev-parse master; git rev-parse origin/master
+
+Ran terminal command: git switch -c feature/v0.5-next-exercise-guidance
+
+Search for `WorkoutPlan|follow|plan`
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\WorkoutPlan.java"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\WorkoutPlanService.java"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\WorkoutSession.java"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\WorkoutPlanServiceTest.java"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\WorkoutService.java"
+}
+
+Read [](), lines 1320 to 1525
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    1320,
+    1525
+  ]
+}
+
+Read [](), lines 1525 to 1720
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    1525,
+    1720
+  ]
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\WorkoutServiceTest.java"
+}
+
+Search for `FR3|Workout plan|workout plan`
+
+Search for `2026-12-03|Significant|Prompt`
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\LiftingSet.java"
+}
+
+Edit [](), [](), [](), []()
+
+Read [](), lines 1 to 38
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ai-prompt-log.md",
+  "view_range": [
+    1,
+    38
+  ]
+}
+
+Read [](), lines 100 to 115
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    100,
+    115
+  ]
+}
+
+Read [](), lines 150 to 178
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    150,
+    178
+  ]
+}
+
+Edit [](), [](), []()
+
+Edit [](), , []()
+
+The implementation and documentation are in place; I’m running the focused workout test and the full Maven suite, then reviewing the diff.
+
+Ran terminal command: & .\mvnw.cmd -Dtest=WorkoutServiceTest test
+
+Ran terminal command: & .\mvnw.cmd test
+
+Ran terminal command: git --no-pager diff --stat; git --no-pager diff --stat -- docs/future-work.md; git --no-pager status --short --branch
+
+Ran terminal command: git --no-pager diff -- src/main/java/edu/pnw/buffstooges/model/WorkoutSession.java src/main/java/edu/pnw/buffstooges/BuffStoogesApplication.java src/test/java/edu/pnw/buffstooges/service/WorkoutServiceTest.java docs/future-work.md docs/testing-strategy.md docs/ai-prompt-log.md
+
+Edit [](), []()
+
+Edit []()
+
+Edit []()
+
+A final UI refresh edge case was found and corrected so selecting a plan immediately updates guidance. I’m rerunning verification.
+
+Ran terminal command: & .\mvnw.cmd test
+
+Implemented **Next exercise guidance** on branch `feature/v0.5-next-exercise-guidance`.
+
+Changes:
+- Displays the next planned lifting exercise during workouts.
+- Advances guidance after logging matching sets.
+- Prefills the Add Set exercise field.
+- Removed the delivered item from [docs/future-work.md]().
+- Updated [docs/testing-strategy.md]() and [docs/ai-prompt-log.md]().
+
+Verification: all 93 Maven tests pass. No commit or push was created.

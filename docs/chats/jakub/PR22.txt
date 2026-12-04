@@ -1,0 +1,149 @@
+User: Hey Copilot,
+Read the AGENTS.md document found in the docs.
+
+Copilot: Find files matching `docs/**/AGENTS.md`
+
+Find files matching `**/AGENTS.md`
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\AGENTS.md"
+}
+
+Read `docs/AGENTS.md`. I’ll follow its collaboration and implementation conventions for future work.
+
+User: Now we will be implemeting (Exercise Library to plan) found in the furture-work.md, yay.
+
+Once you finish it, remove it from the list in future-work.md
+
+Copilot: I’ll map the exercise-library requirement to the existing architecture and then implement it on a dedicated branch as a focused change.
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\future-work.md"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\implementation-plan.md"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\requirements.md"
+}
+
+Search for `exercise|Exercise|library|Library`
+
+Ran terminal command: git --no-pager status --short --branch
+
+Search for `WorkoutPlan|Exercise Library|exercise library|showExercise|createPlan|add.*Plan`
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\WorkoutPlanService.java"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\WorkoutPlan.java"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\WorkoutPlanServiceTest.java"
+}
+
+Search for `Exercise Library|Workout Plan|future-work|v0.5`
+
+Ran terminal command: git fetch origin; git switch master; git pull --ff-only origin master; git rev-parse master; git rev-parse origin/master
+
+Ran terminal command: git switch -c feature/exercise-library-to-plan
+
+The base is clean and synchronized. Before editing, I’m narrowing the change to the Exercise Library action and the existing workout-plan service.
+
+Read [](), lines 700 to 773
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    700,
+    773
+  ]
+}
+
+Read [](), lines 956 to 1060
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    956,
+    1060
+  ]
+}
+
+Read [](), lines 1 to 80
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ai-prompt-log.md",
+  "view_range": [
+    1,
+    80
+  ]
+}
+
+Read [](), lines 136 to 160
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    136,
+    160
+  ]
+}
+
+Search for `showUniquePlanNameDialog|plansInScopeNames`
+
+Read [](), lines 1 to 110
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    1,
+    110
+  ]
+}
+
+Read [](), lines 1060 to 1100
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    1060,
+    1100
+  ]
+}
+
+Search for `Exercise Library to plan|exercise.*plan|Workout cloning|plan editing`
+
+Edit [](), [](), , [](), [](), []()
+
+Implementation is complete; I’m running the focused plan tests and then the full Maven suite to catch integration regressions.
+
+Ran terminal command: ./mvnw test -Dtest=WorkoutPlanServiceTest
+
+Ran terminal command: ./mvnw test
+
+Ran terminal command: git --no-pager diff --stat; git --no-pager diff --check; git --no-pager status --short --branch
+
+Search for `Exercise Library to plan`
+
+Search for `Create new workout plan|showNewSingleExercisePlanDialog`
+
+Implemented the Exercise Library to Plan feature on branch `feature/exercise-library-to-plan`.
+
+### Changes
+- Added an option to create a single-exercise workout plan directly from the Exercise Library.
+- Existing plans remain available as an alternative destination.
+- Added retry-friendly blank and duplicate plan-name validation.
+- Removed the item from [docs/future-work.md]().
+- Updated [README.md](), [testing strategy](), and [AI prompt log]().
+
+### Verification
+- Focused workout-plan tests pass: 7 tests.
+- Full Maven suite passes: 90 tests.
+- Human UI acceptance remains unchecked in the testing checklist.

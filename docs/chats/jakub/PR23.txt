@@ -1,0 +1,278 @@
+User: Hey Copilot,
+Read the AGENTS.md document found in the docs.
+
+Copilot: I’ll open the document and apply any repository instructions it contains.
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\AGENTS.md"
+}
+
+I read `AGENTS.md`. I’ll follow its repository guidance for future work.
+
+User: Now we will be implemeting (Dashboard workout history) found in the furture-work.md, yay.
+
+Once you finish it, remove it from the list in future-work.md
+
+
+
+Copilot: Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\future-work.md"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\implementation-plan.md"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\requirements.md"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ai-prompt-log.md"
+}
+
+Find files matching `{src,test,pom.xml,README.md}/**`
+
+Ran terminal command: git --no-pager status --short --branch
+
+I found an existing dashboard calendar implementation, so I’m tracing that and the profile persistence path before adding monthly/yearly browsing.
+
+Search for `WorkoutCalendar|Calendar|calendar|history`
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\WorkoutCalendarService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\WorkoutCalendarServiceTest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\WorkoutSession.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\Profile.java"
+}
+
+Search for `Dashboard|calendar|WorkoutCalendar`
+
+Read , lines 322 to 445
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    322,
+    445
+  ]
+}
+
+Read , line 1 to the end
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\README.md",
+  "view_range": [
+    1,
+    -1
+  ]
+}
+
+Search for `dashboard|calendar|workout history|12 months|past 12`
+
+Search for `Dashboard workout history|historic workout|month|year`
+
+Read , lines 405 to 455
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    405,
+    455
+  ]
+}
+
+Read , line 455 to the end
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    455,
+    -1
+  ]
+}
+
+Ran terminal command: git fetch origin; git switch master; git pull --ff-only origin master; if ((git rev-parse master) -eq (git rev-parse origin/master)) { git switch -c feature/dashboard-workout-history } else { throw 'master and origin/master differ' }
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\StreakCalculator.java"
+}
+
+Read , lines 1 to 100
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    1,
+    100
+  ]
+}
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit 
+
+Read , lines 1 to 30
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ai-prompt-log.md",
+  "view_range": [
+    1,
+    30
+  ]
+}
+
+Read , lines 54 to 68
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    54,
+    68
+  ]
+}
+
+Read , lines 1 to 15
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\future-work.md",
+  "view_range": [
+    1,
+    15
+  ]
+}
+
+Edit , , , , 
+
+The core range and UI changes are in place; I’m compiling and running the focused calendar tests before reviewing the final diff.
+
+Read , lines 18 to 125
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\WorkoutCalendarService.java",
+  "view_range": [
+    18,
+    125
+  ]
+}
+
+Ran terminal command: git --no-pager diff --stat; git --no-pager diff --stat HEAD
+
+Ran terminal command: if (Test-Path .\mvnw.cmd) { .\mvnw.cmd -Dtest=WorkoutCalendarServiceTest test } else { mvn -Dtest=WorkoutCalendarServiceTest test }
+
+Edit 
+
+Ran terminal command: if (Test-Path .\mvnw.cmd) { .\mvnw.cmd test } else { mvn test }
+
+Ran terminal command: git --no-pager diff --check; git --no-pager status --short --branch
+
+Search for `Dashboard workout history`
+
+Search for `buildRange|summarizeRange|View.*Month|Month.*Year`
+
+Implemented **Dashboard workout history** on branch `feature/dashboard-workout-history`.
+
+Changes:
+- Added Month/Year calendar browsing with Previous/Next controls.
+- Added workout-day and longest-streak summaries for the selected range.
+- Added range-filtered calendar aggregation.
+- Added unit tests and updated documentation.
+- Removed the item from `future-work.md`.
+
+Validation: all **92 Maven tests pass**. Human JavaFX acceptance remains unchecked.
+
+User: The calander year selector box is limited how far forward / backward it can go. Make it an imput field with validation. 
+
+Copilot: I’m replacing the bounded year combo with a free-form, validated text field and preserving month navigation behavior.
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit 
+
+Edit , 
+
+Ran terminal command: if (Test-Path .\mvnw.cmd) { .\mvnw.cmd test } else { mvn test }
+
+Ran terminal command: git --no-pager diff --check; git --no-pager status --short --branch
+
+Updated the calendar year selector to a validated text input.
+
+- Accepts whole-number years from **1–9999**
+- Shows inline validation for empty, nonnumeric, or out-of-range values
+- Previous/Next navigation remains available
+- Updated the acceptance checklist and AI prompt log
+
+All 92 tests pass.
+
+User: After sending this to my team member he left me some comments.
+
+Read them and implement them "
+- I think the display mode should be for years by default.
+- The order of the input fields, text boxes, and buttons is a little unintuitive to me. IMO it should go Year, Month, View, Previous, Next. That way, the most significant and always active field is first, and the combo box that influences the previous and next buttons is placed next to them."
+
+Copilot: I’m applying the review feedback to the default view and control order, then updating the acceptance text.
+
+Read [](), lines 410 to 525
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    410,
+    525
+  ]
+}
+
+Read , lines 525 to 575
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    525,
+    575
+  ]
+}
+
+Edit , [](), []()
+
+Ran terminal command: if (Test-Path .\mvnw.cmd) { .\mvnw.cmd test } else { mvn test }
+
+Updated the calendar controls:
+
+- Year view is now the default.
+- Control order is now: **Year, Month, View, Previous, Next**.
+- Month remains inactive in Year view.
+
+All 92 Maven tests pass.
+
+User: Thanks
+
+Copilot: You’re welcome!
