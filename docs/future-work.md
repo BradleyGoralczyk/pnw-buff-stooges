@@ -4,7 +4,6 @@ This file tracks post-v0.4 features and fixes discovered during development and 
 
 ## v0.5 feature and bug-fix backlog
 
-- **Food Log history:** Add a historic-data view with a date selector matching the comparison-date field in the Muscle Groups menu.
 - **Next exercise guidance:** Show the next exercise while following a plan in a workout.
 - **Cardio exercise library:** Add cardio exercises to the Exercise Library so they can be included in workout plans.
 - **Workout type and plan filtering:** Derive a workout session's type from its contents. Use the session type combo box to filter workout plans instead. Keep both lifting and cardio controls visible so users can add either kind of activity after completing the plan.

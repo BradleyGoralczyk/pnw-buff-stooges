@@ -564,10 +564,14 @@ public class BuffStoogesApplication extends Application {
     }
 
     private void showFoodLog() {
+        showFoodLog(LocalDate.now());
+    }
+
+    private void showFoodLog(LocalDate logDate) {
         Label heading = new Label("Food Log — " + activeProfile.getName());
         heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        ListView<FoodEntry> entries = new ListView<>(
-                FXCollections.observableArrayList(foodEntryService.listEntries(activeProfile)));
+        DatePicker selectedDate = new DatePicker(logDate);
+        ListView<FoodEntry> entries = new ListView<>();
         entries.setPrefHeight(310);
         entries.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
             @Override
@@ -580,24 +584,22 @@ public class BuffStoogesApplication extends Application {
             }
         });
         Button add = new Button("Add Food");
+        add.disableProperty().bind(selectedDate.valueProperty().isNull());
         BigDecimal lowerTarget = activeProfile.getLowerCalorieTarget();
         BigDecimal upperTarget = activeProfile.getUpperCalorieTarget();
-        BigDecimal todayTotal = calorieTargetService.totalForDate(activeProfile, LocalDate.now());
-        Label calorieSummary = new Label(String.format(Locale.ROOT,
-                "Today: %s kcal  |  Target range: %s",
-                todayTotal.stripTrailingZeros().toPlainString(),
-                CalorieTargetService.formatTargetRange(lowerTarget, upperTarget)));
-        Label calorieWarning = new Label(calorieTargetService.warningMessage(lowerTarget, upperTarget, todayTotal));
+        Label calorieSummary = new Label();
+        Label calorieWarning = new Label();
         calorieWarning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
         Button setTarget = new Button("Set Calorie Range");
-        setTarget.setOnAction(event -> showCalorieTargetForm());
+        setTarget.setOnAction(event -> showCalorieTargetForm(selectedDate.getValue()));
         Button edit = new Button("Edit Selected");
         Button delete = new Button("Delete Selected");
         Button back = new Button("Back");
         edit.disableProperty().bind(entries.getSelectionModel().selectedItemProperty().isNull());
         delete.disableProperty().bind(entries.getSelectionModel().selectedItemProperty().isNull());
-        add.setOnAction(event -> showFoodEntryForm(null));
-        edit.setOnAction(event -> showFoodEntryForm(entries.getSelectionModel().getSelectedItem()));
+        add.setOnAction(event -> showFoodEntryForm(null, selectedDate.getValue()));
+        edit.setOnAction(event -> showFoodEntryForm(entries.getSelectionModel().getSelectedItem(),
+                selectedDate.getValue()));
         delete.setOnAction(event -> {
             FoodEntry selected = entries.getSelectionModel().getSelectedItem();
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
@@ -607,20 +609,48 @@ public class BuffStoogesApplication extends Application {
             if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
                 try {
                     foodEntryService.deleteEntry(activeProfile, selected.id());
-                    showFoodLog();
+                    showFoodLog(selectedDate.getValue());
                 } catch (IOException exception) {
                     showStorageError("Food entry could not be deleted", exception);
                 }
             }
         });
         back.setOnAction(event -> showActiveProfile());
-        VBox content = new VBox(14, heading, calorieSummary, calorieWarning, entries,
+        Runnable refresh = () -> {
+            LocalDate date = selectedDate.getValue();
+            List<FoodEntry> dayEntries = date == null ? List.of()
+                    : foodEntryService.listEntries(activeProfile, date);
+            entries.setItems(FXCollections.observableArrayList(dayEntries));
+            BigDecimal total = date == null ? BigDecimal.ZERO
+                    : calorieTargetService.totalForDate(activeProfile, date);
+            BigDecimal carbs = BigDecimal.ZERO;
+            BigDecimal protein = BigDecimal.ZERO;
+            BigDecimal fat = BigDecimal.ZERO;
+            for (FoodEntry entry : dayEntries) {
+                carbs = carbs.add(entry.carbohydrates());
+                protein = protein.add(entry.protein());
+                fat = fat.add(entry.fat());
+            }
+            calorieSummary.setText(String.format(Locale.ROOT,
+                    "%s: %s kcal  |  C %sg  P %sg  F %sg  |  Target range: %s",
+                    date == null ? "No date selected" : date,
+                    total.stripTrailingZeros().toPlainString(), carbs.stripTrailingZeros().toPlainString(),
+                    protein.stripTrailingZeros().toPlainString(), fat.stripTrailingZeros().toPlainString(),
+                    CalorieTargetService.formatTargetRange(lowerTarget, upperTarget)));
+            calorieWarning.setText(date == null ? ""
+                    : calorieTargetService.warningMessage(lowerTarget, upperTarget, total)
+                            .replace("today's", "selected day's"));
+        };
+        selectedDate.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+        VBox content = new VBox(14, heading, new HBox(10, new Label("Date"), selectedDate),
+                calorieSummary, calorieWarning, entries,
                 new HBox(10, add, edit, delete, setTarget, back));
         content.setPadding(new Insets(28));
+        refresh.run();
         stage.setScene(new Scene(content, 760, 470));
     }
 
-    private void showCalorieTargetForm() {
+    private void showCalorieTargetForm(LocalDate returnDate) {
         Label heading = new Label("Daily Calorie Target Range");
         heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
         BigDecimal storedLowerTarget = activeProfile.getLowerCalorieTarget();
@@ -639,14 +669,14 @@ public class BuffStoogesApplication extends Application {
                 calorieTargetService.setTargets(activeProfile,
                         parseOptionalCalorieTarget(lowerTarget.getText()),
                         parseOptionalCalorieTarget(upperTarget.getText()));
-                showFoodLog();
+                showFoodLog(returnDate);
             } catch (IllegalArgumentException exception) {
                 showMessage(Alert.AlertType.WARNING, "Check calorie targets", exception.getMessage());
             } catch (IOException exception) {
                 showStorageError("Calorie range could not be saved", exception);
             }
         });
-        cancel.setOnAction(event -> showFoodLog());
+        cancel.setOnAction(event -> showFoodLog(returnDate));
         VBox content = new VBox(16, heading,
                 new Label("Enter lower and upper calorie targets. Set either side to 0 or leave it blank to disable it."),
                 lowerTarget, upperTarget, new HBox(10, save, cancel));
@@ -654,11 +684,11 @@ public class BuffStoogesApplication extends Application {
         stage.setScene(new Scene(content, 560, 300));
     }
 
-    private void showFoodEntryForm(FoodEntry existing) {
+    private void showFoodEntryForm(FoodEntry existing, LocalDate returnDate) {
         boolean editing = existing != null;
         Label heading = new Label(editing ? "Edit Food Entry" : "Add Food Entry");
         heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-        DatePicker date = new DatePicker(editing ? existing.date() : LocalDate.now());
+        DatePicker date = new DatePicker(editing ? existing.date() : returnDate);
         TextField name = new TextField(editing ? existing.name() : "");
         TextField calories = foodNumberField(editing ? existing.calories() : null, "Calories");
         TextField carbohydrates = foodNumberField(editing ? existing.carbohydrates() : null, "Carbohydrates (g)");
@@ -689,14 +719,14 @@ public class BuffStoogesApplication extends Application {
                     foodEntryService.addEntry(activeProfile, date.getValue(), name.getText(),
                             kcal, carbs, proteinGrams, fatGrams);
                 }
-                showFoodLog();
+                showFoodLog(date.getValue());
             } catch (IllegalArgumentException exception) {
                 showMessage(Alert.AlertType.WARNING, "Check food entry", exception.getMessage());
             } catch (IOException exception) {
                 showStorageError("Food entry could not be saved", exception);
             }
         });
-        cancel.setOnAction(event -> showFoodLog());
+        cancel.setOnAction(event -> showFoodLog(returnDate));
         VBox content = new VBox(18, heading, fields, new HBox(10, save, cancel));
         content.setPadding(new Insets(30));
         stage.setScene(new Scene(content, 540, 390));

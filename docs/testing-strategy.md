@@ -115,7 +115,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR8 coverage
 
-`FoodEntryServiceTest` exercises food-entry CRUD and JSON persistence using a temporary profile directory. It checks multiple entries on the same date, exact `BigDecimal` values after reload, edits and deletes, chronological listing, zero nutrient values, and field-named errors for negative calories and each macro. The entry form and food log are JavaFX screens and still need a manual acceptance pass.
+`FoodEntryServiceTest` exercises food-entry CRUD and JSON persistence using a temporary profile directory. It checks multiple entries on the same date, exact `BigDecimal` values after reload, edits and deletes, chronological listing, zero nutrient values, and field-named errors for negative calories and each macro. The entry form and date-filtered food log are JavaFX screens and still need a manual acceptance pass.
 
 ### FR8 manual acceptance checklist
 
@@ -126,6 +126,10 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Try a blank name, nonnumeric value, and negative value in each nutrient field; confirm an error names the invalid field and the entry is not saved.
 - [ ] Enter zero for calories and macros and confirm the entry is accepted.
 - [ ] Restart the application and confirm saved entries remain with the selected profile.
+- [ ] Open **Food Log** and confirm it defaults to today's date and shows only today's entries.
+- [ ] Change the in-window date selector to a historic date with multiple entries; confirm only that date's foods appear and daily calories/macronutrients total correctly.
+- [ ] Select a date with no entries, then another historic date; confirm the empty day shows zero totals and the list updates immediately.
+- [ ] Edit and delete a historic entry, then confirm the selected day's list and totals update; return to today's date and confirm those entries were left intact.
 
 ## Current FR9 coverage
 
