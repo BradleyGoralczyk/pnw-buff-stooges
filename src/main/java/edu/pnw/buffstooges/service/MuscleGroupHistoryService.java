@@ -60,7 +60,9 @@ public class MuscleGroupHistoryService {
             boolean sessionTrainsGroup = session.getLiftingSets().stream()
                     .map(set -> set.getExerciseName())
                     .filter(name -> name != null)
-                    .anyMatch(name -> exerciseLibrary.getAllExercises().stream()
+                    .anyMatch(name -> java.util.stream.Stream.concat(
+                                    exerciseLibrary.getAllExercises().stream(),
+                                    profile.getCustomExercises().stream())
                             .filter(exercise -> exercise.getName().equalsIgnoreCase(name.trim()))
                             .anyMatch(exercise -> exercise.getMuscleGroups().contains(group)));
             if (!sessionTrainsGroup) {
