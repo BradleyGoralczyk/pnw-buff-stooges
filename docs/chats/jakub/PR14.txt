@@ -1,0 +1,407 @@
+User: Hey Copilot,
+Read the AGENTS.md document found in the docs.
+
+Copilot: I’ll locate the document and summarize or follow its instructions.
+
+Find files matching `docs/**/AGENTS.md`
+
+Find files matching `docs/**`
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\AGENTS.md"
+}
+
+I read `docs/AGENTS.md`. It establishes collaboration rules, requires small reviewable changes, branch discipline, documentation updates, manual acceptance checklists, and logging significant AI work.
+
+User: Now we will be implemeting FR11 from the requirements.md, yay.
+
+Copilot: I’ll map FR11 into the existing implementation plan and verify the worktree before choosing a branch or edits.
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\requirements.md"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\implementation-plan.md"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md"
+}
+
+Search for `FR11|FR 11`
+
+Ran terminal command: git --no-pager status --short --branch
+
+Read , lines 160 to 180
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\SRS-reference.md",
+  "view_range": [
+    160,
+    180
+  ]
+}
+
+Read , lines 1 to 90
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\README.md",
+  "view_range": [
+    1,
+    90
+  ]
+}
+
+Find files matching `src/**/*.{java,xml}`
+
+Search for `Muscle|ExerciseGroup|WorkoutSession|ExerciseService`
+
+Ran terminal command: Get-Command git.exe -All -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+
+Before edits, I’m checking the exact domain models and UI navigation so FR11 can be added without inventing incompatible data structures.
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\Exercise.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\WorkoutSession.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\ExerciseLibrary.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\ExerciseService.java"
+}
+
+Search for `Exercise Library|Workout Plans|Dashboard|Food Log|Button`
+
+Ran terminal command: where.exe git.exe
+
+Read , lines 250 to 330
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    250,
+    330
+  ]
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\LiftingSet.java"
+}
+
+Read , lines 1 to 160
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\Profile.java",
+  "view_range": [
+    1,
+    160
+  ]
+}
+
+Ran terminal command: $paths=@('C:\Program Files\Git\cmd\git.exe','C:\Program Files\Git\bin\git.exe','C:\Program Files (x86)\Git\cmd\git.exe'); $paths | Where-Object { Test-Path $_ }
+
+Ran terminal command: & 'C:\Program Files\Git\cmd\git.exe' --no-pager status --short --branch
+
+The worktree is clean. I’ll now create the required FR11 feature branch from a verified, up-to-date master base.
+
+Ran terminal command: & 'C:\Program Files\Git\cmd\git.exe' fetch origin; & 'C:\Program Files\Git\cmd\git.exe' switch master; & 'C:\Program Files\Git\cmd\git.exe' pull --ff-only origin master; $master=(& 'C:\Program Files\Git\cmd\git.exe' rev-parse master); $origin=(& 'C:\Program Files\Git\cmd\git.exe' rev-parse origin/master); if ($master -ne $origin) { throw "master ($master) does not match origin/master ($origin)" }; & 'C:\Program Files\Git\cmd\git.exe' switch -c feature/FR11-muscle-group-history
+
+Read , lines 470 to 545
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    470,
+    545
+  ]
+}
+
+Read , lines 1 to 180
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\WorkoutService.java",
+  "view_range": [
+    1,
+    180
+  ]
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src/test\\java\\edu\\pnw\\buffstooges\\service\\ExerciseServiceTest.java"
+}
+
+Search for `body category|body-category|Body Category|upper body|lower body`
+
+Ask User
+Completed with input: {
+  "message": "What should the FR11 **body category** filter contain?",
+  "requestedSchema": {
+    "properties": {
+      "bodyCategory": {
+        "type": "string",
+        "title": "Body category groups",
+        "enum": [
+          "Upper body, lower body, and core",
+          "Upper body and lower body only",
+          "Use the eight individual muscle groups instead"
+        ],
+        "enumNames": [
+          "Upper body, lower body, and core",
+          "Upper body and lower body only",
+          "Use the individual muscle groups"
+        ]
+      },
+      "default": "Upper body, lower body, and core"
+    }
+  }
+}
+Tool execution failed: "requestedSchema.properties.default": Invalid input
+
+Ask User
+Completed with input: {
+  "message": "What should the FR11 **body category** filter contain?",
+  "requestedSchema": {
+    "properties": {
+      "bodyCategory": {
+        "type": "string",
+        "title": "Body category groups",
+        "description": "This determines the category labels used by the filter.",
+        "enum": [
+          "Upper body, lower body, and core",
+          "Upper body and lower body only",
+          "Use the eight individual muscle groups instead"
+        ],
+        "enumNames": [
+          "Upper body, lower body, and core",
+          "Upper body and lower body only",
+          "Use the individual muscle groups"
+        ],
+        "default": "Upper body, lower body, and core"
+      }
+    }
+  }
+}
+
+I’ll implement body-category filtering as the existing eight muscle-group categories, while keeping date and alphabetical sorting independent.
+
+Read , lines 1 to 75
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    1,
+    75
+  ]
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\module-info.java"
+}
+
+Read , lines 1 to 120
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ai-prompt-log.md",
+  "view_range": [
+    1,
+    120
+  ]
+}
+
+Edit , , 
+
+Edit 
+
+Edit , 
+
+Edit , 
+
+Read , line 150 to the end
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    150,
+    -1
+  ]
+}
+
+Read , lines 120 to 155
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    120,
+    155
+  ]
+}
+
+Edit , 
+
+Edit , 
+
+The FR11 implementation and documentation are in place; I’m running the focused Maven suite now and will address any compile or behavior failures.
+
+Ran terminal command: & '.\mvnw.cmd' test
+
+The test command is blocked by a missing `JAVA_HOME` environment setting, so I’m locating the installed JDK and retrying with it explicitly set.
+
+Ran terminal command: Get-Command java -All -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+
+Ran terminal command: Get-ChildItem 'C:\Program Files\Eclipse Adoptium','C:\Program Files\Java','C:\Program Files\Microsoft' -Directory -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+
+Ran terminal command: $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'; $env:Path="$env:JAVA_HOME\bin;$env:Path"; & '.\mvnw.cmd' test
+Tool execution failed with exit code 1
+
+Search for `\[ERROR\]|COMPILATION ERROR|Tests run:|FAILURE|Caused by`
+
+Ran terminal command: $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'; $env:Path="$env:JAVA_HOME\bin;$env:Path"; & '.\mvnw.cmd' test -Dtest=MuscleGroupHistoryServiceTest
+
+FR11’s focused tests pass. One unrelated existing workout test fails in the full suite, so I’m checking it before deciding whether it is pre-existing or coupled to this change.
+
+Read , lines 40 to 60
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\WorkoutServiceTest.java",
+  "view_range": [
+    40,
+    60
+  ]
+}
+
+Read , lines 1 to 80
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\target\\surefire-reports\\edu.pnw.buffstooges.service.WorkoutServiceTest.txt",
+  "view_range": [
+    1,
+    80
+  ]
+}
+
+Ran terminal command: & 'C:\Program Files\Git\cmd\git.exe' --no-pager diff --stat; & 'C:\Program Files\Git\cmd\git.exe' --no-pager diff --stat HEAD
+
+Ran terminal command: & 'C:\Program Files\Git\cmd\git.exe' --no-pager status --short --branch
+
+Implemented FR11 on branch `feature/FR11-muscle-group-history`.
+
+### Added
+- Muscle-group history service and five unit tests.
+- JavaFX **Muscle Groups** screen with:
+  - Forward/reverse sorting
+  - Muscle-group/body-category filtering
+  - Last-exercised date filtering
+  - Never-exercised filtering
+- Updated README, testing strategy, implementation plan, and AI prompt log.
+
+### Verification
+- All 5 FR11 tests pass.
+- The full suite has 62 passing tests and one unrelated existing `WorkoutServiceTest` failure concerning empty-session retention.
+- Interactive JavaFX acceptance remains for human testing.
+
+User: After review from my partner, we need to change the muscle group body category filter to work on broader categories.  Let's do upper body, lower body, and core.
+
+Copilot: I’ll update the FR11 category model and UI, and log this review correction in the project record.
+
+Read 
+Completed with input: {
+  "path": "c:\\Users\\jniedzi\\AppData\\Roaming\\Code\\agentSessionData\\0b8c1b25-9950-4c0f-828e-817081cd69be\\attachments\\2570d3b4-2ab7-496d-aa35-dd875a2b9873\\file_Untitled-1.txt"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\MuscleGroupHistoryService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\MuscleGroupHistoryServiceTest.java"
+}
+
+Search for `Muscle Groups|body category|body-category|MuscleGroupSnapshot`
+
+Ran terminal command: & 'C:\Program Files\Git\cmd\git.exe' --no-pager status --short --branch
+
+Read , lines 486 to 550
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    486,
+    550
+  ]
+}
+
+Read , lines 550 to 575
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    550,
+    575
+  ]
+}
+
+Edit , 
+
+Search for `MuscleGroup`
+
+Edit , 
+
+Search for `MuscleGroup\.`
+
+Edit 
+
+"Apply Patch" failed
+Completed with input: "*** Begin Patch\n*** Update File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\MuscleGroupHistoryServiceTest.java\n@@\n import java.util.UUID;\n \n import static org.junit.jupiter.api.Assertions.assertEquals;\n import static org.junit.jupiter.api.Assertions.assertNull;\n+import static org.junit.jupiter.api.Assertions.assertTrue;\n@@\n     void invalidSessionDatesAndUnknownExercisesAreIgnored() {\n@@\n         assertNull(snapshot.lastExercised());\n     }\n+\n+    @Test\n+    void broadBodyCategoriesContainTheExpectedMuscleGroups() {\n+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.ARMS));\n+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.CHEST));\n+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.SHOULDERS));\n+        assertTrue(BodyCategory.UPPER_BODY.contains(MuscleGroup.BACK));\n+        assertTrue(BodyCategory.LOWER_BODY.contains(MuscleGroup.GLUTES));\n+        assertTrue(BodyCategory.LOWER_BODY.contains(MuscleGroup.UPPER_LEGS));\n+        assertTrue(BodyCategory.LOWER_BODY.contains(MuscleGroup.LOWER_LEGS));\n+        assertTrue(BodyCategory.CORE.contains(MuscleGroup.CORE));\n+    }\n*** Update File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md\n@@\n-`MuscleGroupHistoryServiceTest` exercises FR11 without JavaFX or profile-storage dependencies. It verifies that the latest lifted-exercise date is derived from matching built-in exercise names across logged sessions, category and date filters narrow the group list, never-exercised filtering, sorting in forward/reverse order, and invalid session dates or unknown exercises are ignored.\n+`MuscleGroupHistoryServiceTest` exercises FR11 without JavaFX or profile-storage dependencies. It verifies that the latest lifted-exercise date is derived from matching built-in exercise names across logged sessions, broad upper-body/lower-body/core category filters narrow the group list, date and never-exercised filtering, sorting in forward/reverse order, and invalid session dates or unknown exercises are ignored.\n*** End Patch\n"
+Tool execution failed: Error: Failed to find expected lines in C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges\docs\testing-strategy.md:
+`MuscleGroupHistoryServiceTest` exercises FR11 without JavaFX or profile-storage dependencies. It verifies that the latest lifted-exercise date is derived from matching built-in exercise names across logged sessions, category and date filters narrow the group list, never-exercised filtering, sorting in forward/reverse order, and invalid session dates or unknown exercises are ignored.
+
+Read , lines 145 to 175
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    145,
+    175
+  ]
+}
+
+Read , lines 1 to 115
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\MuscleGroupHistoryServiceTest.java",
+  "view_range": [
+    1,
+    115
+  ]
+}
+
+Search for `MuscleGroup\.`
+
+Search for `Current FR11`
+
+Edit , , 
+
+The broader-category mapping is complete; I’m running the FR11 tests and checking the final diff.
+
+Ran terminal command: $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'; $env:Path="$env:JAVA_HOME\bin;$env:Path"; & '.\mvnw.cmd' test -Dtest=MuscleGroupHistoryServiceTest
+Tool execution failed with exit code 1
+
+The focused test exposed an outdated single-group assumption; squat correctly matches both glutes and upper legs, so I’m correcting that assertion.
+
+Edit 
+
+Ran terminal command: $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'; $env:Path="$env:JAVA_HOME\bin;$env:Path"; & '.\mvnw.cmd' test -Dtest=MuscleGroupHistoryServiceTest
+
+Ran terminal command: & 'C:\Program Files\Git\cmd\git.exe' --no-pager diff --stat; & 'C:\Program Files\Git\cmd\git.exe' --no-pager diff -- src/main/java/edu/pnw/buffstooges/service/MuscleGroupHistoryService.java src/main/java/edu/pnw/buffstooges/BuffStoogesApplication.java
+
+Updated FR11’s body category filter to use broader categories:
+
+- **Upper body:** Arms, Chest, Shoulders, Back
+- **Lower body:** Glutes, Upper Legs, Lower Legs
+- **Core:** Core
+
+Updated the JavaFX filter, unit tests, and project documentation. All 6 FR11 tests pass.

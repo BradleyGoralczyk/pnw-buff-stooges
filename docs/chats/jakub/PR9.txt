@@ -1,0 +1,202 @@
+User: Read the AGENTS.md document found in the docs.
+
+Copilot: Read 
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/docs/AGENTS.md"
+}
+
+Read `AGENTS.md`.
+
+User: Now we will be implemeting FR14 from the requirements.md, yay.
+
+Copilot: I’ll map FR14 to the existing architecture and test conventions, then implement it on a dedicated feature branch.
+
+Read , lines 1 to 260
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/docs/requirements.md",
+  "view_range": [
+    1,
+    260
+  ]
+}
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/docs/implementation-plan.md",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/docs/testing-strategy.md",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Search for `FR14|14`
+
+Find files matching `src/main/java/**/*.java`
+
+Find files matching `src/test/java/**/*.java`
+
+Ran terminal command: Set-Location 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges'; git --no-pager status --short --branch
+
+Search for `streak|Dashboard|Home|today|calorie|Food`
+
+Read 
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/model/Profile.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/service/CalorieTargetService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/service/FoodEntryService.java"
+}
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/BuffStoogesApplication.java",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , lines 1 to 180
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/README.md",
+  "view_range": [
+    1,
+    180
+  ]
+}
+
+Read , lines 1 to 100
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/docs/ai-prompt-log.md",
+  "view_range": [
+    1,
+    100
+  ]
+}
+
+Ran terminal command: Set-Location 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges'; git fetch origin; git switch master; git pull --ff-only origin master; git rev-parse master; git rev-parse origin/master
+
+Read 
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/model/WorkoutSession.java"
+}
+
+Read , lines 1 to 180
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/service/WorkoutService.java",
+  "view_range": [
+    1,
+    180
+  ]
+}
+
+Read , lines 238 to 265
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/BuffStoogesApplication.java",
+  "view_range": [
+    238,
+    265
+  ]
+}
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/test/java/edu/pnw/buffstooges/service/CalorieTargetServiceTest.java",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , lines 1 to 180
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/pom.xml",
+  "view_range": [
+    1,
+    180
+  ]
+}
+
+Ran terminal command: Set-Location 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges'; git switch -c feature/FR14-dashboard
+
+Read , lines 228 to 245
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/BuffStoogesApplication.java",
+  "view_range": [
+    228,
+    245
+  ]
+}
+
+FR14 will use a JavaFX-independent dashboard service so totals, warning state, and streak logic can be tested separately from the screen.
+
+"Apply Patch" failed
+Completed with input: "*** Begin Patch\n*** Add File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\StreakCalculator.java\n+package edu.pnw.buffstooges.service;\n+\n+import edu.pnw.buffstooges.model.Profile;\n+import edu.pnw.buffstooges.model.WorkoutSession;\n+\n+import java.time.LocalDate;\n+import java.util.HashSet;\n+import java.util.Objects;\n+import java.util.Set;\n+\n+/** Calculates consecutive Monday-Sunday workout weeks for a profile. */\n+public class StreakCalculator {\n+    public int calculate(Profile profile, LocalDate today) {\n+        Objects.requireNonNull(profile, \"profile\");\n+        Objects.requireNonNull(today, \"today\");\n+\n+        Set<LocalDate> workoutDates = new HashSet<>();\n+        for (WorkoutSession session : profile.getWorkoutSessions()) {\n+            if (session.getDate() == null) continue;\n+            try {\n+                workoutDates.add(LocalDate.parse(session.getDate()));\n+            } catch (RuntimeException ignored) {\n+                // Ignore malformed legacy/session dates; valid records remain countable.\n+            }\n+        }\n+        if (workoutDates.isEmpty()) return 0;\n+\n+        int streak = 0;\n+        LocalDate weekStart = today.with(java.time.DayOfWeek.MONDAY);\n+        while (hasWorkoutInWeek(workoutDates, weekStart)) {\n+            streak++;\n+            weekStart = weekStart.minusWeeks(1);\n+        }\n+        return streak;\n+    }\n+\n+    private static boolean hasWorkoutInWeek(Set<LocalDate> workoutDates, LocalDate weekStart) {\n+        for (int day = 0; day < 7; day++) {\n+            if (workoutDates.contains(weekStart.plusDays(day))) return true;\n+        }\n+        return false;\n+    }\n+}\n*** Add File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\DashboardSnapshot.java\n+package edu.pnw.buffstooges.service;\n+\n+import java.math.BigDecimal;\n+import java.time.LocalDate;\n+\n+/** Aggregated dashboard values for one profile and date. */\n+public record DashboardSnapshot(\n+        LocalDate date,\n+        BigDecimal carbohydrates,\n+        BigDecimal protein,\n+        BigDecimal fat,\n+        BigDecimal calories,\n+        BigDecimal calorieTarget,\n+        CalorieTargetService.WarningState calorieWarning,\n+        int workoutStreak,\n+        boolean newUser) {\n+}\n*** Add File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\DashboardService.java\n+package edu.pnw.buffstooges.service;\n+\n+import edu.pnw.buffstooges.model.FoodEntry;\n+import edu.pnw.buffstooges.model.Profile;\n+\n+import java.math.BigDecimal;\n+import java.time.Clock;\n+import java.time.LocalDate;\n+import java.util.Objects;\n+\n+/** JavaFX-independent dashboard aggregation for today's foods and workout streak. */\n+public class DashboardService {\n+    private final CalorieTargetService calorieTargetService;\n+    private final StreakCalculator streakCalculator;\n+    private final Clock clock;\n+\n+    public DashboardService(CalorieTargetService calorieTargetService) {\n+        this(calorieTargetService, Clock.systemDefaultZone());\n+    }\n+\n+    public DashboardService(CalorieTargetService calorieTargetService, Clock clock) {\n+        this.calorieTargetService = Objects.requireNonNull(calorieTargetService, \"calorieTargetService\");\n+        this.streakCalculator = new StreakCalculator();\n+        this.clock = Objects.requireNonNull(clock, \"clock\");\n+    }\n+\n+    public DashboardSnapshot getDashboard(Profile profile) {\n+        return getDashboard(profile, LocalDate.now(clock));\n+    }\n+\n+    public DashboardSnapshot getDashboard(Profile profile, LocalDate date) {\n+        Objects.requireNonNull(profile, \"profile\");\n+        Objects.requireNonNull(date, \"date\");\n+\n+        BigDecimal carbohydrates = BigDecimal.ZERO;\n+        BigDecimal protein = BigDecimal.ZERO;\n+        BigDecimal fat = BigDecimal.ZERO;\n+        BigDecimal calories = BigDecimal.ZERO;\n+        for (FoodEntry entry : profile.getFoodEntries()) {\n+            if (entry.date().equals(date)) {\n+                carbohydrates = carbohydrates.add(entry.carbohydrates());\n+                protein = protein.add(entry.protein());\n+                fat = fat.add(entry.fat());\n+                calories = calories.add(entry.calories());\n+            }\n+        }\n+\n+        BigDecimal target = profile.getDailyCalorieTarget();\n+        CalorieTargetService.WarningState warning =\n+                calorieTargetService.classify(target, calories);\n+        int streak = streakCalculator.calculate(profile, date);\n+        boolean newUser = profile.getWorkoutSessions().isEmpty();\n+        return new DashboardSnapshot(date, carbohydrates, protein, fat, calories, target,\n+                warning, streak, newUser);\n+    }\n+}\n*** Update File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges/BuffStoogesApplication.java\n@@\n import edu.pnw.buffstooges.service.ExerciseService;\n import edu.pnw.buffstooges.service.FoodEntryService;\n import edu.pnw.buffstooges.service.CalorieTargetService;\n+import edu.pnw.buffstooges.service.DashboardService;\n+import edu.pnw.buffstooges.service.DashboardSnapshot;\n import edu.pnw.buffstooges.service.ProfileService;\n import edu.pnw.buffstooges.service.WorkoutService;\n@@\n     private final FoodEntryService foodEntryService = new FoodEntryService(profileStore);\n     private final CalorieTargetService calorieTargetService = new CalorieTargetService(profileStore);\n+    private final DashboardService dashboardService = new DashboardService(calorieTargetService);\n*** Update File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges/BuffStoogesApplication.java\n@@\n     private void showActiveProfile() {\n         Profile profile = activeProfile;\n-        Label heading = new Label(\"Welcome, \" + profile.getName());\n+        DashboardSnapshot dashboard = dashboardService.getDashboard(profile);\n+        Label heading = new Label(\"Dashboard - \" + profile.getName());\n         heading.setStyle(\"-fx-font-size: 26px; -fx-font-weight: bold;\");\n@@\n         Label details = new Label(profile.getSex() + \"   |   \" + profile.getPreferredUnits() + \"\\n\" + measurement);\n         details.setStyle(\"-fx-font-size: 15px;\");\n+        Label today = new Label(\"Today (\" + dashboard.date() + \")\");\n+        today.setStyle(\"-fx-font-size: 18px; -fx-font-weight: bold;\");\n+        Label macros = new Label(String.format(Locale.ROOT,\n+                \"Carbohydrates: %.1fg   |   Protein: %.1fg   |   Fat: %.1fg\",\n+                dashboard.carbohydrates(), dashboard.protein(), dashboard.fat()));\n+        Label calories = new Label(String.format(Locale.ROOT, \"Calories: %s kcal  |  Daily target: %s kcal\",\n+                dashboard.calories().stripTrailingZeros().toPlainString(),\n+                dashboard.calorieTarget().stripTrailingZeros().toPlainString()));\n+        String warningText = switch (dashboard.calorieWarning()) {\n+            case UNDER -> \"Calorie warning: today's total is below 80% of your daily target.\";\n+            case OVER -> \"Calorie warning: today's total is above 120% of your daily target.\";\n+            case WITHIN -> \"No calorie warning.\";\n+        };\n+        Label warning = new Label(warningText);\n+        warning.setStyle(\"-fx-text-fill: #9a6700; -fx-font-weight: bold;\");\n+        String streakText = dashboard.newUser()\n+                ? \"No workouts logged yet. Complete a workout to start a streak.\"\n+                : dashboard.workoutStreak() == 1\n+                        ? \"Current streak: 1 week\"\n+                        : \"Current streak: \" + dashboard.workoutStreak() + \" weeks\";\n+        Label streak = new Label(streakText);\n+        streak.setStyle(\"-fx-font-size: 15px;\");\n         Label note = new Label(\"Profile data is stored locally and kept separate from other profiles.\");\n@@\n-        VBox content = new VBox(18, heading, details, note,\n+        VBox content = new VBox(14, heading, details, today, macros, calories, warning, streak, note,\n                 new HBox(10, edit, exerciseLibrary, workouts, foodLog, switchProfile));\n*** Add File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\DashboardServiceTest.java\n+package edu.pnw.buffstooges.service;\n+\n+import edu.pnw.buffstooges.model.FoodEntry;\n+import edu.pnw.buffstooges.model.Profile;\n+import edu.pnw.buffstooges.model.WorkoutSession;\n+import edu.pnw.buffstooges.storage.ProfileStore;\n+import org.junit.jupiter.api.BeforeEach;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.io.TempDir;\n+\n+import java.io.IOException;\n+import java.math.BigDecimal;\n+import java.nio.file.Path;\n+import java.time.Clock;\n+import java.time.Instant;\n+import java.time.LocalDate;\n+import java.time.ZoneOffset;\n+import java.util.UUID;\n+\n+import static org.junit.jupiter.api.Assertions.*;\n+\n+class DashboardServiceTest {\n+    @TempDir Path directory;\n+    private ProfileStore store;\n+    private CalorieTargetService calorieTargetService;\n+    private DashboardService dashboardService;\n+    private Profile profile;\n+\n+    @BeforeEach\n+    void setUp() throws IOException {\n+        store = new ProfileStore(directory);\n+        calorieTargetService = new CalorieTargetService(store);\n+        dashboardService = new DashboardService(calorieTargetService,\n+                Clock.fixed(Instant.parse(\"2026-12-02T12:00:00Z\"), ZoneOffset.UTC));\n+        profile = new Profile(UUID.randomUUID(), \"Avery\", Profile.Sex.FEMALE, 170, 65,\n+                Profile.UnitPreference.METRIC);\n+        store.save(profile);\n+    }\n+\n+    @Test\n+    void aggregatesTodayMacrosCaloriesWarningAndNewUserState() {\n+        LocalDate today = LocalDate.of(2026, 12, 2);\n+        profile.getFoodEntries().add(new FoodEntry(UUID.randomUUID(), today, \"Breakfast\",\n+                new BigDecimal(\"600\"), new BigDecimal(\"80\"), new BigDecimal(\"40\"), new BigDecimal(\"20\")));\n+        profile.getFoodEntries().add(new FoodEntry(UUID.randomUUID(), today, \"Lunch\",\n+                new BigDecimal(\"900\"), new BigDecimal(\"120\"), new BigDecimal(\"60\"), new BigDecimal(\"30\")));\n+        profile.getFoodEntries().add(new FoodEntry(UUID.randomUUID(), today.minusDays(1), \"Yesterday\",\n+                new BigDecimal(\"500\"), new BigDecimal(\"500\"), new BigDecimal(\"500\"), new BigDecimal(\"500\")));\n+        profile.setDailyCalorieTarget(new BigDecimal(\"2000\"));\n+\n+        DashboardSnapshot snapshot = dashboardService.getDashboard(profile);\n+\n+        assertEquals(today, snapshot.date());\n+        assertEquals(new BigDecimal(\"200\"), snapshot.carbohydrates());\n+        assertEquals(new BigDecimal(\"100\"), snapshot.protein());\n+        assertEquals(new BigDecimal(\"50\"), snapshot.fat());\n+        assertEquals(new BigDecimal(\"1500\"), snapshot.calories());\n+        assertEquals(CalorieTargetService.WarningState.WITHIN, snapshot.calorieWarning());\n+        assertEquals(0, snapshot.workoutStreak());\n+        assertTrue(snapshot.newUser());\n+    }\n+\n+    @Test\n+    void dashboardShowsActiveCalorieWarningAndConsecutiveWeeklyStreak() {\n+        LocalDate today = LocalDate.of(2026, 12, 2);\n+        profile.setDailyCalorieTarget(new BigDecimal(\"2000\"));\n+        profile.getFoodEntries().add(new FoodEntry(UUID.randomUUID(), today, \"Dinner\",\n+                new BigDecimal(\"2401\"), new BigDecimal(\"10\"), new BigDecimal(\"20\"), new BigDecimal(\"30\")));\n+        profile.getWorkoutSessions().add(session(today));\n+        profile.getWorkoutSessions().add(session(today.minusWeeks(1).minusDays(1)));\n+        profile.getWorkoutSessions().add(session(today.minusWeeks(2).minusDays(2)));\n+        profile.getWorkoutSessions().add(session(today.minusWeeks(4)));\n+\n+        DashboardSnapshot snapshot = dashboardService.getDashboard(profile);\n+\n+        assertEquals(CalorieTargetService.WarningState.OVER, snapshot.calorieWarning());\n+        assertEquals(3, snapshot.workoutStreak());\n+        assertFalse(snapshot.newUser());\n+    }\n+\n+    @Test\n+    void streakStopsAtFirstEmptyWeekAndNoWorkoutsIsZero() {\n+        LocalDate today = LocalDate.of(2026, 12, 2);\n+        assertEquals(0, new StreakCalculator().calculate(profile, today));\n+\n+        profile.getWorkoutSessions().add(session(today));\n+        profile.getWorkoutSessions().add(session(today.minusWeeks(1)));\n+        profile.getWorkoutSessions().add(session(today.minusWeeks(3)));\n+\n+        assertEquals(2, new StreakCalculator().calculate(profile, today));\n+    }\n+\n+    private static WorkoutSession session(LocalDate date) {\n+        WorkoutSession session = new WorkoutSession(UUID.randomUUID(),\n+                WorkoutSession.SessionType.MIXED, date.toString(), \"2026-12-02T12:00:00Z\");\n+        session.setEndTime(\"2026-12-02T13:00:00Z\");\n+        return session;\n+    }\n+}\n*** Update File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges/docs/testing-strategy.md\n@@\n ## Current FR9 coverage\n@@\n - [ ] Edit the profile, return to Food Log, and confirm the target is retained.\n+\n+## Current FR14 coverage\n+\n+`DashboardServiceTest` exercises the dashboard as a JavaFX-independent aggregation. It verifies exact today's carbohydrate, protein, fat, and calorie totals; excludes entries from previous dates; applies the strict calorie warning; shows new-user streak state; counts consecutive Monday-Sunday workout weeks; and stops the streak at the first empty week.\n+\n+### FR14 manual acceptance checklist\n+\n+- [ ] Select a profile and confirm the dashboard opens with today's date.\n+- [ ] Add or edit food entries for today and confirm carbohydrate, protein, fat, and calorie totals update exactly.\n+- [ ] Confirm calories and the daily target are shown together and the warning follows the strict 80%/120% boundaries.\n+- [ ] With no workouts, confirm the dashboard explains that there are no workouts rather than showing a streak number.\n+- [ ] Log workouts in consecutive calendar weeks and confirm the dashboard shows the matching current streak.\n+- [ ] Leave one calendar week empty before at least one older workout and confirm the dashboard stops the streak there.\n+- [ ] Restart the application and confirm the dashboard reloads saved food and workout data for the selected profile.\n*** Update File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges/README.md\n@@\n-| FR14 | Dashboard with today's macros, calories versus target, warning, and workout streak. | Planned |\n+| FR14 | Dashboard with today's macros, calories versus target, warning, and workout streak. | v0.3 |\n*** Update File: C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges/docs/ai-prompt-log.md\n*** End Patch\n"
+Tool execution failed: Failed to parse patch: Update file hunk for path 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges/docs/ai-prompt-log.md' is empty (line 295)
+
+Edit , , , 
+
+Read , lines 30 to 60
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/docs/ai-prompt-log.md",
+  "view_range": [
+    30,
+    60
+  ]
+}
+
+Generating patch (89 lines) in 
+
+Edit , , , 
+
+Edit , 
+
+Implementation is complete; I’m running the smallest relevant verification now, then checking the diff for unintended changes.
+
+Ran terminal command: Set-Location 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges'; .\mvnw.cmd test
+Tool execution failed with exit code 1
+
+One dashboard test exposed an incorrect test expectation: 1,500 kcal against a 2,000 kcal target is below 80%, so it should show the under-target warning. I’m correcting that assertion and rerunning.
+
+Edit 
+
+Ran terminal command: Set-Location 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges'; .\mvnw.cmd test
+Tool execution failed with exit code 1
+
+Find files matching `target/classes/**/StreakCalculator.class`
+
+Read 
+Completed with input: {
+  "path": "C:/Users/jniedzi/Documents/GitHub/pnw-buff-stooges/src/main/java/edu/pnw/buffstooges/service/StreakCalculator.java"
+}
+
+Ran terminal command: Set-Location 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges'; .\mvnw.cmd clean test
+
+Ran terminal command: Set-Location 'C:\Users\jniedzi\Documents\GitHub\pnw-buff-stooges'; git --no-pager status --short --branch; git --no-pager diff --stat; git --no-pager diff --stat master...HEAD
+
+Implemented FR14 on branch `feature/FR14-dashboard`.
+
+Added:
+- JavaFX dashboard with today’s macros, calories, target/warning, and workout streak.
+- JavaFX-independent `DashboardService.java`.
+- `DashboardServiceTest.java`.
+- Manual acceptance checklist in `testing-strategy.md`.
+- Updated README coverage, implementation plan, and AI prompt log.
+
+Verification: `.\mvnw.cmd clean test` passes all 49 tests.

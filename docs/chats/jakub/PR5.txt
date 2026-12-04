@@ -1,0 +1,226 @@
+User: Read the AGENTS.md document found in the docs. 
+
+Copilot: I’m opening the repository instructions so I can confirm the applicable project guidance.
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\AGENTS.md"
+}
+
+Read `AGENTS.md`.
+
+User: Today we will be implemeting FR2 from the requirements.md, yippee.
+
+Copilot: I’m locating FR2 and the current implementation/test structure so the work stays aligned with the project’s documented procedure.
+
+Search for `FR2|FR-2`
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\implementation-plan.md",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\testing-strategy.md",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Find files matching `src/**/*.java`
+
+Read , lines 1 to 200
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\README.md",
+  "view_range": [
+    1,
+    200
+  ]
+}
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\pom.xml",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , lines 1 to 260
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\ProfileService.java",
+  "view_range": [
+    1,
+    260
+  ]
+}
+
+Read , lines 1 to 260
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    1,
+    260
+  ]
+}
+
+Read , lines 1 to 160
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\module-info.java",
+  "view_range": [
+    1,
+    160
+  ]
+}
+
+Read , lines 1 to 100
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\test\\java\\edu\\pnw\\buffstooges\\service\\ProfileServiceTest.java",
+  "view_range": [
+    1,
+    100
+  ]
+}
+
+Ran terminal command: git --no-pager status --short; git --no-pager branch --show-current
+
+Before editing, I’m checking the exercise-specific design/docs and existing branch state, then I’ll add FR2 on a focused feature branch.
+
+Search for `exercise|Exercise|muscle|Muscle`
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\model\\Profile.java",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\storage\\ProfileStore.java",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , line 260 to the end
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\BuffStoogesApplication.java",
+  "view_range": [
+    260,
+    -1
+  ]
+}
+
+Ran terminal command: git --no-pager status --porcelain=v1
+
+Read , lines 18 to 70
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ui\\story-1-create-new-routine\\README.md",
+  "view_range": [
+    18,
+    70
+  ]
+}
+
+Read , lines 54 to 60
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\requirements.md",
+  "view_range": [
+    54,
+    60
+  ]
+}
+
+Ran terminal command: git switch -c feature/FR2-exercise-library
+
+Edit , , , , 
+
+The core library and isolated tests are in place. I’m now connecting FR2 to the JavaFX flow so users can actually search and inspect built-in exercises.
+
+Edit , , , 
+
+Edit , , , 
+
+I’m verifying the final documentation trail and running the smallest build/test command that covers the new service and existing profile behavior.
+
+Read , lines 1 to 30
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\docs\\ai-prompt-log.md",
+  "view_range": [
+    1,
+    30
+  ]
+}
+
+Ran terminal command: git --no-pager diff --stat; git --no-pager diff --check
+
+Ran terminal command: $env:JAVA_TOOL_OPTIONS=''; .\mvnw.cmd test
+
+Edit 
+
+Ran terminal command: git --no-pager status --short; git --no-pager diff --check
+
+Implemented FR2 on branch `feature/FR2-exercise-library`.
+
+Key changes:
+- Added the built-in `exercise model` and `library catalog`.
+- Added `exercise search logic`.
+- Added exercise browsing/details to `BuffStoogesApplication.java`.
+- Added `FR2 tests`.
+- Updated the README and project documentation.
+
+Verification: `.\mvnw.cmd test` passed all **29 tests** with 0 failures.
+
+User: Give the exercises a description of how to do them. (Like movements, etc....)
+
+Copilot: I’m expanding the catalog descriptions into concise setup-and-movement instructions, keeping the existing equipment and muscle-group data unchanged.
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:\\Users\\jniedzi\\Documents\\GitHub\\pnw-buff-stooges\\src\\main\\java\\edu\\pnw\\buffstooges\\service\\ExerciseLibrary.java",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Edit , 
+
+The descriptions are expanded; I’m confirming every catalog entry remains nonblank and rerunning the suite.
+
+Ran terminal command: git --no-pager diff --stat; git --no-pager diff --check
+
+Ran terminal command: .\mvnw.cmd test
+
+Updated all 24 exercises in `ExerciseLibrary.java` with detailed setup and movement instructions.
+
+Updated the AI prompt log and verified: **29 tests pass with 0 failures**.
+
+User: The descriptions are getting cut off in the UI. Could you fix that, thanks 
+
+Copilot: I’m replacing the fixed-size description label with a scrollable, wrapped text panel so longer movement instructions remain fully visible.
+
+Edit 
+
+Edit 
+
+I’ve made the description panel scrollable and wrapped; now I’m compiling and running the tests to verify the UI import and behavior remain sound.
+
+Ran terminal command: git --no-pager diff --check
+
+Ran terminal command: .\mvnw.cmd test
+
+Fixed the exercise description UI in `BuffStoogesApplication.java`.
+
+Descriptions now use a wrapped, read-only, scrollable text area. Updated the AI prompt log and verified all 29 tests pass.
