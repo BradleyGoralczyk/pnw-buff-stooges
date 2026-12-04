@@ -1,5 +1,7 @@
 # AI Prompt Log
 
+| 58 | 2026-12-03 | v0.5 / Cardio library unit coverage | As a last checkup, please write any unit tests you think are absolutely necessary to ensure these new cardio exercises work as intended. If you find everything is already handled, then that's fine. | Added catalog/type/group-filter coverage and a mixed cardio/strength plan progression test; updated FR2 coverage notes. | Focused Maven run for `ExerciseServiceTest` and `WorkoutServiceTest` passed: 21 tests, no failures or errors. |
+
 | 57 | 2026-12-03 | v0.5 / Workout button wording correction | Calling them extra without a workout plan won't be necessary. | Updated workout button labels to retain plain Add Set/Add Cardio wording when the active workout has no plan, and updated the acceptance check. | Extra wording is now limited to planned workouts where that entry type is not next. |
 
 | 56 | 2026-12-03 | v0.5 / Plan-aware workout buttons | Amazing work. One last feature request: It would be best to indicate to the user what the buttons in the workout menu will do according to where the user is in a workout plan. "Add Set/Cardio" should say "Add Next Set/Cardio" when that is next in the workout plan, and should say "Add Extra Set/Cardio" when it is not next in the workout plan. | Updated the active workout's Add Set and Add Cardio labels according to whether the next planned exercise matches that entry type, and added a manual acceptance step. | Buttons show the Extra label when there is no active planned exercise of that type, including no plan or a completed plan. |

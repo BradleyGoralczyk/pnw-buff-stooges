@@ -102,6 +102,24 @@ class WorkoutServiceTest {
     }
 
     @Test
+    void cardioPlanExercisesCanBeAddedAndAdvanceNextExerciseGuidance() throws IOException {
+        WorkoutPlanService planService = new WorkoutPlanService(new ProfileStore(temporaryDirectory));
+        WorkoutPlan plan = planService.createPlan(profile.getId(), "Cardio and Strength",
+                List.of("Cycling", "Barbell Bench Press"));
+
+        WorkoutSession session = workoutService.startSession(profile.getId(), SessionType.MIXED, plan.getId());
+        assertEquals("Cycling", session.getNextPlannedExerciseName());
+
+        workoutService.addCardioEntry(profile.getId(), session.getId(), "Cycling", 900);
+        session = workoutService.listSessions(profile.getId()).getFirst();
+        assertEquals("Barbell Bench Press", session.getNextPlannedExerciseName());
+
+        workoutService.addLiftingSet(profile.getId(), session.getId(), "Barbell Bench Press", 60, 8);
+        session = workoutService.listSessions(profile.getId()).getFirst();
+        assertNull(session.getNextPlannedExerciseName());
+    }
+
+    @Test
     void cardioCrudPersistsDurationInSeconds() throws IOException {
         WorkoutSession session = workoutService.startSession(profile.getId(), SessionType.CARDIO);
         CardioEntry entry = workoutService.addCardioEntry(profile.getId(), session.getId(),

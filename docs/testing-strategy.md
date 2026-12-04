@@ -89,7 +89,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 `ExerciseServiceTest` runs through Maven Surefire without JavaFX or persistence dependencies. It verifies that every supported muscle group returns exactly the fixture exercises tagged with that group, that the `chest` case includes every chest exercise and excludes all others, and that empty/unknown searches behave consistently. Strength entries have supported muscle-group tags; cardio entries are categorized separately and do not need muscle-group assignments.
 
-Cardio entries use a separate exercise type and are returned by type search, without being assigned lifting muscle groups. The same catalog names are accepted by workout plans.
+`ExerciseServiceTest` also verifies that cardio entries are returned by type search, have no lifting muscle groups, and are excluded from strength group searches. `WorkoutServiceTest` verifies that a cardio catalog entry is accepted in a plan, appears as the next planned exercise, and advances after a matching cardio entry is saved.
 
 ### FR2 manual acceptance checklist
 
