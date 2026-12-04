@@ -840,6 +840,52 @@ public class BuffStoogesApplication extends Application {
             });
         });
 
+        Button edit = new Button("Edit");
+        edit.setOnAction(event -> {
+            WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            WorkoutPlanDialogResult result = showWorkoutPlanDialog(
+                    "Edit Workout Plan", selected.getName(), selected.getExerciseNames());
+            if (result == null) return;
+            try {
+                workoutPlanService.updatePlan(activeProfile.getId(), selected.getId(),
+                        result.name(), result.exerciseNames());
+                refresh.run();
+            } catch (IOException exception) {
+                showStorageError("Workout plan could not be saved", exception);
+            } catch (IllegalArgumentException exception) {
+                showMessage(Alert.AlertType.WARNING, "Check plan details", exception.getMessage());
+            }
+        });
+
+        Button clone = new Button("Clone");
+        clone.setOnAction(event -> {
+            WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            String suggestedName = uniqueCloneName(selected.getName());
+            TextInputDialog dialog = new TextInputDialog(suggestedName);
+            dialog.setTitle("Clone Workout Plan");
+            dialog.setHeaderText(null);
+            dialog.setContentText("Clone name");
+            dialog.showAndWait().ifPresent(name -> {
+                try {
+                    WorkoutPlan cloned = workoutPlanService.clonePlan(
+                            activeProfile.getId(), selected.getId(), name);
+                    refresh.run();
+                    for (WorkoutPlan plan : plans.getItems()) {
+                        if (plan.getId().equals(cloned.getId())) {
+                            plans.getSelectionModel().select(plan);
+                            break;
+                        }
+                    }
+                } catch (IOException exception) {
+                    showStorageError("Workout plan could not be cloned", exception);
+                } catch (IllegalArgumentException exception) {
+                    showMessage(Alert.AlertType.WARNING, "Check clone name", exception.getMessage());
+                }
+            });
+        });
+
         Button delete = new Button("Delete");
         delete.setOnAction(event -> {
             WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
@@ -863,10 +909,33 @@ public class BuffStoogesApplication extends Application {
         Button back = new Button("Back");
         back.setOnAction(event -> showActiveProfile());
         VBox content = new VBox(12, heading, plans, exercises,
-                new HBox(10, create, rename, delete, back));
+                new HBox(10, create, rename, edit, clone, delete, back));
         content.setPadding(new Insets(24));
         refresh.run();
         stage.setScene(new Scene(content, 600, 520));
+    }
+
+    private String uniqueCloneName(String sourceName) {
+        String suggested = sourceName + " Copy";
+        int copyNumber = 2;
+        java.util.Set<String> names = plansInScopeNames();
+        while (names.contains(suggested.toLowerCase())) {
+            suggested = sourceName + " Copy " + copyNumber++;
+        }
+        return suggested;
+    }
+
+    private java.util.Set<String> plansInScopeNames() {
+        try {
+            java.util.Set<String> names = new java.util.HashSet<>();
+            for (WorkoutPlan plan : workoutPlanService.listPlans(activeProfile.getId())) {
+                names.add(plan.getName().toLowerCase());
+            }
+            return names;
+        } catch (IOException exception) {
+            showStorageError("Workout plans could not be loaded", exception);
+            return java.util.Set.of();
+        }
     }
 
     private void updatePlanDetails(ListView<WorkoutPlan> plans, TextArea exercises) {
@@ -887,13 +956,19 @@ public class BuffStoogesApplication extends Application {
     }
 
     private WorkoutPlanDialogResult showWorkoutPlanDialog() {
+        return showWorkoutPlanDialog("Create Workout Plan", "", List.of());
+    }
+
+    private WorkoutPlanDialogResult showWorkoutPlanDialog(
+            String title, String initialName, List<String> initialExerciseNames) {
         Dialog<WorkoutPlanDialogResult> dialog = new Dialog<>();
-        dialog.setTitle("Create Workout Plan");
+        dialog.setTitle(title);
         dialog.setHeaderText(null);
         DialogPane pane = dialog.getDialogPane();
         pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField name = new TextField();
+        name.setText(initialName);
         name.setPromptText("Plan name");
         ListView<Exercise> available = new ListView<>(
                 FXCollections.observableArrayList(exerciseService.getAllExercises()));
@@ -914,6 +989,7 @@ public class BuffStoogesApplication extends Application {
                 exerciseDescription.setText(selected == null ? "Select an exercise to view its description."
                         : selected.getName() + " — " + selected.getDescription()));
         ListView<String> ordered = new ListView<>();
+        ordered.setItems(FXCollections.observableArrayList(initialExerciseNames));
         ordered.setPrefHeight(220);
 
         Button add = new Button("Add");

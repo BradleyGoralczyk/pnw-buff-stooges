@@ -47,6 +47,29 @@ public class WorkoutPlanService {
         return plan;
     }
 
+    public WorkoutPlan updatePlan(UUID profileId, UUID planId, String name,
+                                  List<String> exerciseNames) throws IOException {
+        Profile profile = loadProfile(profileId);
+        WorkoutPlan plan = findPlan(profile, planId);
+        validateName(profile, name, planId);
+        List<String> validatedExercises = validateExercises(exerciseNames);
+        plan.setName(name.trim());
+        plan.setExerciseNames(validatedExercises);
+        store.save(profile);
+        return plan;
+    }
+
+    public WorkoutPlan clonePlan(UUID profileId, UUID planId, String name) throws IOException {
+        Profile profile = loadProfile(profileId);
+        WorkoutPlan source = findPlan(profile, planId);
+        validateName(profile, name, null);
+        WorkoutPlan clone = new WorkoutPlan(UUID.randomUUID(), name.trim(),
+                new ArrayList<>(source.getExerciseNames()));
+        profile.getWorkoutPlans().add(clone);
+        store.save(profile);
+        return clone;
+    }
+
     public WorkoutPlan getPlan(UUID profileId, UUID planId) throws IOException {
         return findPlan(loadProfile(profileId), planId);
     }
