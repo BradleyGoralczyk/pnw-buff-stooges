@@ -60,7 +60,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | Requirement | Feature | Version |
 |---|---|---|
 | FR1 | Create, select, edit, and delete profiles with separate profile-owned data. | v0.1 |
-| FR2 | Search the built-in exercise library by muscle group and view exercise details. | v0.1 |
+| FR2 | Search the built-in strength library by muscle group, browse cardio exercises, and view details; add either type to workout plans. | v0.1 + v0.5 |
 | FR3 | Create, edit, clone, and delete reusable named plans; add library exercises or create a single-exercise plan, and follow a plan in workout tracking. | v0.4 + v0.5 |
 | FR4 | Start, finish, or cancel workouts; add, edit, and delete lifting sets and cardio entries. | v0.1 |
 | FR5 | Adjustable 90-second-default rest timer with sound and desktop/in-app visual alert. | v0.4 |

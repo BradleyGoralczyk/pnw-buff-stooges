@@ -849,6 +849,9 @@ public class BuffStoogesApplication extends Application {
         Label heading = new Label("Exercise Library");
         heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
+        ComboBox<String> typeFilter = new ComboBox<>(FXCollections.observableArrayList(
+                "All exercises", "Strength", "Cardio"));
+        typeFilter.setValue("All exercises");
         ComboBox<String> groupFilter = new ComboBox<>(FXCollections.observableArrayList(
                 "All groups", "Arms", "Chest", "Core", "Glutes", "Upper Legs",
                 "Lower Legs", "Shoulders", "Back"));
@@ -872,20 +875,32 @@ public class BuffStoogesApplication extends Application {
 
         Runnable refresh = () -> {
             String selected = groupFilter.getValue();
-            List<Exercise> results = "All groups".equals(selected)
-                    ? exerciseService.getAllExercises()
+            Exercise.Type type = switch (typeFilter.getValue()) {
+                case "Strength" -> Exercise.Type.STRENGTH;
+                case "Cardio" -> Exercise.Type.CARDIO;
+                default -> null;
+            };
+            List<Exercise> results = type == null ? "All groups".equals(selected)
+                    ? exerciseService.getAllExercises() : exerciseService.searchByGroup(selected)
+                    : type == Exercise.Type.CARDIO ? exerciseService.searchByType(type)
+                    : "All groups".equals(selected) ? exerciseService.searchByType(type)
                     : exerciseService.searchByGroup(selected);
             exercises.setItems(FXCollections.observableArrayList(results));
             details.setText(results.isEmpty()
                     ? "No exercises match this muscle group."
                     : "Select an exercise to view its equipment and description.");
         };
+        typeFilter.valueProperty().addListener((observable, oldValue, newValue) -> {
+            groupFilter.setDisable(!"Strength".equals(newValue));
+            refresh.run();
+        });
         groupFilter.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
         exercises.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, selected) -> {
             if (selected != null) {
                 details.setText(selected.getName()
                         + "\nEquipment: " + selected.getEquipment()
-                        + "\nMuscle groups: " + selected.getMuscleGroups()
+                        + (selected.getType() == Exercise.Type.CARDIO ? "\nType: Cardio"
+                        : "\nMuscle groups: " + selected.getMuscleGroups())
                         + "\n\n" + selected.getDescription());
             }
         });
@@ -941,7 +956,8 @@ public class BuffStoogesApplication extends Application {
             } catch (IOException exception) { showStorageError("Workout plans could not be loaded", exception); }
         });
         VBox content = new VBox(14, heading,
-                new HBox(10, new Label("Muscle group"), groupFilter),
+                new HBox(10, new Label("Exercise type"), typeFilter,
+                        new Label("Muscle group"), groupFilter),
                 exercises, details, new HBox(10, addToPlan, back));
         content.setPadding(new Insets(28));
         refresh.run();

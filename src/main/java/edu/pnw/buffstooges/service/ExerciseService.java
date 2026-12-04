@@ -2,6 +2,7 @@ package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Exercise;
 import edu.pnw.buffstooges.model.Exercise.MuscleGroup;
+import edu.pnw.buffstooges.model.Exercise.Type;
 
 import java.util.List;
 import java.util.Locale;
@@ -22,11 +23,17 @@ public class ExerciseService {
         return library.getAllExercises();
     }
 
+    public List<Exercise> searchByType(Type type) {
+        if (type == null) return getAllExercises();
+        return library.getAllExercises().stream().filter(exercise -> exercise.getType() == type).toList();
+    }
+
     public List<Exercise> searchByGroup(MuscleGroup group) {
         if (group == null) {
             return List.of();
         }
         return library.getAllExercises().stream()
+                .filter(exercise -> exercise.getType() == Type.STRENGTH)
                 .filter(exercise -> exercise.getMuscleGroups().contains(group))
                 .toList();
     }
