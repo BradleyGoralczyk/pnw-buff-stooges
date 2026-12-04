@@ -70,6 +70,35 @@ class WorkoutCalendarServiceTest {
         assertEquals(0, data.days().stream().filter(value -> value.intensity() > 0).count());
     }
 
+    @Test
+    void buildsOnlyAnRequestedMonthAndSummarizesHistoricWorkoutStreaks() {
+        Profile profile = profile();
+        LocalDate januaryFirst = LocalDate.of(2025, 1, 1);
+        WorkoutSession januaryFirstSession = session(januaryFirst, 1);
+        WorkoutSession januarySecondSession = session(januaryFirst.plusDays(1), 2);
+        WorkoutSession januaryFourthSession = session(januaryFirst.plusDays(3), 1);
+        WorkoutSession outsideMonth = session(januaryFirst.plusMonths(2), 1);
+        profile.setWorkoutSessions(List.of(januaryFirstSession, januarySecondSession,
+                januaryFourthSession, outsideMonth));
+
+        LocalDate end = LocalDate.of(2025, 1, 31);
+        WorkoutCalendarService.CalendarData data = service.buildRange(profile, januaryFirst, end);
+        WorkoutCalendarService.RangeSummary summary = service.summarizeRange(profile, januaryFirst, end);
+
+        assertEquals(januaryFirst, data.start());
+        assertEquals(end, data.end());
+        assertEquals(3, data.days().stream().filter(value -> value.inRange() && value.sessionCount() > 0).count());
+        assertEquals(3, summary.workoutDays());
+        assertEquals(3, summary.longestStreak());
+    }
+
+    @Test
+    void validatesRequestedCalendarRange() {
+        Profile profile = profile();
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> service.buildRange(profile, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 1, 1)));
+    }
+
     private Profile profile() {
         return new Profile(UUID.randomUUID(), "Calendar test", Profile.Sex.MALE,
                 170, 70, Profile.UnitPreference.METRIC);

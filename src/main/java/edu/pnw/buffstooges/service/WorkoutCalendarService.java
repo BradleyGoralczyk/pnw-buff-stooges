@@ -22,34 +22,71 @@ public class WorkoutCalendarService {
 
     public CalendarData build(Profile profile, LocalDate today) {
         LocalDate start = today.minusMonths(MONTHS).plusDays(1);
+        return buildRange(profile, start, today);
+    }
+
+    /** Builds only the requested inclusive calendar range. */
+    public CalendarData buildRange(Profile profile, LocalDate start, LocalDate end) {
+        if (profile == null) throw new IllegalArgumentException("Profile is required.");
+        if (start == null || end == null) throw new IllegalArgumentException("Calendar range dates are required.");
+        if (start.isAfter(end)) throw new IllegalArgumentException("Calendar start must not be after its end.");
+
         Map<LocalDate, DailyActivity> activity = new HashMap<>();
         for (WorkoutSession session : profile.getWorkoutSessions()) {
             LocalDate date = parseDate(session.getDate());
-            if (date == null || date.isBefore(start) || date.isAfter(today)) continue;
+            if (date == null || date.isBefore(start) || date.isAfter(end)) continue;
             activity.computeIfAbsent(date, ignored -> new DailyActivity()).add(session);
         }
 
         LocalDate gridStart = start.with(java.time.temporal.TemporalAdjusters.previousOrSame(
                 java.time.DayOfWeek.MONDAY));
-        LocalDate gridEnd = today.with(java.time.temporal.TemporalAdjusters.nextOrSame(
+        LocalDate gridEnd = end.with(java.time.temporal.TemporalAdjusters.nextOrSame(
                 java.time.DayOfWeek.SUNDAY));
         List<Day> days = new ArrayList<>();
         for (LocalDate date = gridStart; !date.isAfter(gridEnd); date = date.plusDays(1)) {
             DailyActivity daily = activity.getOrDefault(date, new DailyActivity());
             int score = daily.score();
-            days.add(new Day(date, score, intensity(score), !date.isBefore(start) && !date.isAfter(today),
+            days.add(new Day(date, score, intensity(score), !date.isBefore(start) && !date.isAfter(end),
                     daily.durationMinutes, daily.exercises.size(), daily.durationKnown, daily.sessionCount));
         }
         List<Month> months = new ArrayList<>();
         YearMonth month = YearMonth.from(start);
-        YearMonth lastMonth = YearMonth.from(today);
+        YearMonth lastMonth = YearMonth.from(end);
         while (!month.isAfter(lastMonth)) {
             LocalDate firstDay = month.atDay(1);
             int weekIndex = (int) Duration.between(gridStart.atStartOfDay(), firstDay.atStartOfDay()).toDays() / 7;
             months.add(new Month(month, weekIndex));
             month = month.plusMonths(1);
         }
-        return new CalendarData(start, today, List.copyOf(days), List.copyOf(months));
+        return new CalendarData(start, end, List.copyOf(days), List.copyOf(months));
+    }
+
+    public RangeSummary summarizeRange(Profile profile, LocalDate start, LocalDate end) {
+        if (profile == null) throw new IllegalArgumentException("Profile is required.");
+        if (start == null || end == null) throw new IllegalArgumentException("Calendar range dates are required.");
+        if (start.isAfter(end)) throw new IllegalArgumentException("Calendar start must not be after its end.");
+        Set<LocalDate> workoutDates = new HashSet<>();
+        for (WorkoutSession session : profile.getWorkoutSessions()) {
+            LocalDate date = parseDate(session.getDate());
+            if (date != null && !date.isBefore(start) && !date.isAfter(end)) {
+                workoutDates.add(date);
+            }
+        }
+
+        int longest = 0;
+        int current = 0;
+        LocalDate previous = null;
+        for (LocalDate date : workoutDates.stream().sorted().toList()) {
+            if (previous == null) {
+                current = 1;
+            } else {
+                long gap = java.time.temporal.ChronoUnit.DAYS.between(previous, date);
+                current = gap <= 2 ? current + 1 : 1;
+            }
+            longest = Math.max(longest, current);
+            previous = date;
+        }
+        return new RangeSummary(workoutDates.size(), longest);
     }
 
     private static final class DailyActivity {
@@ -107,4 +144,5 @@ public class WorkoutCalendarService {
                       int durationMinutes, int exerciseCount, boolean durationKnown, int sessionCount) {}
     public record Month(YearMonth month, int weekIndex) {}
     public record CalendarData(LocalDate start, LocalDate end, List<Day> days, List<Month> months) {}
+    public record RangeSummary(int workoutDays, int longestStreak) {}
 }

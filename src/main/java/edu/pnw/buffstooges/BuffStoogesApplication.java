@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -403,55 +404,132 @@ public class BuffStoogesApplication extends Application {
     }
 
     private VBox createWorkoutCalendar(Profile profile) {
-        WorkoutCalendarService.CalendarData data = workoutCalendarService.build(profile, LocalDate.now());
-        Label title = new Label("Workout activity — past 12 months");
+        Label title = new Label("Workout history");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         GridPane grid = new GridPane();
         grid.setHgap(4);
         grid.setVgap(4);
         grid.setGridLinesVisible(false);
-        for (WorkoutCalendarService.Month month : data.months()) {
-            Label monthLabel = new Label(month.month().getMonth().getDisplayName(
-                    java.time.format.TextStyle.SHORT, Locale.getDefault()));
-            grid.add(monthLabel, month.weekIndex() + 1, 0, 3, 1);
+
+        final LocalDate[] anchor = {LocalDate.now()};
+        ComboBox<String> viewMode = new ComboBox<>(FXCollections.observableArrayList("Month", "Year"));
+        viewMode.setValue("Month");
+        ComboBox<Integer> month = new ComboBox<>();
+        for (int value = 1; value <= 12; value++) month.getItems().add(value);
+        month.setValue(anchor[0].getMonthValue());
+        ComboBox<Integer> year = new ComboBox<>();
+        int earliestYear = anchor[0].minusYears(12).getYear();
+        int latestYear = anchor[0].getYear();
+        for (WorkoutSession session : profile.getWorkoutSessions()) {
+            try {
+                LocalDate date = LocalDate.parse(session.getDate());
+                earliestYear = Math.min(earliestYear, date.getYear());
+                latestYear = Math.max(latestYear, date.getYear());
+            } catch (RuntimeException ignored) {}
         }
-        String[] weekdays = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-        for (int row = 0; row < weekdays.length; row++) {
-            Label dayLabel = new Label(weekdays[row]);
-            dayLabel.setMinSize(20, 14);
-            dayLabel.setPrefSize(20, 14);
-            dayLabel.setMaxSize(20, 14);
-            dayLabel.setStyle("-fx-font-size: 9px; -fx-padding: 0; -fx-alignment: center; -fx-text-alignment: center;");
-            grid.add(dayLabel, 0, row + 1);
-        }
+        for (int value = earliestYear; value <= latestYear; value++) year.getItems().add(value);
+        year.setValue(anchor[0].getYear());
+
+        Button previous = new Button("Previous");
+        Button next = new Button("Next");
+        Label period = new Label();
+
         String[] shades = {"#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"};
-        for (int index = 0; index < data.days().size(); index++) {
-            WorkoutCalendarService.Day day = data.days().get(index);
-            int column = index / 7 + 1;
-            int row = day.date().getDayOfWeek().getValue();
-            Label cell = new Label();
-            cell.setMinSize(14, 14);
-            cell.setPrefSize(14, 14);
-            cell.setMaxSize(14, 14);
-            cell.setStyle(day.inRange()
-                    ? "-fx-background-color: " + shades[day.intensity()] + "; -fx-background-radius: 2px;"
-                    : "-fx-background-color: transparent;");
-            if (day.inRange()) {
-                String detail;
-                if (day.sessionCount() == 0) {
-                    detail = "No workout";
-                } else {
-                    String duration = day.durationKnown() ? day.durationMinutes() + " min" : "Duration unavailable";
-                    String exercises = day.exerciseCount() + (day.exerciseCount() == 1 ? " exercise" : " exercises");
-                    detail = day.sessionCount() + (day.sessionCount() == 1 ? " workout · " : " workouts · ")
-                            + duration + " · " + exercises;
-                }
-                Tooltip tooltip = new Tooltip(day.date() + " — " + detail);
-                tooltip.setShowDelay(Duration.ZERO);
-                cell.setTooltip(tooltip);
+        Label summary = new Label();
+        summary.setWrapText(true);
+
+        Runnable refresh = () -> {
+            grid.getChildren().clear();
+            if (month.getValue() == null) month.setValue(anchor[0].getMonthValue());
+            if (year.getValue() == null) year.setValue(anchor[0].getYear());
+            anchor[0] = LocalDate.of(year.getValue(), month.getValue(), 1);
+            boolean monthView = "Month".equals(viewMode.getValue());
+            LocalDate start = monthView ? anchor[0] : LocalDate.of(anchor[0].getYear(), 1, 1);
+            LocalDate end = monthView
+                    ? YearMonth.from(anchor[0]).atEndOfMonth()
+                    : LocalDate.of(anchor[0].getYear(), 12, 31);
+            period.setText(monthView
+                    ? anchor[0].getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
+                            + " " + anchor[0].getYear()
+                    : "Year " + anchor[0].getYear());
+
+            WorkoutCalendarService.CalendarData data = workoutCalendarService.buildRange(profile, start, end);
+            for (WorkoutCalendarService.Month calendarMonth : data.months()) {
+                Label monthLabel = new Label(calendarMonth.month().getMonth().getDisplayName(
+                        java.time.format.TextStyle.SHORT, Locale.getDefault()));
+                grid.add(monthLabel, calendarMonth.weekIndex() + 1, 0, 3, 1);
             }
-            grid.add(cell, column, row);
-        }
+            String[] weekdays = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+            for (int row = 0; row < weekdays.length; row++) {
+                Label dayLabel = new Label(weekdays[row]);
+                dayLabel.setMinSize(20, 14);
+                dayLabel.setPrefSize(20, 14);
+                dayLabel.setMaxSize(20, 14);
+                dayLabel.setStyle("-fx-font-size: 9px; -fx-padding: 0; -fx-alignment: center; -fx-text-alignment: center;");
+                grid.add(dayLabel, 0, row + 1);
+            }
+            for (int index = 0; index < data.days().size(); index++) {
+                WorkoutCalendarService.Day day = data.days().get(index);
+                int column = index / 7 + 1;
+                int row = day.date().getDayOfWeek().getValue();
+                Label cell = new Label();
+                cell.setMinSize(14, 14);
+                cell.setPrefSize(14, 14);
+                cell.setMaxSize(14, 14);
+                cell.setStyle(day.inRange()
+                        ? "-fx-background-color: " + shades[day.intensity()] + "; -fx-background-radius: 2px;"
+                        : "-fx-background-color: transparent;");
+                if (day.inRange()) {
+                    String detail;
+                    if (day.sessionCount() == 0) {
+                        detail = "No workout";
+                    } else {
+                        String duration = day.durationKnown() ? day.durationMinutes() + " min" : "Duration unavailable";
+                        String exercises = day.exerciseCount() + (day.exerciseCount() == 1 ? " exercise" : " exercises");
+                        detail = day.sessionCount() + (day.sessionCount() == 1 ? " workout · " : " workouts · ")
+                                + duration + " · " + exercises;
+                    }
+                    Tooltip tooltip = new Tooltip(day.date() + " — " + detail);
+                    tooltip.setShowDelay(Duration.ZERO);
+                    cell.setTooltip(tooltip);
+                }
+                grid.add(cell, column, row);
+            }
+            WorkoutCalendarService.RangeSummary range = workoutCalendarService.summarizeRange(profile, start, end);
+            summary.setText(range.workoutDays() + " workout days in this range · "
+                    + "Longest streak: " + range.longestStreak()
+                    + (range.longestStreak() == 1 ? " workout day" : " workout days"));
+        };
+
+        viewMode.valueProperty().addListener((observable, oldValue, newValue) -> {
+            month.setDisable("Year".equals(newValue));
+            refresh.run();
+        });
+        month.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+        year.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+        previous.setOnAction(event -> {
+            if ("Month".equals(viewMode.getValue())) {
+                anchor[0] = anchor[0].minusMonths(1);
+                month.setValue(anchor[0].getMonthValue());
+                year.setValue(anchor[0].getYear());
+            } else {
+                anchor[0] = anchor[0].minusYears(1);
+                year.setValue(anchor[0].getYear());
+            }
+            refresh.run();
+        });
+        next.setOnAction(event -> {
+            if ("Month".equals(viewMode.getValue())) {
+                anchor[0] = anchor[0].plusMonths(1);
+                month.setValue(anchor[0].getMonthValue());
+                year.setValue(anchor[0].getYear());
+            } else {
+                anchor[0] = anchor[0].plusYears(1);
+                year.setValue(anchor[0].getYear());
+            }
+            refresh.run();
+        });
+
         Label less = new Label("Less");
         Label more = new Label("More");
         HBox legend = new HBox(5, less);
@@ -464,7 +542,14 @@ public class BuffStoogesApplication extends Application {
         legend.getChildren().add(more);
         Label explanation = new Label("Color intensity reflects session duration and logged exercise volume. Hover over a day for details.");
         explanation.setWrapText(true);
-        return new VBox(6, title, grid, legend, explanation);
+        HBox controls = new HBox(8,
+                new VBox(3, new Label("View"), viewMode),
+                new VBox(3, new Label("Month"), month),
+                new VBox(3, new Label("Year"), year),
+                previous, next, period);
+        controls.setAlignment(Pos.CENTER_LEFT);
+        refresh.run();
+        return new VBox(6, title, controls, grid, summary, legend, explanation);
     }
 
     private void showFoodLog() {
