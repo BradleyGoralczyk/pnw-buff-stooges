@@ -53,6 +53,17 @@ class WorkoutPlanServiceTest {
     }
 
     @Test
+    void createsOneExercisePlanForExerciseLibraryFlow() throws IOException {
+        WorkoutPlan plan = planService.createPlan(profile.getId(), "Bench Only",
+                List.of("Barbell Bench Press"));
+
+        assertEquals("Bench Only", plan.getName());
+        assertEquals(List.of("Barbell Bench Press"), plan.getExerciseNames());
+        assertEquals(List.of("Barbell Bench Press"),
+                planService.getPlan(profile.getId(), plan.getId()).getExerciseNames());
+    }
+
+    @Test
     void preservesExerciseOrderAcrossReload() throws IOException {
         WorkoutPlan plan = planService.createPlan(profile.getId(), "Leg Day",
                 List.of("Romanian Deadlift", "Barbell Squat", "Leg Curl"));

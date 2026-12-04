@@ -94,6 +94,13 @@ public class BuffStoogesApplication extends Application {
     private record WorkoutPlanDialogResult(String name, List<String> exerciseNames) {
     }
 
+    private record ExercisePlanChoice(UUID planId, String label) {
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
     @Override
     public void start(Stage stage) {
         this.stage = stage;
@@ -751,16 +758,44 @@ public class BuffStoogesApplication extends Application {
             try {
                 List<WorkoutPlan> plans = workoutPlanService.listPlans(activeProfile.getId());
                 if (plans.isEmpty()) {
-                    showMessage(Alert.AlertType.INFORMATION, "No workout plans", "Create a workout plan first.");
+                    String name = showNewSingleExercisePlanDialog(selected.getName());
+                    if (name != null) {
+                        workoutPlanService.createPlan(activeProfile.getId(), name,
+                                List.of(selected.getName()));
+                        showMessage(Alert.AlertType.INFORMATION, "Workout plan created",
+                                "\"" + name + "\" now contains " + selected.getName() + ".");
+                    }
                     return;
                 }
-                ChoiceDialog<WorkoutPlan> choose = new ChoiceDialog<>(plans.getFirst(), plans);
+                List<ExercisePlanChoice> choices = new ArrayList<>();
+                for (WorkoutPlan plan : plans) {
+                    choices.add(new ExercisePlanChoice(plan.getId(), plan.getName()));
+                }
+                choices.add(new ExercisePlanChoice(null, "Create new workout plan"));
+                ChoiceDialog<ExercisePlanChoice> choose =
+                        new ChoiceDialog<>(choices.getFirst(), choices);
                 choose.setTitle("Add Exercise to Plan");
                 choose.setHeaderText("Add " + selected.getName());
                 choose.setContentText("Workout plan");
-                choose.showAndWait().ifPresent(plan -> {
-                    try { workoutPlanService.addExercise(activeProfile.getId(), plan.getId(), selected.getName()); }
-                    catch (IOException exception) { showStorageError("Exercise could not be added", exception); }
+                choose.showAndWait().ifPresent(choice -> {
+                    try {
+                        if (choice.planId() == null) {
+                            String name = showNewSingleExercisePlanDialog(selected.getName());
+                            if (name != null) {
+                                workoutPlanService.createPlan(activeProfile.getId(), name,
+                                        List.of(selected.getName()));
+                                showMessage(Alert.AlertType.INFORMATION, "Workout plan created",
+                                        "\"" + name + "\" now contains " + selected.getName() + ".");
+                            }
+                        } else {
+                            WorkoutPlan plan = workoutPlanService.addExercise(
+                                    activeProfile.getId(), choice.planId(), selected.getName());
+                            showMessage(Alert.AlertType.INFORMATION, "Exercise added",
+                                    selected.getName() + " was added to \"" + plan.getName() + "\".");
+                        }
+                    } catch (IOException exception) {
+                        showStorageError("Exercise could not be added to the workout plan", exception);
+                    }
                 });
             } catch (IOException exception) { showStorageError("Workout plans could not be loaded", exception); }
         });
@@ -1093,6 +1128,45 @@ public class BuffStoogesApplication extends Application {
             }
         });
 
+        return dialog.showAndWait().orElse(null);
+    }
+
+    private String showNewSingleExercisePlanDialog(String exerciseName) {
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Create Workout Plan");
+        dialog.setHeaderText("Create a plan containing only " + exerciseName);
+        DialogPane pane = dialog.getDialogPane();
+        pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField name = new TextField();
+        name.setPromptText("Plan name");
+        Label error = new Label();
+        error.setStyle("-fx-text-fill: #b00020;");
+        pane.setContent(new VBox(10, new Label("Plan name"), name, error));
+
+        Button ok = (Button) pane.lookupButton(ButtonType.OK);
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            if (name.getText().trim().isEmpty()) {
+                error.setText("Plan name is required.");
+                event.consume();
+                return;
+            }
+            try {
+                boolean duplicate = workoutPlanService.listPlans(activeProfile.getId()).stream()
+                        .anyMatch(plan -> plan.getName().equalsIgnoreCase(name.getText().trim()));
+                if (duplicate) {
+                    error.setText("Plan name must be unique.");
+                    event.consume();
+                    return;
+                }
+            } catch (IOException exception) {
+                showStorageError("Workout plan names could not be checked", exception);
+                event.consume();
+                return;
+            }
+            dialog.setResult(name.getText().trim());
+        });
+        dialog.setResultConverter(button -> button == ButtonType.OK ? dialog.getResult() : null);
         return dialog.showAndWait().orElse(null);
     }
 
