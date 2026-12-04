@@ -2,12 +2,16 @@ package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutPlan;
+import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.storage.ProfileStore;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -63,6 +67,20 @@ public class WorkoutPlanService {
             return SessionType.CARDIO;
         }
         return SessionType.LIFTING;
+    }
+
+    public List<String> getExerciseNamesFromSession(WorkoutSession session) {
+        Objects.requireNonNull(session, "session");
+        Map<String, String> exerciseNames = new LinkedHashMap<>();
+        session.getLiftingSets().stream()
+                .map(set -> set.getExerciseName())
+                .filter(Objects::nonNull)
+                .forEach(name -> exerciseNames.putIfAbsent(name.toLowerCase(Locale.ROOT), name));
+        session.getCardioEntries().stream()
+                .map(entry -> entry.getActivityName())
+                .filter(Objects::nonNull)
+                .forEach(name -> exerciseNames.putIfAbsent(name.toLowerCase(Locale.ROOT), name));
+        return List.copyOf(exerciseNames.values());
     }
 
     public WorkoutPlan createPlan(UUID profileId, String name, List<String> exerciseNames) throws IOException {

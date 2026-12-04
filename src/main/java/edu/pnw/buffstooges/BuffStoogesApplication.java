@@ -102,6 +102,13 @@ public class BuffStoogesApplication extends Application {
         }
     }
 
+    private record WorkoutPlanChoice(String label, WorkoutPlan plan) {
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
     @Override
     public void start(Stage stage) {
         this.stage = stage;
@@ -1367,7 +1374,7 @@ public class BuffStoogesApplication extends Application {
         ComboBox<String> planTypeFilter = new ComboBox<>(FXCollections.observableArrayList(
                 "All plans", "Lifting", "Cardio", "Mixed"));
         planTypeFilter.setValue("All plans");
-        ComboBox<WorkoutPlan> planChoice = new ComboBox<>();
+        ComboBox<WorkoutPlanChoice> planChoice = new ComboBox<>();
         Runnable refreshPlanChoices = () -> {
             try {
                 SessionType filter = switch (planTypeFilter.getValue()) {
@@ -1377,11 +1384,22 @@ public class BuffStoogesApplication extends Application {
                     default -> null;
                 };
                 List<WorkoutPlan> plans = workoutPlanService.listPlans(activeProfile.getId(), filter);
-                planChoice.setItems(FXCollections.observableArrayList(plans));
-                if (planChoice.getValue() != null
-                        && !plans.contains(planChoice.getValue())) {
-                    planChoice.setValue(null);
-                }
+                WorkoutPlanChoice selected = planChoice.getValue();
+                List<WorkoutPlanChoice> choices = new ArrayList<>();
+                WorkoutPlanChoice noPlanChoice = new WorkoutPlanChoice("No Plan", null);
+                choices.add(noPlanChoice);
+                plans.stream()
+                        .map(plan -> new WorkoutPlanChoice(plan.getName(), plan))
+                        .forEach(choices::add);
+                planChoice.setItems(FXCollections.observableArrayList(choices));
+                WorkoutPlanChoice matchingChoice = selected == null || selected.plan() == null
+                        ? noPlanChoice
+                        : choices.stream()
+                                .filter(choice -> choice.plan() != null
+                                        && choice.plan().getId().equals(selected.plan().getId()))
+                                .findFirst()
+                                .orElse(noPlanChoice);
+                planChoice.setValue(matchingChoice);
             } catch (IOException exception) {
                 showStorageError("Workout plans could not be loaded", exception);
             }
@@ -1389,15 +1407,15 @@ public class BuffStoogesApplication extends Application {
         refreshPlanChoices.run();
         planTypeFilter.valueProperty().addListener(
                 (observable, oldValue, selected) -> refreshPlanChoices.run());
-        planChoice.setPromptText("Optional workout plan");
         planChoice.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
-            @Override protected void updateItem(WorkoutPlan plan, boolean empty) {
-                super.updateItem(plan, empty); setText(empty || plan == null ? null : plan.getName());
+            @Override protected void updateItem(WorkoutPlanChoice choice, boolean empty) {
+                super.updateItem(choice, empty); setText(empty || choice == null ? null : choice.label());
             }
         });
         planChoice.setButtonCell(new javafx.scene.control.ListCell<>() {
-            @Override protected void updateItem(WorkoutPlan plan, boolean empty) {
-                super.updateItem(plan, empty); setText(empty || plan == null ? "Choose plan (optional)" : plan.getName());
+            @Override protected void updateItem(WorkoutPlanChoice choice, boolean empty) {
+                super.updateItem(choice, empty);
+                setText(empty || choice == null ? "No Plan" : choice.label());
             }
         });
         ListView<WorkoutSession> sessions = new ListView<>();
@@ -1499,9 +1517,10 @@ public class BuffStoogesApplication extends Application {
             deleteCardio.setDisable(!selectedActive);
 
             if (active == null) {
-                nextExercise.setText(planChoice.getValue() == null
-                        ? "Next exercise: Choose an optional plan"
-                        : describeNextExercise(planChoice.getValue().getExerciseNames().getFirst()));
+                WorkoutPlanChoice chosenPlan = planChoice.getValue();
+                nextExercise.setText(chosenPlan == null || chosenPlan.plan() == null
+                        ? "Next exercise: No Plan selected"
+                        : describeNextExercise(chosenPlan.plan().getExerciseNames().getFirst()));
             } else {
                 String next = active.getNextPlannedExerciseName();
                 nextExercise.setText(next == null
@@ -1554,15 +1573,19 @@ public class BuffStoogesApplication extends Application {
                         .findFirst()
                         .orElse(null);
                 if (active == null) {
-                    if (planChoice.getValue() == null) {
+                    WorkoutPlanChoice selectedPlan = planChoice.getValue();
+                    if (selectedPlan == null || selectedPlan.plan() == null) {
                         workoutService.startSession(activeProfile.getId(), SessionType.MIXED);
                     } else {
-                        workoutService.startSession(activeProfile.getId(), planChoice.getValue().getId());
+                        workoutService.startSession(activeProfile.getId(), selectedPlan.plan().getId());
                     }
                 } else if (active.getLiftingSets().isEmpty() && active.getCardioEntries().isEmpty()) {
                     workoutService.cancelEmptySession(activeProfile.getId(), active.getId());
                 } else {
-                    workoutService.finishSession(activeProfile.getId(), active.getId());
+                    WorkoutSession finished = workoutService.finishSession(activeProfile.getId(), active.getId());
+                    if (finished.getPlanName() == null) {
+                        offerSaveWorkoutAsPlan(finished, planTypeFilter, planChoice, refreshPlanChoices);
+                    }
                 }
                 activeProfile = profileService.selectProfile(activeProfile.getId())
                         .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
@@ -1599,6 +1622,43 @@ public class BuffStoogesApplication extends Application {
         content.setPadding(new Insets(20));
         refreshSessions.run();
         stage.setScene(new Scene(content, 720, 710));
+    }
+
+    private void offerSaveWorkoutAsPlan(WorkoutSession session, ComboBox<String> planTypeFilter,
+                                       ComboBox<WorkoutPlanChoice> planChoice,
+                                       Runnable refreshPlanChoices) {
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+                "Would you like to save this workout as a new workout plan?",
+                ButtonType.YES, ButtonType.NO);
+        confirmation.setTitle("Save Workout Plan");
+        confirmation.setHeaderText(null);
+        if (confirmation.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+            return;
+        }
+
+        String planName = showUniquePlanNameDialog(
+                "Save Workout as Plan", "Plan name:", "", null);
+        if (planName == null) {
+            return;
+        }
+        try {
+            WorkoutPlan plan = workoutPlanService.createPlan(
+                    activeProfile.getId(), planName,
+                    workoutPlanService.getExerciseNamesFromSession(session));
+            showMessage(Alert.AlertType.INFORMATION, "Workout plan created",
+                    "\"" + plan.getName() + "\" was added to your workout plans.");
+            planTypeFilter.setValue("All plans");
+            refreshPlanChoices.run();
+            planChoice.getItems().stream()
+                    .filter(choice -> choice.plan() != null
+                            && choice.plan().getId().equals(plan.getId()))
+                    .findFirst()
+                    .ifPresent(planChoice::setValue);
+        } catch (IOException exception) {
+            showStorageError("Workout plan could not be saved", exception);
+        } catch (IllegalArgumentException exception) {
+            showMessage(Alert.AlertType.WARNING, "Check workout plan", exception.getMessage());
+        }
     }
 
     private void refreshWorkoutAlerts() {
@@ -1673,7 +1733,12 @@ public class BuffStoogesApplication extends Application {
         if (suggestedExercise == null || isCardioExercise(suggestedExercise)) {
             suggestedExercise = "";
         }
-        String[] values = showLiftingSetDialog("Add Lifting Set", suggestedExercise, "", "");
+        List<String> availableExercises = session.getPlanName() == null
+                ? exerciseService.searchByType(Exercise.Type.STRENGTH).stream()
+                        .map(Exercise::getName).toList()
+                : null;
+        String[] values = showLiftingSetDialog(
+                "Add Lifting Set", suggestedExercise, "", "", availableExercises);
         if (values == null) return;
         try {
             workoutService.addLiftingSet(activeProfile.getId(), session.getId(), values[0],
@@ -1733,7 +1798,12 @@ public class BuffStoogesApplication extends Application {
         if (suggestedActivity == null || !isCardioExercise(suggestedActivity)) {
             suggestedActivity = "";
         }
-        String[] values = showCardioDialog("Add Cardio Entry", suggestedActivity, "");
+        List<String> availableActivities = session.getPlanName() == null
+                ? exerciseService.searchByType(Exercise.Type.CARDIO).stream()
+                        .map(Exercise::getName).toList()
+                : null;
+        String[] values = showCardioDialog(
+                "Add Cardio Entry", suggestedActivity, "", availableActivities);
         if (values == null) return;
         try {
             int durationSeconds = (int) Math.round(
@@ -1785,14 +1855,35 @@ public class BuffStoogesApplication extends Application {
 
     private String[] showLiftingSetDialog(String title, String exerciseDefault,
                                           String weightDefault, String repsDefault) {
+        return showLiftingSetDialog(title, exerciseDefault, weightDefault, repsDefault, null);
+    }
+
+    private String[] showLiftingSetDialog(String title, String exerciseDefault,
+                                          String weightDefault, String repsDefault,
+                                          List<String> exerciseOptions) {
         Dialog<String[]> dialog = new Dialog<>();
         dialog.setTitle(title);
         dialog.setHeaderText(null);
         DialogPane pane = dialog.getDialogPane();
         pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        TextField exercise = new TextField(exerciseDefault);
-        exercise.setPromptText("Exercise name");
+        final TextField exerciseField;
+        final ComboBox<String> exerciseChoice;
+        final javafx.scene.Node exerciseInput;
+        if (exerciseOptions == null) {
+            exerciseField = new TextField(exerciseDefault);
+            exerciseField.setPromptText("Exercise name");
+            exerciseChoice = null;
+            exerciseInput = exerciseField;
+        } else {
+            exerciseField = null;
+            exerciseChoice = new ComboBox<>(FXCollections.observableArrayList(exerciseOptions));
+            exerciseChoice.setPromptText("Choose an exercise");
+            if (exerciseOptions.contains(exerciseDefault)) {
+                exerciseChoice.setValue(exerciseDefault);
+            }
+            exerciseInput = exerciseChoice;
+        }
         TextField weight = new TextField(weightDefault);
         weight.setPromptText(activeProfile.getPreferredUnits() == Profile.UnitPreference.METRIC
                 ? "Weight in kilograms" : "Weight in pounds");
@@ -1804,7 +1895,7 @@ public class BuffStoogesApplication extends Application {
         GridPane fields = new GridPane();
         fields.setHgap(10);
         fields.setVgap(10);
-        fields.addRow(0, new Label("Exercise"), exercise);
+        fields.addRow(0, new Label("Exercise"), exerciseInput);
         fields.addRow(1, new Label("Weight"), weight);
         fields.addRow(2, new Label("Reps"), reps);
         fields.add(error, 0, 3, 2, 1);
@@ -1813,12 +1904,14 @@ public class BuffStoogesApplication extends Application {
         Button ok = (Button) pane.lookupButton(ButtonType.OK);
         ok.addEventFilter(ActionEvent.ACTION, event -> {
             try {
-                if (exercise.getText().trim().isEmpty()) {
+                String exerciseName = exerciseField == null
+                        ? exerciseChoice.getValue() : exerciseField.getText();
+                if (exerciseName == null || exerciseName.trim().isEmpty()) {
                     throw new IllegalArgumentException("Exercise is required.");
                 }
                 double weightValue = WorkoutService.parsePositiveWeight(weight.getText());
                 int repsValue = WorkoutService.parsePositiveInteger(reps.getText(), "Reps");
-                dialog.setResult(new String[]{exercise.getText().trim(),
+                dialog.setResult(new String[]{exerciseName.trim(),
                         Double.toString(weightValue), Integer.toString(repsValue)});
             } catch (IllegalArgumentException exception) {
                 error.setText(exception.getMessage());
@@ -1830,14 +1923,34 @@ public class BuffStoogesApplication extends Application {
     }
 
     private String[] showCardioDialog(String title, String activityDefault, String durationDefault) {
+        return showCardioDialog(title, activityDefault, durationDefault, null);
+    }
+
+    private String[] showCardioDialog(String title, String activityDefault, String durationDefault,
+                                      List<String> activityOptions) {
         Dialog<String[]> dialog = new Dialog<>();
         dialog.setTitle(title);
         dialog.setHeaderText(null);
         DialogPane pane = dialog.getDialogPane();
         pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        TextField activity = new TextField(activityDefault);
-        activity.setPromptText("Activity name");
+        final TextField activityField;
+        final ComboBox<String> activityChoice;
+        final javafx.scene.Node activityInput;
+        if (activityOptions == null) {
+            activityField = new TextField(activityDefault);
+            activityField.setPromptText("Activity name");
+            activityChoice = null;
+            activityInput = activityField;
+        } else {
+            activityField = null;
+            activityChoice = new ComboBox<>(FXCollections.observableArrayList(activityOptions));
+            activityChoice.setPromptText("Choose a cardio activity");
+            if (activityOptions.contains(activityDefault)) {
+                activityChoice.setValue(activityDefault);
+            }
+            activityInput = activityChoice;
+        }
         TextField duration = new TextField(durationDefault);
         duration.setPromptText("Duration in minutes");
         Label error = new Label();
@@ -1846,7 +1959,7 @@ public class BuffStoogesApplication extends Application {
         GridPane fields = new GridPane();
         fields.setHgap(10);
         fields.setVgap(10);
-        fields.addRow(0, new Label("Cardio activity"), activity);
+        fields.addRow(0, new Label("Cardio activity"), activityInput);
         fields.addRow(1, new Label("Duration"), duration);
         fields.add(error, 0, 2, 2, 1);
         pane.setContent(fields);
@@ -1854,11 +1967,13 @@ public class BuffStoogesApplication extends Application {
         Button ok = (Button) pane.lookupButton(ButtonType.OK);
         ok.addEventFilter(ActionEvent.ACTION, event -> {
             try {
-                if (activity.getText().trim().isEmpty()) {
+                String activityName = activityField == null
+                        ? activityChoice.getValue() : activityField.getText();
+                if (activityName == null || activityName.trim().isEmpty()) {
                     throw new IllegalArgumentException("Cardio activity is required.");
                 }
                 double durationValue = WorkoutService.parsePositiveDurationMinutes(duration.getText());
-                dialog.setResult(new String[]{activity.getText().trim(),
+                dialog.setResult(new String[]{activityName.trim(),
                         Double.toString(durationValue)});
             } catch (IllegalArgumentException exception) {
                 error.setText(exception.getMessage());
