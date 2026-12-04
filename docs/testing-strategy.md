@@ -155,6 +155,7 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] Start a workout from a plan, then delete that plan; confirm the workout retains its plan name and exercise suggestions.
 - [ ] Select a plan and use **Edit** to change its name and ordered exercises; confirm saving updates the plan and preserves its ID.
 - [ ] Try editing a plan to a blank name, no exercises, or another plan's name; confirm the screen explains the issue and does not save.
+- [ ] Enter a duplicate name or blank name in the create/edit dialog; confirm the dialog remains open, entered exercises are retained, and the name can be corrected and retried.
 - [ ] Select a plan and use **Clone**; confirm a new plan receives a suggested unique name and a copy of the ordered exercises.
 - [ ] Edit the clone and confirm the original plan's name and exercises remain unchanged.
 

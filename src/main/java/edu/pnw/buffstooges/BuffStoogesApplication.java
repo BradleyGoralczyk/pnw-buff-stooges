@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import edu.pnw.buffstooges.model.CardioEntry;
 import edu.pnw.buffstooges.model.Exercise;
@@ -19,28 +20,28 @@ import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutPlan;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
+import edu.pnw.buffstooges.service.BmiCalculator;
 import edu.pnw.buffstooges.service.CalorieTargetService;
 import edu.pnw.buffstooges.service.DashboardService;
 import edu.pnw.buffstooges.service.DashboardSnapshot;
-import edu.pnw.buffstooges.service.BmiCalculator;
 import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.FoodEntryService;
-import edu.pnw.buffstooges.service.ProfileService;
-import edu.pnw.buffstooges.service.ProteinRangeCalculator;
+import edu.pnw.buffstooges.service.HydrationReminderSchedule;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.BodyCategory;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.DateFilter;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.SortOrder;
-import edu.pnw.buffstooges.service.WorkoutService;
-import edu.pnw.buffstooges.service.WorkoutPlanService;
-import edu.pnw.buffstooges.service.WorkoutNotifier;
+import edu.pnw.buffstooges.service.ProfileService;
+import edu.pnw.buffstooges.service.ProteinRangeCalculator;
 import edu.pnw.buffstooges.service.RestTimer;
-import edu.pnw.buffstooges.service.HydrationReminderSchedule;
 import edu.pnw.buffstooges.service.WorkoutCalendarService;
+import edu.pnw.buffstooges.service.WorkoutNotifier;
+import edu.pnw.buffstooges.service.WorkoutPlanService;
+import edu.pnw.buffstooges.service.WorkoutService;
 import edu.pnw.buffstooges.storage.ProfileStore;
-import javafx.application.Application;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Application;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -56,12 +57,12 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextInputDialog;
-import javafx.scene.control.SelectionMode;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -824,11 +825,9 @@ public class BuffStoogesApplication extends Application {
         rename.setOnAction(event -> {
             WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
             if (selected == null) return;
-            TextInputDialog dialog = new TextInputDialog(selected.getName());
-            dialog.setTitle("Rename Workout Plan");
-            dialog.setHeaderText(null);
-            dialog.setContentText("Plan name");
-            dialog.showAndWait().ifPresent(name -> {
+            String name = showUniquePlanNameDialog(
+                    "Rename Workout Plan", "Plan name", selected.getName(), selected.getId());
+            if (name != null) {
                 try {
                     workoutPlanService.renamePlan(activeProfile.getId(), selected.getId(), name);
                     refresh.run();
@@ -837,7 +836,7 @@ public class BuffStoogesApplication extends Application {
                 } catch (IllegalArgumentException exception) {
                     showMessage(Alert.AlertType.WARNING, "Check plan name", exception.getMessage());
                 }
-            });
+            }
         });
 
         Button edit = new Button("Edit");
@@ -845,7 +844,8 @@ public class BuffStoogesApplication extends Application {
             WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
             if (selected == null) return;
             WorkoutPlanDialogResult result = showWorkoutPlanDialog(
-                    "Edit Workout Plan", selected.getName(), selected.getExerciseNames());
+                    "Edit Workout Plan", selected.getName(), selected.getExerciseNames(),
+                    selected.getId());
             if (result == null) return;
             try {
                 workoutPlanService.updatePlan(activeProfile.getId(), selected.getId(),
@@ -863,11 +863,9 @@ public class BuffStoogesApplication extends Application {
             WorkoutPlan selected = plans.getSelectionModel().getSelectedItem();
             if (selected == null) return;
             String suggestedName = uniqueCloneName(selected.getName());
-            TextInputDialog dialog = new TextInputDialog(suggestedName);
-            dialog.setTitle("Clone Workout Plan");
-            dialog.setHeaderText(null);
-            dialog.setContentText("Clone name");
-            dialog.showAndWait().ifPresent(name -> {
+            String name = showUniquePlanNameDialog(
+                    "Clone Workout Plan", "Clone name", suggestedName, null);
+            if (name != null) {
                 try {
                     WorkoutPlan cloned = workoutPlanService.clonePlan(
                             activeProfile.getId(), selected.getId(), name);
@@ -883,7 +881,7 @@ public class BuffStoogesApplication extends Application {
                 } catch (IllegalArgumentException exception) {
                     showMessage(Alert.AlertType.WARNING, "Check clone name", exception.getMessage());
                 }
-            });
+            }
         });
 
         Button delete = new Button("Delete");
@@ -961,6 +959,12 @@ public class BuffStoogesApplication extends Application {
 
     private WorkoutPlanDialogResult showWorkoutPlanDialog(
             String title, String initialName, List<String> initialExerciseNames) {
+        return showWorkoutPlanDialog(title, initialName, initialExerciseNames, null);
+    }
+
+    private WorkoutPlanDialogResult showWorkoutPlanDialog(
+            String title, String initialName, List<String> initialExerciseNames,
+            UUID excludedPlanId) {
         Dialog<WorkoutPlanDialogResult> dialog = new Dialog<>();
         dialog.setTitle(title);
         dialog.setHeaderText(null);
@@ -1032,11 +1036,63 @@ public class BuffStoogesApplication extends Application {
                 error.setText("At least one exercise is required.");
                 event.consume();
             } else {
+                try {
+                    boolean duplicate = workoutPlanService.listPlans(activeProfile.getId()).stream()
+                            .filter(plan -> excludedPlanId == null
+                                    || !plan.getId().equals(excludedPlanId))
+                            .anyMatch(plan -> plan.getName().equalsIgnoreCase(name.getText().trim()));
+                    if (duplicate) {
+                        error.setText("Plan name must be unique.");
+                        event.consume();
+                        return;
+                    }
+                } catch (IOException exception) {
+                    showStorageError("Workout plan names could not be checked", exception);
+                    event.consume();
+                    return;
+                }
                 dialog.setResult(new WorkoutPlanDialogResult(name.getText().trim(),
                         new ArrayList<>(ordered.getItems())));
             }
         });
         dialog.setResultConverter(button -> button == ButtonType.OK ? dialog.getResult() : null);
+        return dialog.showAndWait().orElse(null);
+    }
+
+    private String showUniquePlanNameDialog(
+            String title, String contentText, String initialName, UUID excludedPlanId) {
+        TextInputDialog dialog = new TextInputDialog(initialName);
+        dialog.setTitle(title);
+        dialog.setHeaderText(null);
+        dialog.setContentText(contentText);
+
+        Label error = new Label();
+        error.setStyle("-fx-text-fill: #b00020;");
+        dialog.getDialogPane().setHeader(error);
+
+        Button ok = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            String name = dialog.getEditor().getText();
+            if (name == null || name.isBlank()) {
+                error.setText("Plan name is required.");
+                event.consume();
+                return;
+            }
+            try {
+                boolean duplicate = workoutPlanService.listPlans(activeProfile.getId()).stream()
+                        .filter(plan -> excludedPlanId == null
+                                || !plan.getId().equals(excludedPlanId))
+                        .anyMatch(plan -> plan.getName().equalsIgnoreCase(name.trim()));
+                if (duplicate) {
+                    error.setText("Plan name must be unique.");
+                    event.consume();
+                }
+            } catch (IOException exception) {
+                showStorageError("Workout plan names could not be checked", exception);
+                event.consume();
+            }
+        });
+
         return dialog.showAndWait().orElse(null);
     }
 
