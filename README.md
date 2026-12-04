@@ -66,7 +66,7 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | FR5 | Adjustable 90-second-default rest timer with sound and desktop/in-app visual alert. | v0.4 |
 | FR6 | Configurable desktop/in-app hydration reminders during an active workout (20-minute default). | v0.4 |
 | FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v0.4 |
-| FR8 | Log, edit, and delete dated food entries with calories and macronutrients. | v0.2 |
+| FR8 | Log, edit, and delete dated food entries with calories and macronutrients; browse daily history. | v0.2 + v0.5 |
 | FR9 | Configure independent lower/upper calorie targets and show inline warnings outside their strict 80%/120% thresholds. | v0.3 + v0.5 |
 | FR10 | Show a recommended daily protein range and warn when logged protein falls outside it. | v0.4 + v0.5 |
 | FR11 | Sort and filter muscle groups using logged workout history. | v0.4 |

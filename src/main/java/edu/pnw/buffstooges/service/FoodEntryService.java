@@ -28,6 +28,12 @@ public class FoodEntryService {
                 .toList();
     }
 
+    /** Returns the entries for one selected history date, ordered by name. */
+    public List<FoodEntry> listEntries(Profile profile, LocalDate date) {
+        Objects.requireNonNull(date, "date");
+        return listEntries(profile).stream().filter(entry -> entry.date().equals(date)).toList();
+    }
+
     public FoodEntry addEntry(Profile profile, LocalDate date, String name, BigDecimal calories,
                               BigDecimal carbohydrates, BigDecimal protein, BigDecimal fat) throws IOException {
         validate(date, name, calories, carbohydrates, protein, fat);
