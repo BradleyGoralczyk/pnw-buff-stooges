@@ -53,11 +53,14 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR13 coverage
 
-`WorkoutCalendarServiceTest` verifies the rolling 12-month boundary, Monday-first date grid, today's activity, empty-day level, duration plus logged exercise-volume scoring, and malformed/out-of-range date handling. The dashboard renders the result as a JavaFX calendar heatmap with hover details. Each workout day gets at least the lightest level. Intensity uses `minutes + 15 × distinct logged lifting exercises + logged entry count`, categorized as 1–29, 30–59, 60–89, and 90+ points. This is a visible interpretation of the SRS's undefined “greater daily activity” measure; no profile storage change is involved.
+`WorkoutCalendarServiceTest` verifies the rolling 12-month boundary, Monday-first date grid, today's activity, empty-day level, duration plus logged exercise-volume scoring, malformed/out-of-range date handling, explicit month/year ranges, reversed-range rejection, and range streak summaries. The dashboard renders the result as a JavaFX calendar heatmap with hover details and Month/Year browsing controls. Range queries filter sessions before building grid activity, avoiding out-of-range activity aggregation. Each workout day gets at least the lightest level. Intensity uses `minutes + 15 × distinct logged lifting exercises + logged entry count`, categorized as 1–29, 30–59, 60–89, and 90+ points. This is a visible interpretation of the SRS's undefined “greater daily activity” measure; no profile storage change is involved.
 
 ### FR13 manual acceptance checklist
 
 - [ ] Open a profile dashboard and confirm the calendar shows the trailing 12 months in a Monday-first grid.
+- [ ] Switch the calendar to Month view, choose a month and year, and confirm only that month is displayed with that month's workout summary.
+- [ ] Switch to Year view and confirm the full-year grid and workout/streak summary update.
+- [ ] Use Previous and Next and confirm they move the selected month or year and reload the corresponding range.
 - [ ] Confirm days without workouts are clear and a short workout appears in the lightest color.
 - [ ] Log a longer workout and a workout with more distinct exercises; confirm higher activity receives a darker level.
 - [ ] Hover over calendar days and confirm the date and activity detail appear.

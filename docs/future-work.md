@@ -4,7 +4,6 @@ This file tracks post-v0.4 features and fixes discovered during development and 
 
 ## v0.5 feature and bug-fix backlog
 
-- **Dashboard workout history:** Allow browsing historic workout streak data by month or year. Load only the data needed for the currently displayed calendar range rather than all history.
 - **Food Log history:** Add a historic-data view with a date selector matching the comparison-date field in the Muscle Groups menu.
 - **Next exercise guidance:** Show the next exercise while following a plan in a workout.
 - **Cardio exercise library:** Add cardio exercises to the Exercise Library so they can be included in workout plans.
