@@ -1166,8 +1166,14 @@ public class BuffStoogesApplication extends Application {
         TextField name = new TextField();
         name.setText(initialName);
         name.setPromptText("Plan name");
-        ListView<Exercise> available = new ListView<>(
-                FXCollections.observableArrayList(exerciseService.getAllExercises()));
+        ComboBox<String> typeFilter = new ComboBox<>(FXCollections.observableArrayList(
+                "All exercises", "Strength", "Cardio"));
+        typeFilter.setValue("All exercises");
+        ComboBox<String> groupFilter = new ComboBox<>(FXCollections.observableArrayList(
+                "All groups", "Arms", "Chest", "Core", "Glutes", "Upper Legs",
+                "Lower Legs", "Shoulders", "Back"));
+        groupFilter.setValue("All groups");
+        ListView<Exercise> available = new ListView<>();
         available.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         available.setPrefHeight(220);
         available.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
@@ -1177,6 +1183,24 @@ public class BuffStoogesApplication extends Application {
                 setText(empty || exercise == null ? null : exercise.getName());
             }
         });
+        Runnable refreshAvailable = () -> {
+            String group = groupFilter.getValue();
+            List<Exercise> matches = switch (typeFilter.getValue()) {
+                case "Strength" -> "All groups".equals(group)
+                        ? exerciseService.searchByType(Exercise.Type.STRENGTH)
+                        : exerciseService.searchByGroup(group);
+                case "Cardio" -> exerciseService.searchByType(Exercise.Type.CARDIO);
+                default -> "All groups".equals(group) ? exerciseService.getAllExercises()
+                        : exerciseService.searchByGroup(group);
+            };
+            available.setItems(FXCollections.observableArrayList(matches));
+        };
+        typeFilter.valueProperty().addListener((observable, oldValue, newValue) -> {
+            groupFilter.setDisable(!"Strength".equals(newValue));
+            refreshAvailable.run();
+        });
+        groupFilter.valueProperty().addListener((observable, oldValue, newValue) -> refreshAvailable.run());
+        refreshAvailable.run();
         TextArea exerciseDescription = new TextArea("Select an exercise to view its description.");
         exerciseDescription.setEditable(false);
         exerciseDescription.setWrapText(true);
@@ -1212,7 +1236,7 @@ public class BuffStoogesApplication extends Application {
         fields.add(new Label("Plan name"), 0, 0);
         fields.add(name, 1, 0);
         fields.add(new Label("Exercise library"), 0, 1);
-        fields.add(new VBox(6, available, exerciseDescription), 0, 2);
+        fields.add(new VBox(6, new HBox(8, typeFilter, groupFilter), available, exerciseDescription), 0, 2);
         VBox orderedPane = new VBox(8, new Label("Ordered exercises"), ordered,
                 new HBox(8, add, remove, up, down));
         fields.add(orderedPane, 1, 1, 1, 2);
