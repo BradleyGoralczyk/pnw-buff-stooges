@@ -417,18 +417,10 @@ public class BuffStoogesApplication extends Application {
         ComboBox<Integer> month = new ComboBox<>();
         for (int value = 1; value <= 12; value++) month.getItems().add(value);
         month.setValue(anchor[0].getMonthValue());
-        ComboBox<Integer> year = new ComboBox<>();
-        int earliestYear = anchor[0].minusYears(12).getYear();
-        int latestYear = anchor[0].getYear();
-        for (WorkoutSession session : profile.getWorkoutSessions()) {
-            try {
-                LocalDate date = LocalDate.parse(session.getDate());
-                earliestYear = Math.min(earliestYear, date.getYear());
-                latestYear = Math.max(latestYear, date.getYear());
-            } catch (RuntimeException ignored) {}
-        }
-        for (int value = earliestYear; value <= latestYear; value++) year.getItems().add(value);
-        year.setValue(anchor[0].getYear());
+        TextField year = new TextField(Integer.toString(anchor[0].getYear()));
+        year.setPrefWidth(70);
+        Label yearError = new Label();
+        yearError.setStyle("-fx-text-fill: #b42318;");
 
         Button previous = new Button("Previous");
         Button next = new Button("Next");
@@ -441,8 +433,20 @@ public class BuffStoogesApplication extends Application {
         Runnable refresh = () -> {
             grid.getChildren().clear();
             if (month.getValue() == null) month.setValue(anchor[0].getMonthValue());
-            if (year.getValue() == null) year.setValue(anchor[0].getYear());
-            anchor[0] = LocalDate.of(year.getValue(), month.getValue(), 1);
+            Integer selectedYear;
+            try {
+                selectedYear = parseCalendarYear(year.getText());
+                yearError.setText("");
+                year.setStyle("");
+            } catch (IllegalArgumentException exception) {
+                yearError.setText(exception.getMessage());
+                year.setStyle("-fx-border-color: #b42318;");
+                period.setText("Choose a valid year");
+                summary.setText("");
+                grid.getChildren().clear();
+                return;
+            }
+            anchor[0] = LocalDate.of(selectedYear, month.getValue(), 1);
             boolean monthView = "Month".equals(viewMode.getValue());
             LocalDate start = monthView ? anchor[0] : LocalDate.of(anchor[0].getYear(), 1, 1);
             LocalDate end = monthView
@@ -506,26 +510,32 @@ public class BuffStoogesApplication extends Application {
             refresh.run();
         });
         month.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
-        year.valueProperty().addListener((observable, oldValue, newValue) -> refresh.run());
+        year.textProperty().addListener((observable, oldValue, newValue) -> refresh.run());
         previous.setOnAction(event -> {
+            if ("Month".equals(viewMode.getValue()) && anchor[0].getYear() == 1
+                    && anchor[0].getMonthValue() == 1) return;
+            if ("Year".equals(viewMode.getValue()) && anchor[0].getYear() == 1) return;
             if ("Month".equals(viewMode.getValue())) {
                 anchor[0] = anchor[0].minusMonths(1);
                 month.setValue(anchor[0].getMonthValue());
-                year.setValue(anchor[0].getYear());
+                year.setText(Integer.toString(anchor[0].getYear()));
             } else {
                 anchor[0] = anchor[0].minusYears(1);
-                year.setValue(anchor[0].getYear());
+                year.setText(Integer.toString(anchor[0].getYear()));
             }
             refresh.run();
         });
         next.setOnAction(event -> {
+            if ("Month".equals(viewMode.getValue()) && anchor[0].getYear() == 9999
+                    && anchor[0].getMonthValue() == 12) return;
+            if ("Year".equals(viewMode.getValue()) && anchor[0].getYear() == 9999) return;
             if ("Month".equals(viewMode.getValue())) {
                 anchor[0] = anchor[0].plusMonths(1);
                 month.setValue(anchor[0].getMonthValue());
-                year.setValue(anchor[0].getYear());
+                year.setText(Integer.toString(anchor[0].getYear()));
             } else {
                 anchor[0] = anchor[0].plusYears(1);
-                year.setValue(anchor[0].getYear());
+                year.setText(Integer.toString(anchor[0].getYear()));
             }
             refresh.run();
         });
@@ -545,7 +555,7 @@ public class BuffStoogesApplication extends Application {
         HBox controls = new HBox(8,
                 new VBox(3, new Label("View"), viewMode),
                 new VBox(3, new Label("Month"), month),
-                new VBox(3, new Label("Year"), year),
+                new VBox(3, new Label("Year"), year, yearError),
                 previous, next, period);
         controls.setAlignment(Pos.CENTER_LEFT);
         refresh.run();
@@ -707,6 +717,21 @@ public class BuffStoogesApplication extends Application {
 
     private static BigDecimal parseOptionalCalorieTarget(String text) {
         return text == null || text.isBlank() ? BigDecimal.ZERO : parseFoodNumber(text, "Calorie target");
+    }
+
+    private static int parseCalendarYear(String text) {
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("Year is required.");
+        }
+        try {
+            int year = Integer.parseInt(text.trim());
+            if (year < 1 || year > 9999) {
+                throw new IllegalArgumentException("Year must be from 1 to 9999.");
+            }
+            return year;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Year must be a whole number.");
+        }
     }
 
     private void showMuscleGroups() {

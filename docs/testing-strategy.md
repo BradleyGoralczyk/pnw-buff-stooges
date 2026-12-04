@@ -61,6 +61,8 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Switch the calendar to Month view, choose a month and year, and confirm only that month is displayed with that month's workout summary.
 - [ ] Switch to Year view and confirm the full-year grid and workout/streak summary update.
 - [ ] Use Previous and Next and confirm they move the selected month or year and reload the corresponding range.
+- [ ] Enter a year outside 1–9999 or enter a nonnumeric year and confirm the calendar shows a field-specific validation message.
+- [ ] Enter a valid historic or future year and confirm Month/Year view updates beyond the previous selector limits.
 - [ ] Confirm days without workouts are clear and a short workout appears in the lightest color.
 - [ ] Log a longer workout and a workout with more distinct exercises; confirm higher activity receives a darker level.
 - [ ] Hover over calendar days and confirm the date and activity detail appear.
