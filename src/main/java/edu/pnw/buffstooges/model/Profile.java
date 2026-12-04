@@ -4,12 +4,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import edu.pnw.buffstooges.model.Exercise;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** A locally stored user and the data owned by that user. */
 public class Profile {
-    public static final int CURRENT_STORAGE_VERSION = 6;
+    public static final int CURRENT_STORAGE_VERSION = 7;
     public static final int DEFAULT_HYDRATION_REMINDER_INTERVAL_MINUTES = 20;
 
     // Missing dataVersion is invalid; automatic migration is deferred until the model stabilizes.
@@ -23,6 +24,7 @@ public class Profile {
     private List<WorkoutSession> workoutSessions = new ArrayList<>();
     private List<FoodEntry> foodEntries = new ArrayList<>();
     private List<WorkoutPlan> workoutPlans = new ArrayList<>();
+    private List<Exercise> customExercises = new ArrayList<>();
     private BigDecimal lowerCalorieTarget = BigDecimal.ZERO;
     private BigDecimal upperCalorieTarget = BigDecimal.ZERO;
     private NotificationPreference notificationPreference = NotificationPreference.DESKTOP;
@@ -69,6 +71,10 @@ public class Profile {
     public List<WorkoutPlan> getWorkoutPlans() { return workoutPlans; }
     public void setWorkoutPlans(List<WorkoutPlan> workoutPlans) {
         this.workoutPlans = workoutPlans == null ? new ArrayList<>() : workoutPlans;
+    }
+    public List<Exercise> getCustomExercises() { return customExercises; }
+    public void setCustomExercises(List<Exercise> customExercises) {
+        this.customExercises = customExercises == null ? new ArrayList<>() : customExercises;
     }
     public BigDecimal getLowerCalorieTarget() { return lowerCalorieTarget; }
     public void setLowerCalorieTarget(BigDecimal lowerCalorieTarget) {

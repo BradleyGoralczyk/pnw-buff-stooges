@@ -27,7 +27,7 @@ On macOS or Linux:
 ./mvnw javafx:run
 ```
 
-The application opens with profile selection. Create a profile with a name, sex, height, weight, and preferred unit system, or select, edit, or delete an existing profile. Height and weight must be positive numbers; profile height is stored in centimeters and weight in kilograms, then converted for display according to the preferred units. Each profile and its owned workout and food data are stored together in a separate JSON file under `%APPDATA%\BuffStooges\profiles` on Windows. On other systems, files are stored under `~/.buff-stooges/profiles`. Profile files include a data format version; files with unsupported versions are skipped during loading and left unchanged. The current format is version 6; existing version 5 alpha profiles are skipped unchanged because the calorie target range changes the profile schema. Automatic migration is deferred while the profile model is changing.
+The application opens with profile selection. Create a profile with a name, sex, height, weight, and preferred unit system, or select, edit, or delete an existing profile. Height and weight must be positive numbers; profile height is stored in centimeters and weight in kilograms, then converted for display according to the preferred units. Each profile and its owned workout and food data are stored together in a separate JSON file under `%APPDATA%\BuffStooges\profiles` on Windows. On other systems, files are stored under `~/.buff-stooges/profiles`. Profile files include a data format version; files with unsupported versions are skipped during loading and left unchanged. The current format is version 7; existing version 6 alpha profiles are skipped unchanged because custom profile exercises are now stored in the profile. Automatic migration is deferred while the profile model is changing. Custom exercises created for the active profile are saved with that profile; exercises marked shared are saved in `%APPDATA%\BuffStooges\custom-exercises.json` (or `~/.buff-stooges/custom-exercises.json`) and appear for every profile on this computer.
 
 ## Build
 
@@ -60,9 +60,9 @@ Test scope and the test plan for each functional requirement are in [docs/testin
 | Requirement | Feature | Version |
 |---|---|---|
 | FR1 | Create, select, edit, and delete profiles with separate profile-owned data. | v0.1 |
-| FR2 | Search the built-in strength library by muscle group, browse cardio exercises, and view details; add either type to workout plans. | v0.1 + v0.5 |
-| FR3 | Create, edit, clone, and delete reusable named plans; add library exercises or create a single-exercise plan, and follow a plan in workout tracking. | v0.4 + v0.5 |
-| FR4 | Start, finish, or cancel workouts; derive session type from logged lifting/cardio contents; add, edit, and delete lifting sets and cardio entries. Filter workout plans by lifting, cardio, or mixed type while keeping both activity controls available. | v0.1 + v0.5 |
+| FR2 | Search built-in and custom strength/cardio exercises by type and muscle group, view details, create profile-only or shared exercises, and add them to plans. | v0.1 + v0.5 |
+| FR3 | Create, edit, clone, and delete reusable plans; add built-in or custom library exercises, follow plans during workouts, and filter plan choices by workout type. | v0.4 + v0.5 |
+| FR4 | Start, finish, or cancel workouts; derive session type from logged lifting/cardio contents; add, edit, and delete lifting sets and cardio entries. Filter plans by lifting, cardio, or mixed type while keeping both activity controls available. | v0.1 + v0.5 |
 | FR5 | Adjustable 90-second-default rest timer with sound and desktop/in-app visual alert. | v0.4 |
 | FR6 | Configurable desktop/in-app hydration reminders during an active workout (20-minute default). | v0.4 |
 | FR7 | Calculate BMI from saved profile measurements and show a one-decimal value and category on the dashboard. | v0.4 |

@@ -86,7 +86,7 @@ public class WorkoutPlanService {
     public WorkoutPlan createPlan(UUID profileId, String name, List<String> exerciseNames) throws IOException {
         Profile profile = loadProfile(profileId);
         validateName(profile, name, null);
-        List<String> validatedExercises = validateExercises(exerciseNames);
+        List<String> validatedExercises = validateExercises(profile, exerciseNames);
         WorkoutPlan plan = new WorkoutPlan(UUID.randomUUID(), name.trim(), validatedExercises);
         profile.getWorkoutPlans().add(plan);
         store.save(profile);
@@ -107,7 +107,7 @@ public class WorkoutPlanService {
         Profile profile = loadProfile(profileId);
         WorkoutPlan plan = findPlan(profile, planId);
         validateName(profile, name, planId);
-        List<String> validatedExercises = validateExercises(exerciseNames);
+        List<String> validatedExercises = validateExercises(profile, exerciseNames);
         plan.setName(name.trim());
         plan.setExerciseNames(validatedExercises);
         store.save(profile);
@@ -140,7 +140,7 @@ public class WorkoutPlanService {
     public WorkoutPlan addExercise(UUID profileId, UUID planId, String exerciseName) throws IOException {
         Profile profile = loadProfile(profileId);
         WorkoutPlan plan = findPlan(profile, planId);
-        String validated = validateExercises(List.of(exerciseName)).getFirst();
+        String validated = validateExercises(profile, List.of(exerciseName)).getFirst();
         plan.getExerciseNames().add(validated);
         store.save(profile);
         return plan;
@@ -174,7 +174,7 @@ public class WorkoutPlanService {
         }
     }
 
-    private List<String> validateExercises(List<String> exerciseNames) {
+    private List<String> validateExercises(Profile profile, List<String> exerciseNames) throws IOException {
         if (exerciseNames == null || exerciseNames.isEmpty()) {
             throw new IllegalArgumentException("At least one exercise is required.");
         }
@@ -183,7 +183,7 @@ public class WorkoutPlanService {
             if (name == null || name.isBlank()) {
                 throw new IllegalArgumentException("Exercise reference is required.");
             }
-            validated.add(exerciseService.getAllExercises().stream()
+            validated.add(exerciseService.getAllExercises(profile).stream()
                     .filter(exercise -> exercise.getName().equalsIgnoreCase(name.trim()))
                     .findFirst()
                     .map(exercise -> exercise.getName())

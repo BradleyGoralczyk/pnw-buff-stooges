@@ -1,27 +1,33 @@
 package edu.pnw.buffstooges.model;
 
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** A built-in exercise and the muscle groups it trains. */
 public class Exercise {
     public enum Type { STRENGTH, CARDIO }
 
-    private final String name;
-    private final String equipment;
-    private final String description;
-    private final List<MuscleGroup> muscleGroups;
-    private final Type type;
+    private String name;
+    private String equipment;
+    private String description;
+    private List<MuscleGroup> muscleGroups = List.of();
+    private Type type = Type.STRENGTH;
 
     public Exercise(String name, String equipment, String description, List<MuscleGroup> muscleGroups) {
         this(name, equipment, description, muscleGroups, Type.STRENGTH);
     }
 
-    public Exercise(String name, String equipment, String description, List<MuscleGroup> muscleGroups, Type type) {
+    @JsonCreator
+    public Exercise(@JsonProperty("name") String name, @JsonProperty("equipment") String equipment,
+                    @JsonProperty("description") String description,
+                    @JsonProperty("muscleGroups") List<MuscleGroup> muscleGroups,
+                    @JsonProperty("type") Type type) {
         this.name = name;
         this.equipment = equipment;
         this.description = description;
         this.muscleGroups = List.copyOf(muscleGroups);
-        this.type = type;
+        this.type = type == null ? Type.STRENGTH : type;
     }
 
     public String getName() {
@@ -41,6 +47,13 @@ public class Exercise {
     }
 
     public Type getType() { return type; }
+    public void setName(String name) { this.name = name; }
+    public void setEquipment(String equipment) { this.equipment = equipment; }
+    public void setDescription(String description) { this.description = description; }
+    public void setMuscleGroups(List<MuscleGroup> muscleGroups) {
+        this.muscleGroups = muscleGroups == null ? List.of() : List.copyOf(muscleGroups);
+    }
+    public void setType(Type type) { this.type = type == null ? Type.STRENGTH : type; }
 
     public enum MuscleGroup {
         ARMS("Arms"),

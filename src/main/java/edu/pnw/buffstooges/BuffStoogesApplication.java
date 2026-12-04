@@ -51,6 +51,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -887,11 +888,17 @@ public class BuffStoogesApplication extends Application {
                 case "Cardio" -> Exercise.Type.CARDIO;
                 default -> null;
             };
-            List<Exercise> results = type == null ? "All groups".equals(selected)
-                    ? exerciseService.getAllExercises() : exerciseService.searchByGroup(selected)
-                    : type == Exercise.Type.CARDIO ? exerciseService.searchByType(type)
-                    : "All groups".equals(selected) ? exerciseService.searchByType(type)
-                    : exerciseService.searchByGroup(selected);
+            List<Exercise> results;
+            try {
+                results = exerciseService.getAllExercises(activeProfile).stream()
+                        .filter(exercise -> type == null || exercise.getType() == type)
+                        .filter(exercise -> type == Exercise.Type.CARDIO || "All groups".equals(selected)
+                                || exercise.getMuscleGroups().stream().anyMatch(group -> group.toString().equals(selected)))
+                        .toList();
+            } catch (IOException exception) {
+                showStorageError("Exercises could not be loaded", exception);
+                results = List.of();
+            }
             exercises.setItems(FXCollections.observableArrayList(results));
             details.setText(results.isEmpty()
                     ? "No exercises match this muscle group."
@@ -914,6 +921,8 @@ public class BuffStoogesApplication extends Application {
 
         Button back = new Button("Back");
         back.setOnAction(event -> showActiveProfile());
+        Button createCustom = new Button("Create Custom Exercise");
+        createCustom.setOnAction(event -> showCreateCustomExercise(refresh));
         Button addToPlan = new Button("Add to Workout Plan");
         addToPlan.setOnAction(event -> {
             Exercise selected = exercises.getSelectionModel().getSelectedItem();
@@ -965,10 +974,65 @@ public class BuffStoogesApplication extends Application {
         VBox content = new VBox(14, heading,
                 new HBox(10, new Label("Exercise type"), typeFilter,
                         new Label("Muscle group"), groupFilter),
-                exercises, details, new HBox(10, addToPlan, back));
+                exercises, details, new HBox(10, addToPlan, createCustom, back));
         content.setPadding(new Insets(28));
         refresh.run();
         stage.setScene(new Scene(content, 560, 520));
+    }
+
+    private void showCreateCustomExercise(Runnable refreshLibrary) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Create Custom Exercise");
+        dialog.setHeaderText("Add an exercise to the library");
+        TextField name = new TextField();
+        TextField equipment = new TextField();
+        equipment.setPromptText("Enter None if no equipment is needed");
+        TextArea description = new TextArea();
+        description.setPromptText("Instructions");
+        description.setPrefRowCount(4);
+        ComboBox<Exercise.Type> type = new ComboBox<>(FXCollections.observableArrayList(Exercise.Type.values()));
+        type.setValue(Exercise.Type.STRENGTH);
+        ListView<Exercise.MuscleGroup> groups = new ListView<>(
+                FXCollections.observableArrayList(Exercise.MuscleGroup.values()));
+        groups.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        groups.setPrefHeight(130);
+        CheckBox shared = new CheckBox("Share with all profiles on this computer");
+        Label error = new Label();
+        error.setStyle("-fx-text-fill: #b00020;");
+        GridPane form = new GridPane();
+        form.setHgap(10);
+        form.setVgap(8);
+        form.addRow(0, new Label("Name"), name);
+        form.addRow(1, new Label("Type"), type);
+        form.addRow(2, new Label("Equipment"), equipment);
+        form.addRow(3, new Label("Muscle groups"), groups);
+        form.addRow(4, new Label("Instructions"), description);
+        form.add(shared, 1, 5);
+        form.add(error, 1, 6);
+        type.valueProperty().addListener((observable, oldValue, value) -> {
+            boolean strength = value == Exercise.Type.STRENGTH;
+            groups.setDisable(!strength);
+            if (!strength) groups.getSelectionModel().clearSelection();
+        });
+        dialog.getDialogPane().setContent(form);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        Button ok = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            try {
+                exerciseService.createCustomExercise(activeProfile, name.getText(), equipment.getText(),
+                        description.getText(), groups.getSelectionModel().getSelectedItems(),
+                        type.getValue(), shared.isSelected());
+                refreshLibrary.run();
+                error.setText("");
+            } catch (IOException exception) {
+                error.setText("Custom exercise could not be saved: " + exception.getMessage());
+                event.consume();
+            } catch (IllegalArgumentException exception) {
+                error.setText(exception.getMessage());
+                event.consume();
+            }
+        });
+        dialog.showAndWait();
     }
 
     private void showWorkoutPlans() {
@@ -1142,9 +1206,16 @@ public class BuffStoogesApplication extends Application {
             return;
         }
         StringBuilder text = new StringBuilder(selected.getName()).append("\n");
+        List<Exercise> catalog;
+        try {
+            catalog = exerciseService.getAllExercises(activeProfile);
+        } catch (IOException exception) {
+            showStorageError("Exercises could not be loaded", exception);
+            catalog = List.of();
+        }
         for (int index = 0; index < selected.getExerciseNames().size(); index++) {
             String name = selected.getExerciseNames().get(index);
-            String description = exerciseService.getAllExercises().stream()
+            String description = catalog.stream()
                     .filter(exercise -> exercise.getName().equals(name)).findFirst()
                     .map(Exercise::getDescription).orElse("");
             text.append(index + 1).append(". ").append(name).append(" — ").append(description).append("\n\n");
@@ -1192,14 +1263,22 @@ public class BuffStoogesApplication extends Application {
         });
         Runnable refreshAvailable = () -> {
             String group = groupFilter.getValue();
-            List<Exercise> matches = switch (typeFilter.getValue()) {
-                case "Strength" -> "All groups".equals(group)
-                        ? exerciseService.searchByType(Exercise.Type.STRENGTH)
-                        : exerciseService.searchByGroup(group);
-                case "Cardio" -> exerciseService.searchByType(Exercise.Type.CARDIO);
-                default -> "All groups".equals(group) ? exerciseService.getAllExercises()
-                        : exerciseService.searchByGroup(group);
+            Exercise.Type selectedType = switch (typeFilter.getValue()) {
+                case "Strength" -> Exercise.Type.STRENGTH;
+                case "Cardio" -> Exercise.Type.CARDIO;
+                default -> null;
             };
+            List<Exercise> matches;
+            try {
+                matches = exerciseService.getAllExercises(activeProfile).stream()
+                        .filter(exercise -> selectedType == null || exercise.getType() == selectedType)
+                        .filter(exercise -> selectedType == Exercise.Type.CARDIO || "All groups".equals(group)
+                                || exercise.getMuscleGroups().stream().anyMatch(value -> value.toString().equals(group)))
+                        .toList();
+            } catch (IOException exception) {
+                showStorageError("Exercises could not be loaded", exception);
+                matches = List.of();
+            }
             available.setItems(FXCollections.observableArrayList(matches));
         };
         typeFilter.valueProperty().addListener((observable, oldValue, newValue) -> {
@@ -1714,11 +1793,16 @@ public class BuffStoogesApplication extends Application {
     }
 
     private boolean isCardioExercise(String exerciseName) {
-        return exerciseService.getAllExercises().stream()
+        try {
+            return exerciseService.getAllExercises(activeProfile).stream()
                 .filter(exercise -> exercise.getName().equalsIgnoreCase(exerciseName))
                 .findFirst()
                 .map(exercise -> exercise.getType() == Exercise.Type.CARDIO)
                 .orElse(false);
+        } catch (IOException exception) {
+            showStorageError("Exercises could not be loaded", exception);
+            return false;
+        }
     }
 
     private String describeNextExercise(String exerciseName) {

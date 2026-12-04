@@ -18,7 +18,7 @@ Before v1.0, profile JSON is a pre-release alpha format and may change without m
 
 Starting with v1.0, every incompatible schema change must increment the version and provide migration code from supported prior released versions. Before binding, check the stored version; migrate in explicit order; write atomically; preserve an original recovery copy; and leave unknown future versions untouched. Persistence tests must use representative fixtures for each supported source version and verify user-data preservation, new-version round trips, migration failure safety, unknown-future handling, and documented downgrade behavior. Older binaries may reject newer profile files.
 
-`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 4 includes the FR5/FR6 notification preference; format 5 adds the configurable hydration interval, defaulting to 20 minutes; format 6 stores separate lower and upper calorie targets. Pre-release v3, v4, and v5 profiles are skipped unchanged; no migration is implemented under the pre-v1.0 policy.
+`ProfileStore` currently scans the JSON root with a streaming parser to read `dataVersion` before binding to `Profile`. Unsupported, missing, and unknown-future versions are skipped unchanged. Profile format 4 includes the FR5/FR6 notification preference; format 5 adds the configurable hydration interval, defaulting to 20 minutes; format 6 stores separate lower and upper calorie targets; format 7 stores profile-owned custom exercises. Pre-release v3 through v6 profiles are skipped unchanged; no migration is implemented under the pre-v1.0 policy. Shared custom exercises are stored separately in `custom-exercises.json` in the application data directory.
 
 Run the automated suite from the repository root:
 
@@ -100,6 +100,13 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Return to the profile and confirm the library is available without losing the selected profile.
 - [ ] Choose **Cardio** and confirm the library shows cardio activities with equipment and descriptions, while muscle-group filtering is enabled for All exercises and Strength and disabled only for Cardio.
 - [ ] Add a cardio activity to a workout plan and confirm it appears in the plan's saved order and details.
+- [ ] Create a strength exercise with a name, equipment, instructions, and at least one muscle group; confirm it appears in the filtered library and can be added to a workout plan.
+- [ ] Create a cardio exercise with no muscle group; confirm it appears under Cardio and can be added to a plan.
+- [ ] Create an exercise without sharing it, switch profiles, and confirm it is absent there; return to the original profile and confirm it remains after restarting.
+- [ ] Create an exercise with **Share with all profiles on this computer**, switch profiles, and confirm it appears in the library and can be selected in a workout plan.
+- [ ] Try a blank name, equipment, or instructions, no muscle group for strength, and a duplicate exercise name; confirm the exercise is rejected and not saved.
+- [ ] For each invalid field, click **OK** and confirm the dialog remains open, retains all entered values and selections, and displays the validation message inline; correct the field and confirm the exercise then saves.
+- [ ] Confirm profiles stored in format 6 are skipped unchanged by the format 7 loader.
 
 ## Current FR4 coverage
 
