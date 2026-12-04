@@ -5,6 +5,7 @@ import edu.pnw.buffstooges.model.WorkoutSession;
 
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -57,6 +58,22 @@ class ProteinRangeCalculatorTest {
                 () -> ProteinRangeCalculator.calculate(Double.NaN, 3));
         assertThrows(IllegalArgumentException.class,
                 () -> ProteinRangeCalculator.calculate(70, -1));
+    }
+
+    @Test
+    void classifiesProteinIntakeStrictlyOutsideRecommendedRange() {
+        var range = ProteinRangeCalculator.calculate(65, 0);
+        assertEquals(78, range.lowerGrams());
+        assertEquals(91, range.upperGrams());
+
+        assertEquals(ProteinRangeCalculator.WarningState.BELOW,
+                ProteinRangeCalculator.classifyIntake(new BigDecimal("77.99"), range));
+        assertEquals(ProteinRangeCalculator.WarningState.WITHIN,
+                ProteinRangeCalculator.classifyIntake(new BigDecimal("78"), range));
+        assertEquals(ProteinRangeCalculator.WarningState.WITHIN,
+                ProteinRangeCalculator.classifyIntake(new BigDecimal("91"), range));
+        assertEquals(ProteinRangeCalculator.WarningState.ABOVE,
+                ProteinRangeCalculator.classifyIntake(new BigDecimal("91.01"), range));
     }
 
     private static void assertRange(double weight, int sessions, int lower, int upper) {

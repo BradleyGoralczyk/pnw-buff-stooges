@@ -37,7 +37,7 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR7 | `BmiCalculator`: metric and imperial-equivalent reference cases, one-decimal formatting, positive finite measurements, and category boundary tests. The implementation uses obese at BMI 30 or above pending team confirmation of the SRS's apparent typo. |
 | FR8 | `FoodEntryService` and profile JSON repository: create/edit/delete dated entries, allow multiple entries per day, persist/reload exact macro and calorie values, accept zero values, and reject negative values with a field-named error. |
 | FR9 | `CalorieTargetService`: persist independent nonnegative lower/upper targets, reject lower greater than an enabled upper target, total calories for a date, treat 0 as disabling that side, suppress warnings at exact 80%/120% of each enabled boundary, and warn strictly outside. Verify saved food entries affect the next calculation and v5 profiles are skipped unchanged. |
-| FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input. |
+| FR10 | Pure protein-range calculator: body-weight conversion and each weekly-training-volume band, including boundaries and invalid input; classify today's logged intake as below, within, or above the inclusive recommendation range. |
 | FR11 | Muscle-group query service: forward/reverse ordering and last-exercised/body-category filters from session fixtures; verify empty and boundary date cases. |
 | FR12 | Pure streak calculator with fixed session dates: consecutive workout days, one-rest-day allowance, reset after two consecutive non-workout days, lost-streak state, and no-workout explanation state. |
 | FR13 | `WorkoutCalendarService`: map sessions into a Monday-first trailing 12-month grid; verify day range, duration/exercise-volume intensity levels, month/year boundaries, malformed dates, and empty days. |
@@ -206,7 +206,7 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 
 ## Current FR10 coverage
 
-`ProteinRangeCalculatorTest` verifies metric and imperial-equivalent weights, the 0-3, 4-5, and 6+ workout bands at their boundaries, invalid weight/session input, and trailing seven-calendar-day distinct workout-day counting. The dashboard combines this pure calculation with the profile's canonical weight and logged workout sessions.
+`ProteinRangeCalculatorTest` verifies metric and imperial-equivalent weights, the 0-3, 4-5, and 6+ workout bands at their boundaries, invalid weight/session input, trailing seven-calendar-day distinct workout-day counting, and strict below/above warning boundaries. The dashboard combines this pure calculation with the profile's canonical weight and logged workout sessions and today's food protein total.
 
 ### FR10 manual acceptance checklist
 
@@ -215,10 +215,13 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] Confirm 6 or more distinct workout days in the trailing seven days use 112-119 g/day.
 - [ ] Confirm workout days outside the trailing seven-day window do not change the band.
 - [ ] Switch to imperial units and confirm the same protein recommendation is shown for the same canonical weight.
+- [ ] For a 70 kg profile in the 0-3 workout band, log less than 84 g of protein today and confirm a warning says intake is below the recommended range.
+- [ ] Log exactly 84 g or 98 g and confirm no protein warning appears; log more than 98 g and confirm the above-range warning appears.
+- [ ] Edit today's food entries and confirm the dashboard protein warning updates to reflect the new total.
 
 ## Current FR14 coverage
 
-`DashboardServiceTest` exercises the dashboard as a JavaFX-independent aggregation. It verifies exact today's carbohydrate, protein, fat, and calorie totals; excludes entries from previous dates; applies the strict calorie warning; shows new-user streak state; and reports the daily workout streak and loss state. The approved FR12 rule allows one non-workout day between logged workout days and resets after two consecutive non-workout days.
+`DashboardServiceTest` exercises the dashboard as a JavaFX-independent aggregation. It verifies exact today's carbohydrate, protein, fat, and calorie totals; excludes entries from previous dates; applies calorie and protein range warnings; shows new-user streak state; and reports the daily workout streak and loss state. The approved FR12 rule allows one non-workout day between logged workout days and resets after two consecutive non-workout days.
 
 ### FR14 manual acceptance checklist
 
