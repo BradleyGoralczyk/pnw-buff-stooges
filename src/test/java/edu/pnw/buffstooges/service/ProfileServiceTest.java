@@ -3,6 +3,7 @@ package edu.pnw.buffstooges.service;
 import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.NotificationPreference;
 import edu.pnw.buffstooges.model.FoodEntry;
+import edu.pnw.buffstooges.model.Exercise;
 import edu.pnw.buffstooges.model.WorkoutSession;
 import edu.pnw.buffstooges.storage.ProfileStore;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +22,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -240,6 +242,80 @@ class ProfileServiceTest {
         assertEquals(storedHeightCentimeters, reloaded.getHeightCentimeters());
         assertEquals(storedWeightKilograms, reloaded.getWeightKilograms());
         assertEquals(Profile.UnitPreference.IMPERIAL, reloaded.getPreferredUnits());
+    }
+
+    @Test
+    void exportAndImportCreatesSeparateProfileWithOwnedData() throws IOException {
+        Profile created = service.createProfile("Jordan", Profile.Sex.MALE, 180, 82,
+                Profile.UnitPreference.METRIC);
+        Exercise custom = new Exercise("Custom Lunge", "Dumbbells", "Test steps",
+                List.of(Exercise.MuscleGroup.UPPER_LEGS));
+        created.setCustomExercises(List.of(custom));
+        created.setFoodEntries(List.of(new FoodEntry(UUID.randomUUID(), LocalDate.parse("2026-12-03"),
+                "Lunch", new BigDecimal("600"), new BigDecimal("70"), new BigDecimal("40"),
+                new BigDecimal("20"))));
+        store.save(created);
+
+        Path exportDirectory = Files.createDirectory(temporaryDirectory.resolve("exports"));
+        Path exportFile = exportDirectory.resolve("jordan.json");
+        service.exportProfile(created.getId(), exportFile);
+
+        Profile imported = service.importProfile(exportFile);
+        Profile reloadedOriginal = service.selectProfile(created.getId()).orElseThrow();
+        Profile reloadedImport = service.selectProfile(imported.getId()).orElseThrow();
+
+        assertNotEquals(created.getId(), imported.getId());
+        assertEquals(2, service.listProfiles().size());
+        assertEquals("Jordan", reloadedImport.getName());
+        assertEquals(1, reloadedImport.getCustomExercises().size());
+        assertEquals("Custom Lunge", reloadedImport.getCustomExercises().get(0).getName());
+        assertEquals(reloadedOriginal.getCustomExercises().get(0).getEquipment(),
+                reloadedImport.getCustomExercises().get(0).getEquipment());
+        assertEquals(reloadedOriginal.getFoodEntries(), reloadedImport.getFoodEntries());
+        assertEquals(Profile.CURRENT_STORAGE_VERSION, reloadedImport.getDataVersion());
+    }
+
+    @Test
+    void editPreservesProfileOwnedCustomExercises() throws IOException {
+        Profile created = service.createProfile("Jamie", Profile.Sex.FEMALE, 165, 60,
+                Profile.UnitPreference.METRIC);
+        Exercise custom = new Exercise("Custom Press", "Bands", "Test steps",
+                List.of(Exercise.MuscleGroup.CHEST));
+        created.setCustomExercises(List.of(custom));
+        store.save(created);
+
+        service.updateProfile(created.getId(), "Jamie Lee", Profile.Sex.FEMALE, 165, 60,
+                Profile.UnitPreference.METRIC);
+
+        List<Exercise> retained = service.selectProfile(created.getId()).orElseThrow().getCustomExercises();
+        assertEquals(1, retained.size());
+        assertEquals("Custom Press", retained.get(0).getName());
+        assertEquals("Bands", retained.get(0).getEquipment());
+    }
+
+    @Test
+    void importRejectsUnsupportedProfileVersion() throws IOException {
+        Path unsupported = temporaryDirectory.resolve("unsupported.json");
+        Files.writeString(unsupported, """
+                {
+                  "dataVersion": 6,
+                  "id": "%s",
+                  "name": "Legacy",
+                  "sex": "MALE",
+                  "height": 180.0,
+                  "weight": 80.0,
+                  "preferredUnits": "METRIC",
+                  "workoutSessions": [],
+                  "foodEntries": [],
+                  "workoutPlans": [],
+                  "customExercises": []
+                }
+                """.formatted(UUID.randomUUID()));
+
+        IOException error = assertThrows(IOException.class, () -> service.importProfile(unsupported));
+        assertTrue(error.getMessage().contains("unsupported"));
+        assertTrue(service.listProfiles().isEmpty());
+        assertTrue(Files.exists(unsupported));
     }
 
     @ParameterizedTest

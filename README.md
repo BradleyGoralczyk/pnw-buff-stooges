@@ -28,6 +28,7 @@ On macOS or Linux:
 ```
 
 The application opens with profile selection. Create a profile with a name, sex, height, weight, and preferred unit system, or select, edit, or delete an existing profile. Height and weight must be positive numbers; profile height is stored in centimeters and weight in kilograms, then converted for display according to the preferred units. Each profile and its owned workout and food data are stored together in a separate JSON file under `%APPDATA%\BuffStooges\profiles` on Windows. On other systems, files are stored under `~/.buff-stooges/profiles`. Profile files include a data format version; files with unsupported versions are skipped during loading and left unchanged. The current format is version 7; existing version 6 alpha profiles are skipped unchanged because custom profile exercises are now stored in the profile. Automatic migration is deferred while the profile model is changing. Custom exercises created for the active profile are saved with that profile; exercises marked shared are saved in `%APPDATA%\BuffStooges\custom-exercises.json` (or `~/.buff-stooges/custom-exercises.json`) and appear for every profile on this computer.
+Use **Export** in the profile picker to save the selected profile and its owned data to a JSON file through a Save As dialog. Use **Import** to open a supported JSON profile file as a separate profile; imports receive a new profile ID and do not replace an existing profile.
 
 ## Build
 

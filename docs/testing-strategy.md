@@ -49,6 +49,19 @@ Maven writes detailed reports to `target/surefire-reports/`. Tests should be rep
 | FR15 | Validation unit tests by field: reject nonnumeric, zero, and negative weight/height/reps/durations; reject negative calories/macros but permit zero; assert each message names its field. |
 | FR16 | JSON repository tests in `@TempDir`: one file per profile, automatic save/reload, profile data isolation, and simulated write/move failure preserving the previous valid JSON. Keep tests off the user's data directory. |
 
+### Profile export/import portability coverage
+
+`ProfileServiceTest` verifies exporting an existing profile to JSON, importing it as a separate profile with a new ID, preserving profile-owned custom exercises and data, rejecting unsupported or missing profile formats, and retaining unsupported source files unchanged. Profile edits also preserve profile-owned custom exercises.
+
+### Profile export/import manual acceptance checklist
+
+- [ ] Open the profile picker and confirm the selected profile enables **Export**.
+- [ ] Choose **Export**, select a destination in a normal Save As dialog, and confirm the profile JSON is saved outside the application data folder.
+- [ ] Close and relaunch, choose **Import**, select the exported JSON, and confirm it appears as a separate profile with its name.
+- [ ] Select the imported profile and confirm its owned workouts, foods, plans, and profile-owned custom exercises are available.
+- [ ] Import the same exported file twice and confirm the original and imported profiles remain separate.
+- [ ] Attempt to import an older or unsupported profile file and confirm an error is shown without changing or replacing existing profiles.
+
 For each implemented FR, include at least one test of its primary rule in the same change. Add failure-path and boundary cases where the requirement defines them. UI usability targets such as first-use completion time require human acceptance sessions; unit tests cannot establish those outcomes.
 
 ## Current FR13 coverage
