@@ -16,5 +16,6 @@ public record DashboardSnapshot(
         int workoutStreak,
         boolean streakLost,
         boolean newUser,
-        ProteinRangeCalculator.Result proteinRange) {
+        ProteinRangeCalculator.Result proteinRange,
+        ProteinRangeCalculator.WarningState proteinWarning) {
 }

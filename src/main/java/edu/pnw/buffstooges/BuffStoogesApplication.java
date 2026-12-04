@@ -26,6 +26,7 @@ import edu.pnw.buffstooges.service.BmiCalculator;
 import edu.pnw.buffstooges.service.ExerciseService;
 import edu.pnw.buffstooges.service.FoodEntryService;
 import edu.pnw.buffstooges.service.ProfileService;
+import edu.pnw.buffstooges.service.ProteinRangeCalculator;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.BodyCategory;
 import edu.pnw.buffstooges.service.MuscleGroupHistoryService.DateFilter;
@@ -331,6 +332,9 @@ public class BuffStoogesApplication extends Application {
         Label protein = new Label(dashboard.proteinRange().formatted());
         protein.setStyle("-fx-font-size: 15px;");
         protein.setWrapText(true);
+        Label proteinWarning = new Label(ProteinRangeCalculator.warningMessage(
+                dashboard.proteinWarning(), dashboard.proteinRange()));
+        proteinWarning.setStyle("-fx-text-fill: #9a6700; -fx-font-weight: bold;");
         Label today = new Label("Today (" + dashboard.date() + ")");
         today.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         Label macros = new Label(String.format(Locale.ROOT,
@@ -380,7 +384,7 @@ public class BuffStoogesApplication extends Application {
             activeProfile = null;
             showProfilePicker();
         });
-        VBox content = new VBox(8, heading, details, bmi, protein, today, macros, calories, warning,
+        VBox content = new VBox(8, heading, details, bmi, protein, today, macros, proteinWarning, calories, warning,
                 streak, streakGuidance, workoutCalendar, note,
                 new HBox(10, edit, exerciseLibrary, workoutPlans, workouts, foodLog, muscleGroups, switchProfile));
         content.setAlignment(Pos.CENTER_LEFT);

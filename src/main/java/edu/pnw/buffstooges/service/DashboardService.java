@@ -53,8 +53,10 @@ public class DashboardService {
         boolean newUser = profile.getWorkoutSessions().isEmpty();
         ProteinRangeCalculator.Result proteinRange =
                 ProteinRangeCalculator.calculateForProfile(profile, date);
+        ProteinRangeCalculator.WarningState proteinWarning =
+                ProteinRangeCalculator.classifyIntake(protein, proteinRange);
         return new DashboardSnapshot(date, carbohydrates, protein, fat, calories,
                 lowerTarget, upperTarget,
-                warning, streak.days(), streak.lost(), newUser, proteinRange);
+                warning, streak.days(), streak.lost(), newUser, proteinRange, proteinWarning);
     }
 }

@@ -3,6 +3,7 @@ package edu.pnw.buffstooges.service;
 import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutSession;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Locale;
@@ -69,6 +70,38 @@ public final class ProteinRangeCalculator {
             }
         }
         return calculate(profile.getWeightKilograms(), workoutDays.size());
+    }
+
+    public static WarningState classifyIntake(BigDecimal intake, Result recommendation) {
+        Objects.requireNonNull(intake, "intake");
+        Objects.requireNonNull(recommendation, "recommendation");
+        if (intake.compareTo(BigDecimal.valueOf(recommendation.lowerGrams())) < 0) {
+            return WarningState.BELOW;
+        }
+        if (intake.compareTo(BigDecimal.valueOf(recommendation.upperGrams())) > 0) {
+            return WarningState.ABOVE;
+        }
+        return WarningState.WITHIN;
+    }
+
+    public static String warningMessage(WarningState warning, Result recommendation) {
+        Objects.requireNonNull(warning, "warning");
+        Objects.requireNonNull(recommendation, "recommendation");
+        return switch (warning) {
+            case BELOW -> String.format(Locale.ROOT,
+                    "Protein warning: today's intake is below the recommended %d-%d g/day.",
+                    recommendation.lowerGrams(), recommendation.upperGrams());
+            case ABOVE -> String.format(Locale.ROOT,
+                    "Protein warning: today's intake is above the recommended %d-%d g/day.",
+                    recommendation.lowerGrams(), recommendation.upperGrams());
+            case WITHIN -> "";
+        };
+    }
+
+    public enum WarningState {
+        ABOVE,
+        BELOW,
+        WITHIN
     }
 
     public record Result(int lowerGrams, int upperGrams, String activityBand) {

@@ -63,6 +63,7 @@ class DashboardServiceTest {
         assertTrue(snapshot.newUser());
         assertEquals(78, snapshot.proteinRange().lowerGrams());
         assertEquals(91, snapshot.proteinRange().upperGrams());
+        assertEquals(ProteinRangeCalculator.WarningState.ABOVE, snapshot.proteinWarning());
     }
 
     @Test
@@ -80,6 +81,7 @@ class DashboardServiceTest {
         DashboardSnapshot snapshot = dashboardService.getDashboard(profile);
 
         assertEquals(CalorieTargetService.WarningState.OVER, snapshot.calorieWarning());
+        assertEquals(ProteinRangeCalculator.WarningState.BELOW, snapshot.proteinWarning());
         assertEquals(3, snapshot.workoutStreak());
         assertFalse(snapshot.streakLost());
         assertFalse(snapshot.newUser());

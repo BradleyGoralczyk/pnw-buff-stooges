@@ -21,7 +21,7 @@ The two primary user groups are beginners seeking guidance and avid gym-goers se
 | FR7 | Calculate BMI and display a category from profile height and weight; use the stated metric/imperial formulas. |
 | FR8 | Log, edit, and delete dated food entries containing name, calories, carbohydrate, protein, and fat values; allow multiple entries per day. Negative values are rejected. |
 | FR9 | Set independent lower and upper daily calorie targets and show a non-intrusive warning when daily calories are strictly more than 20% below the lower target or above the upper target. Each target 0 means that side is unset; recheck after each saved food entry. |
-| FR10 | Display a recommended daily protein range based on body weight and weekly training volume, using the referenced guidance. |
+| FR10 | Display a recommended daily protein range based on body weight and weekly training volume, using the referenced guidance; warn when today's intake falls outside the range. |
 | FR11 | Display muscle groups with sorting (forward/reverse) and filters for last-exercised date and body category; derive dates from logged sessions. |
 | FR12 | Track daily workout streaks, allowing up to one non-workout day between workout days; reset after two consecutive non-workout days and tell the user on the dashboard when a streak was lost. For a user with no workouts, show an explanation rather than a streak number. |
 | FR13 | Display the past 12 months of workouts in a calendar grid; greater daily activity uses a more intense color. The JavaFX calendar uses four activity levels based on completed session minutes, distinct logged lifting exercises, and logged entry count; no workout is clear. |
@@ -30,6 +30,8 @@ The two primary user groups are beginners seeking guidance and avid gym-goers se
 | FR16 | Automatically save each profile's data to its own JSON file; an interrupted save must preserve the prior valid file. |
 
 **Approved FR10 volume bands (2026-12-02):** display 1.2-1.4 g/kg/day for 0-3 workouts in the trailing seven days, 1.4-1.6 g/kg/day for 4-5 workouts, and 1.6-1.7 g/kg/day for 6 or more workouts. Count distinct workout dates, not duplicate sessions on one date. These bands refine the SRS guidance because it cites the 1.2-1.7 g/kg/day range but does not state explicit weekly-volume thresholds.
+
+**Approved FR10 dashboard warning (2026-12-03; delivered in v0.5):** show a non-intrusive warning when today's logged protein is below the recommended lower amount or above the recommended upper amount. The endpoints are inclusive; no warning appears at either endpoint or between them.
 
 **Approved FR9 improvement (2026-12-02; delivered in v0.5):** calorie tracking supports independent lower and upper daily limits. Either limit may be 0 to disable that side; both 0 disables warnings. Each enabled boundary retains the SRS's strict 20% warning rule. The profile JSON format is now version 6; existing version 5 alpha files are skipped unchanged without migration. After v1.0, migration follows the supported-version policy in [`AGENTS.md`](AGENTS.md).
 

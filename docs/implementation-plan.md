@@ -69,6 +69,7 @@ As this plan changes, add a dated note below describing the change and reason.
 
 - 2026-12-03: Replaced the original four-version allocation after tagging v0.4 as the milestone where all SRS functional requirements are implemented. v0.5 now groups extra features and fixes discovered during development; v1.0 remains course-project completion and is planned for a graphical overhaul if time permits.
 - 2026-12-03: Implemented the approved FR9 calorie target range in profile format 6, with independent zero-disable lower/upper targets and strict 80%/120% warnings in the profile editor, Food Log, and dashboard. Existing v5 alpha profiles are skipped unchanged without migration; updated FR9 storage and acceptance documentation.
+- 2026-12-03: Added the v0.5 FR10 dashboard warning for protein intake below or above the inclusive recommended range. The dashboard derives the recommendation from body weight and recent distinct workout days, then compares it with today's logged protein; added boundary tests and an acceptance checklist.
 
 - 2026-11-30: Initial plan drafted from the Phase 3.2 handout and SRS; FR sequencing is a proposed baseline and should be reconciled with the UI/UX design and team schedule.
 - 2026-11-30: Locked Java as the implementation language and selected JavaFX for the GUI; Maven is the proposed build/dependency manager for a repeatable VS Code workflow.
