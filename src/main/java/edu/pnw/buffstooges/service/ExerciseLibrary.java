@@ -127,7 +127,14 @@ public class ExerciseLibrary {
                     "Sit in the machine with the balls of the feet on the platform and the pads over the thighs. "
                             + "Release the safety, extend the ankles to raise the heels, "
                             + "pause at the top, then lower the heels slowly against the resistance.",
-                    MuscleGroup.LOWER_LEGS)
+                    MuscleGroup.LOWER_LEGS),
+            cardio("Walking", "None", "Walk at a comfortable or brisk pace, maintaining a steady rhythm."),
+            cardio("Running", "Running shoes", "Run at a pace suited to the session, keeping a relaxed posture and steady breathing."),
+            cardio("Cycling", "Bicycle or stationary bike", "Pedal at a controlled cadence and adjust resistance or terrain to your effort."),
+            cardio("Swimming", "Pool", "Swim using a comfortable stroke and consistent breathing rhythm."),
+            cardio("Rowing", "Rowing machine", "Drive with the legs, hinge through the hips, then pull the handle toward the torso; return in reverse order."),
+            cardio("Elliptical", "Elliptical machine", "Move the pedals smoothly while maintaining an upright posture and controlled pace."),
+            cardio("Jump Rope", "Jump rope", "Turn the rope from the wrists and make small, controlled hops with a steady cadence.")
     );
 
     public List<Exercise> getAllExercises() {
@@ -137,5 +144,9 @@ public class ExerciseLibrary {
     private static Exercise exercise(String name, String equipment, String description,
                                      MuscleGroup... muscleGroups) {
         return new Exercise(name, equipment, description, List.of(muscleGroups));
+    }
+
+    private static Exercise cardio(String name, String equipment, String description) {
+        return new Exercise(name, equipment, description, List.of(), Exercise.Type.CARDIO);
     }
 }

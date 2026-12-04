@@ -81,6 +81,8 @@ Clarify these SRS inconsistencies rather than silently coding an interpretation:
 
 ## Source of truth and changes
 
+The v0.5 cardio-library addition extends FR2's built-in catalog with typed cardio activities. Cardio activities can be browsed separately and added to workout plans; workout plans continue to store ordered exercise names, allowing the upcoming workout-type/plan-filtering feature to classify their contents without a second cardio-only plan model.
+
 Use these requirements to plan features, tests, the README traceability table, and final coverage report. Update this summary and the report when the team approves a requirement change; label deferred or partial behavior honestly.
 
 The original FR1 wording does not prescribe the persisted unit for profile height and weight. On 2026-12-01, the team selected metric canonical storage (centimeters and kilograms) with Imperial/Metric preference used only at input and display boundaries. Profile JSON includes a `dataVersion` field. FR3 introduced profile format 3 with profile-owned `workoutPlans`; FR5/FR6 added the notification preference in format 4 and configurable hydration interval in format 5; the v0.5 FR9 range uses format 6. Current loading skips unsupported, missing, or future versions without changing them. Profile formats before v1.0 are pre-release alpha: incompatible changes may bump the version without migration, with skipped alpha files remaining on disk. Starting with v1.0, incompatible format changes require migration code from supported prior released versions, per `docs/AGENTS.md` and `docs/testing-strategy.md`.

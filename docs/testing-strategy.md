@@ -87,7 +87,9 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR2 coverage
 
-`ExerciseServiceTest` runs through Maven Surefire without JavaFX or persistence dependencies. It verifies that every supported muscle group returns exactly the fixture exercises tagged with that group, that the `chest` case includes every chest exercise and excludes all others, and that empty/unknown searches behave consistently. It also verifies that each built-in exercise has a name, equipment, description, at least one muscle group, and only supported group tags.
+`ExerciseServiceTest` runs through Maven Surefire without JavaFX or persistence dependencies. It verifies that every supported muscle group returns exactly the fixture exercises tagged with that group, that the `chest` case includes every chest exercise and excludes all others, and that empty/unknown searches behave consistently. Strength entries have supported muscle-group tags; cardio entries are categorized separately and do not need muscle-group assignments.
+
+Cardio entries use a separate exercise type and are returned by type search, without being assigned lifting muscle groups. The same catalog names are accepted by workout plans.
 
 ### FR2 manual acceptance checklist
 
@@ -96,6 +98,8 @@ For each implemented FR, include at least one test of its primary rule in the sa
 - [ ] Select an exercise and confirm it shows equipment, muscle groups, and a description.
 - [ ] Search for **Chest** and confirm every chest-tagged library exercise appears.
 - [ ] Return to the profile and confirm the library is available without losing the selected profile.
+- [ ] Choose **Cardio** and confirm the library shows cardio activities with equipment and descriptions, while muscle-group filtering remains available for Strength.
+- [ ] Add a cardio activity to a workout plan and confirm it appears in the plan's saved order and details.
 
 ## Current FR4 coverage
 

@@ -4,7 +4,6 @@ This file tracks post-v0.4 features and fixes discovered during development and 
 
 ## v0.5 feature and bug-fix backlog
 
-- **Cardio exercise library:** Add cardio exercises to the Exercise Library so they can be included in workout plans.
 - **Workout type and plan filtering:** Derive a workout session's type from its contents. Use the session type combo box to filter workout plans instead. Keep both lifting and cardio controls visible so users can add either kind of activity after completing the plan.
 - **Profile export/import:** Let users export and import profiles through Save As and Open dialogs, without requiring them to browse `%APPDATA%`.
 - **Custom exercises:** Allow users to create custom exercises either for the active profile (stored in that profile) or for all users (stored in an application-persistent location). Creation may be offered from the Exercise Library or workout plan creator.
