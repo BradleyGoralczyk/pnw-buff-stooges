@@ -50,6 +50,23 @@ public class WorkoutSession {
     @JsonIgnore
     public boolean isActive() { return endTime == null; }
 
+    @JsonIgnore
+    public String getNextPlannedExerciseName() {
+        if (plannedExerciseNames.isEmpty()) {
+            return null;
+        }
+        for (String plannedName : plannedExerciseNames) {
+            boolean logged = liftingSets.stream()
+                    .anyMatch(set -> plannedName != null
+                            && set.getExerciseName() != null
+                            && set.getExerciseName().equalsIgnoreCase(plannedName));
+            if (!logged) {
+                return plannedName;
+            }
+        }
+        return null;
+    }
+
     public enum SessionType {
         LIFTING, CARDIO, MIXED
     }
