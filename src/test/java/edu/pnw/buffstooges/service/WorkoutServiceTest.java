@@ -137,17 +137,21 @@ class WorkoutServiceTest {
     }
 
     @Test
-    void sessionTypeRestrictsLiftingAndCardioEntries() throws IOException {
+    void allowsBothActivityKindsAndDerivesSessionTypeFromContents() throws IOException {
         WorkoutSession lifting = workoutService.startSession(profile.getId(), SessionType.LIFTING);
-        assertThrows(IllegalArgumentException.class,
-                () -> workoutService.addCardioEntry(profile.getId(), lifting.getId(), "Bike", 600));
         workoutService.addLiftingSet(profile.getId(), lifting.getId(), "Bench Press", 80, 8);
+        assertEquals(SessionType.LIFTING,
+                workoutService.listSessions(profile.getId()).getFirst().getType());
+        workoutService.addCardioEntry(profile.getId(), lifting.getId(), "Bike", 600);
+        assertEquals(SessionType.MIXED,
+                workoutService.listSessions(profile.getId()).getFirst().getType());
 
         workoutService.finishSession(profile.getId(), lifting.getId());
         WorkoutSession cardio = workoutService.startSession(profile.getId(), SessionType.CARDIO);
-        assertThrows(IllegalArgumentException.class,
-                () -> workoutService.addLiftingSet(profile.getId(), cardio.getId(), "Squat", 100, 5));
         workoutService.addCardioEntry(profile.getId(), cardio.getId(), "Bike", 600);
+        workoutService.addLiftingSet(profile.getId(), cardio.getId(), "Squat", 100, 5);
+        assertEquals(SessionType.MIXED,
+                workoutService.listSessions(profile.getId()).getFirst().getType());
 
         workoutService.finishSession(profile.getId(), cardio.getId());
         WorkoutSession mixed = workoutService.startSession(profile.getId(), SessionType.MIXED);

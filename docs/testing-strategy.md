@@ -103,7 +103,7 @@ For each implemented FR, include at least one test of its primary rule in the sa
 
 ## Current FR4 coverage
 
-`WorkoutServiceTest` runs through Maven Surefire with a fixed `Clock` and a temporary JSON directory. It verifies session type, date, start/finish timestamps, prevention of overlapping active sessions, lifting-set and cardio create/edit/delete behavior, session-type restrictions (lifting, cardio, and mixed), metric kilogram persistence for lifting weights, positive-value validation with field-named errors, and rejection of entries or edits after a session is finished.
+`WorkoutServiceTest` runs through Maven Surefire with a fixed `Clock` and a temporary JSON directory. It verifies session type derivation from logged lifting/cardio contents, date, start/finish timestamps, prevention of overlapping active sessions, lifting-set and cardio create/edit/delete behavior, mixed sessions that allow both entry kinds, metric kilogram persistence for lifting weights, positive-value validation with field-named errors, and rejection of entries or edits after a session is finished.
 It also verifies that a followed workout plan advances from the first unlogged planned exercise to the next and reports plan completion after all planned exercises have lifting sets.
 
 ### FR4 manual modal acceptance checklist
@@ -117,7 +117,9 @@ It also verifies that a followed workout plan advances from the first unlogged p
 - [ ] While following a lifting or mixed plan, confirm the next-exercise guidance shows the first planned exercise, advances after a set is logged for that exercise, and says **Plan complete** after the final planned exercise is logged.
 - [ ] Confirm deleted or changed set exercise names update the next-exercise guidance correctly.
 - [ ] Start and cancel an empty workout; confirm it disappears from history and does not contribute to streaks. Confirm the action says **Cancel** while it is empty.
-- [ ] Select lifting and cardio sessions and confirm only the relevant entry section is shown; select a mixed session and confirm both are shown.
+- [ ] Confirm lifting and cardio activity sections remain visible for an active workout.
+- [ ] Add both a lifting set and a cardio entry to the same active workout and confirm the session is classified as Mixed.
+- [ ] Complete a plan, then add an extra lifting set or cardio entry and confirm both Add actions remain available.
 - [ ] Confirm each history row puts type and start/end timestamps on one line.
 
 ## Current FR8 coverage
@@ -156,7 +158,7 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 
 ## Current FR3 coverage
 
-`WorkoutPlanServiceTest` runs with JUnit Jupiter through Maven Surefire and a temporary profile store. It verifies named plan create/retrieve/rename/delete operations, ordered exercise names after profile reload, unique names, required plan names, required and valid library exercise references, and missing plan IDs.
+`WorkoutPlanServiceTest` runs with JUnit Jupiter through Maven Surefire and a temporary profile store. It verifies named plan create/retrieve/rename/delete operations, ordered exercise names after profile reload, unique names, required plan names, required and valid library exercise references, missing plan IDs, lifting/cardio/mixed plan classification, and plan filtering by session type.
 
 ### FR3 manual acceptance checklist
 
@@ -168,6 +170,7 @@ FR9 now stores independent lower and upper calorie targets in profile format 6. 
 - [ ] Delete a plan and confirm it is removed without affecting workout sessions or other plans.
 - [ ] Restart the application and confirm saved plans remain with the selected profile.
 - [ ] Confirm plans owned by one profile do not appear while another profile is active.
+- [ ] Filter plans by Lifting, Cardio, and Mixed and confirm only plans containing the matching exercise types are shown.
 - [ ] In Exercise Library, select an exercise and add it to an existing plan; confirm it appears at the end.
 - [ ] In the plan creation dialog, select an exercise and confirm its description is visible.
 - [ ] In the create and edit plan dialogs, confirm muscle-group filtering is enabled for All exercises and Strength and disabled only for Cardio; filter exercises and confirm Add moves only selected visible exercises into the ordered plan list.

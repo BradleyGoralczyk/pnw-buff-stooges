@@ -38,6 +38,13 @@ public class WorkoutService {
         return startSession(profileId, type, null);
     }
 
+    public WorkoutSession startSession(UUID profileId, UUID planId) throws IOException {
+        if (planId == null) {
+            return startSession(profileId, SessionType.MIXED);
+        }
+        return startSession(profileId, SessionType.MIXED, planId);
+    }
+
     public WorkoutSession startSession(UUID profileId, SessionType type, UUID planId) throws IOException {
         Objects.requireNonNull(type, "type");
         Profile profile = loadProfile(profileId);
@@ -54,6 +61,8 @@ public class WorkoutService {
                     .findFirst().orElseThrow(() -> new IllegalArgumentException("Workout plan no longer exists."));
             session.setPlanName(plan.getName());
             session.setPlannedExerciseNames(plan.getExerciseNames());
+            WorkoutPlanService planService = new WorkoutPlanService(store);
+            session.setType(planService.derivePlanType(plan));
         }
         profile.getWorkoutSessions().add(session);
         store.save(profile);
@@ -64,6 +73,7 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         if (!session.isActive()) throw new IllegalArgumentException("Workout is already finished.");
+        session.setType(session.deriveTypeFromContents());
         session.setEndTime(DateTimeFormatter.ISO_INSTANT.format(clock.instant()));
         store.save(profile);
         return session;
@@ -89,9 +99,9 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
-        ensureLiftingAllowed(session);
         LiftingSet set = new LiftingSet(UUID.randomUUID(), exerciseName.trim(), weightKilograms, reps);
         session.getLiftingSets().add(set);
+        session.setType(session.deriveTypeFromContents());
         store.save(profile);
         return set;
     }
@@ -104,11 +114,11 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
-        ensureLiftingAllowed(session);
         LiftingSet set = findLiftingSet(session, setId);
         set.setExerciseName(exerciseName.trim());
         set.setWeightKilograms(weightKilograms);
         set.setReps(reps);
+        session.setType(session.deriveTypeFromContents());
         store.save(profile);
         return set;
     }
@@ -117,10 +127,10 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
-        ensureLiftingAllowed(session);
         if (!session.getLiftingSets().removeIf(set -> set.getId().equals(setId))) {
             throw new IllegalArgumentException("Lifting set no longer exists.");
         }
+        session.setType(session.deriveTypeFromContents());
         store.save(profile);
     }
 
@@ -131,9 +141,9 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
-        ensureCardioAllowed(session);
         CardioEntry entry = new CardioEntry(UUID.randomUUID(), activityName.trim(), durationSeconds);
         session.getCardioEntries().add(entry);
+        session.setType(session.deriveTypeFromContents());
         store.save(profile);
         return entry;
     }
@@ -145,10 +155,10 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
-        ensureCardioAllowed(session);
         CardioEntry entry = findCardioEntry(session, entryId);
         entry.setActivityName(activityName.trim());
         entry.setDurationSeconds(durationSeconds);
+        session.setType(session.deriveTypeFromContents());
         store.save(profile);
         return entry;
     }
@@ -157,10 +167,10 @@ public class WorkoutService {
         Profile profile = loadProfile(profileId);
         WorkoutSession session = findSession(profile, sessionId);
         ensureActive(session);
-        ensureCardioAllowed(session);
         if (!session.getCardioEntries().removeIf(entry -> entry.getId().equals(entryId))) {
             throw new IllegalArgumentException("Cardio entry no longer exists.");
         }
+        session.setType(session.deriveTypeFromContents());
         store.save(profile);
     }
 
@@ -218,18 +228,6 @@ public class WorkoutService {
 
     private static void ensureActive(WorkoutSession session) {
         if (!session.isActive()) throw new IllegalArgumentException("A finished workout cannot be edited.");
-    }
-
-    private static void ensureLiftingAllowed(WorkoutSession session) {
-        if (session.getType() == SessionType.CARDIO) {
-            throw new IllegalArgumentException("Lifting sets are not allowed in a cardio workout.");
-        }
-    }
-
-    private static void ensureCardioAllowed(WorkoutSession session) {
-        if (session.getType() == SessionType.LIFTING) {
-            throw new IllegalArgumentException("Cardio entries are not allowed in a lifting workout.");
-        }
     }
 
     private static void validateName(String value, String fieldName) {

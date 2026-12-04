@@ -1364,11 +1364,31 @@ public class BuffStoogesApplication extends Application {
         Label heading = new Label("Workouts");
         heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
-        ComboBox<SessionType> type = new ComboBox<>(FXCollections.observableArrayList(SessionType.values()));
-        type.setValue(SessionType.MIXED);
+        ComboBox<String> planTypeFilter = new ComboBox<>(FXCollections.observableArrayList(
+                "All plans", "Lifting", "Cardio", "Mixed"));
+        planTypeFilter.setValue("All plans");
         ComboBox<WorkoutPlan> planChoice = new ComboBox<>();
-        try { planChoice.setItems(FXCollections.observableArrayList(workoutPlanService.listPlans(activeProfile.getId()))); }
-        catch (IOException exception) { showStorageError("Workout plans could not be loaded", exception); }
+        Runnable refreshPlanChoices = () -> {
+            try {
+                SessionType filter = switch (planTypeFilter.getValue()) {
+                    case "Lifting" -> SessionType.LIFTING;
+                    case "Cardio" -> SessionType.CARDIO;
+                    case "Mixed" -> SessionType.MIXED;
+                    default -> null;
+                };
+                List<WorkoutPlan> plans = workoutPlanService.listPlans(activeProfile.getId(), filter);
+                planChoice.setItems(FXCollections.observableArrayList(plans));
+                if (planChoice.getValue() != null
+                        && !plans.contains(planChoice.getValue())) {
+                    planChoice.setValue(null);
+                }
+            } catch (IOException exception) {
+                showStorageError("Workout plans could not be loaded", exception);
+            }
+        };
+        refreshPlanChoices.run();
+        planTypeFilter.valueProperty().addListener(
+                (observable, oldValue, selected) -> refreshPlanChoices.run());
         planChoice.setPromptText("Optional workout plan");
         planChoice.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
             @Override protected void updateItem(WorkoutPlan plan, boolean empty) {
@@ -1456,11 +1476,10 @@ public class BuffStoogesApplication extends Application {
                     .orElse(null);
             startStop.setText(active == null ? "Start" : active.getLiftingSets().isEmpty()
                     && active.getCardioEntries().isEmpty() ? "Cancel" : "Stop");
-            type.setDisable(active != null);
+            planTypeFilter.setDisable(active != null);
+            planChoice.setDisable(active != null);
 
             WorkoutSession selected = sessions.getSelectionModel().getSelectedItem();
-            boolean liftingAllowed = selected != null && selected.getType() != SessionType.CARDIO;
-            boolean cardioAllowed = selected != null && selected.getType() != SessionType.LIFTING;
             boolean selectedActive = selected != null && selected.isActive();
             String nextPlanned = selectedActive ? selected.getNextPlannedExerciseName() : null;
             boolean nextIsCardio = nextPlanned != null && isCardioExercise(nextPlanned);
@@ -1472,12 +1491,12 @@ public class BuffStoogesApplication extends Application {
                         ? "Add Next Set" : "Add Extra Set");
                 addCardio.setText(nextIsCardio ? "Add Next Cardio" : "Add Extra Cardio");
             }
-            addSet.setDisable(!selectedActive || !liftingAllowed);
-            editSet.setDisable(!selectedActive || !liftingAllowed);
-            deleteSet.setDisable(!selectedActive || !liftingAllowed);
-            addCardio.setDisable(!selectedActive || !cardioAllowed);
-            editCardio.setDisable(!selectedActive || !cardioAllowed);
-            deleteCardio.setDisable(!selectedActive || !cardioAllowed);
+            addSet.setDisable(!selectedActive);
+            editSet.setDisable(!selectedActive);
+            deleteSet.setDisable(!selectedActive);
+            addCardio.setDisable(!selectedActive);
+            editCardio.setDisable(!selectedActive);
+            deleteCardio.setDisable(!selectedActive);
 
             if (active == null) {
                 nextExercise.setText(planChoice.getValue() == null
@@ -1518,11 +1537,9 @@ public class BuffStoogesApplication extends Application {
         Runnable refreshEntries = () -> {
             WorkoutSession selected = sessions.getSelectionModel().getSelectedItem();
             liftingSets.setItems(FXCollections.observableArrayList(
-                    selected == null || selected.getType() == SessionType.CARDIO
-                            ? List.of() : selected.getLiftingSets()));
+                    selected == null ? List.of() : selected.getLiftingSets()));
             cardioEntries.setItems(FXCollections.observableArrayList(
-                    selected == null || selected.getType() == SessionType.LIFTING
-                            ? List.of() : selected.getCardioEntries()));
+                    selected == null ? List.of() : selected.getCardioEntries()));
         };
         sessions.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, selected) -> {
@@ -1537,8 +1554,11 @@ public class BuffStoogesApplication extends Application {
                         .findFirst()
                         .orElse(null);
                 if (active == null) {
-                    workoutService.startSession(activeProfile.getId(), type.getValue(),
-                            planChoice.getValue() == null ? null : planChoice.getValue().getId());
+                    if (planChoice.getValue() == null) {
+                        workoutService.startSession(activeProfile.getId(), SessionType.MIXED);
+                    } else {
+                        workoutService.startSession(activeProfile.getId(), planChoice.getValue().getId());
+                    }
                 } else if (active.getLiftingSets().isEmpty() && active.getCardioEntries().isEmpty()) {
                     workoutService.cancelEmptySession(activeProfile.getId(), active.getId());
                 } else {
@@ -1569,25 +1589,15 @@ public class BuffStoogesApplication extends Application {
         back.setOnAction(event -> showActiveProfile());
         VBox liftingSection = new VBox(6, new Label("Lifting sets"), liftingSets, setActions);
         VBox cardioSection = new VBox(6, new Label("Cardio entries"), cardioEntries, cardioActions);
-        Runnable refreshSections = () -> {
-            WorkoutSession chosen = sessions.getSelectionModel().getSelectedItem();
-            SessionType current = chosen == null ? type.getValue() : chosen.getType();
-            boolean showLifting = current != SessionType.CARDIO;
-            boolean showCardio = current != SessionType.LIFTING;
-            liftingSection.setManaged(showLifting); liftingSection.setVisible(showLifting);
-            cardioSection.setManaged(showCardio); cardioSection.setVisible(showCardio);
-        };
-        type.valueProperty().addListener((obs, old, value) -> refreshSections.run());
-        sessions.getSelectionModel().selectedItemProperty().addListener((obs, old, value) -> refreshSections.run());
         VBox content = new VBox(8, heading,
                 new HBox(8, new Label("Rest timer (seconds)"), restDuration, startRestTimer,
                         resetRestTimer, restTimerDisplay),
-                new HBox(10, new Label("Session type"), type, new Label("Plan"), planChoice, startStop),
+                new HBox(10, new Label("Plan type"), planTypeFilter,
+                        new Label("Plan"), planChoice, startStop),
                 nextExercise,
                 new Label("Sessions"), sessions, liftingSection, cardioSection, back);
         content.setPadding(new Insets(20));
         refreshSessions.run();
-        refreshSections.run();
         stage.setScene(new Scene(content, 720, 710));
     }
 

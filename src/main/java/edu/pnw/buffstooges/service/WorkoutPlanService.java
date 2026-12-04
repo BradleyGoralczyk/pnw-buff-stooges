@@ -2,6 +2,7 @@ package edu.pnw.buffstooges.service;
 
 import edu.pnw.buffstooges.model.Profile;
 import edu.pnw.buffstooges.model.WorkoutPlan;
+import edu.pnw.buffstooges.model.WorkoutSession.SessionType;
 import edu.pnw.buffstooges.storage.ProfileStore;
 
 import java.io.IOException;
@@ -26,6 +27,42 @@ public class WorkoutPlanService {
 
     public List<WorkoutPlan> listPlans(UUID profileId) throws IOException {
         return List.copyOf(loadProfile(profileId).getWorkoutPlans());
+    }
+
+    public List<WorkoutPlan> listPlans(UUID profileId, SessionType type) throws IOException {
+        if (type == null) {
+            return listPlans(profileId);
+        }
+        return loadProfile(profileId).getWorkoutPlans().stream()
+                .filter(plan -> derivePlanType(plan) == type)
+                .toList();
+    }
+
+    public SessionType derivePlanType(WorkoutPlan plan) {
+        Objects.requireNonNull(plan, "plan");
+        boolean lifting = false;
+        boolean cardio = false;
+        for (String exerciseName : plan.getExerciseNames()) {
+            var exercise = exerciseService.getAllExercises().stream()
+                    .filter(candidate -> candidate.getName().equalsIgnoreCase(exerciseName))
+                    .findFirst()
+                    .orElse(null);
+            if (exercise == null) {
+                continue;
+            }
+            if (exercise.getType() == edu.pnw.buffstooges.model.Exercise.Type.CARDIO) {
+                cardio = true;
+            } else {
+                lifting = true;
+            }
+        }
+        if (lifting && cardio) {
+            return SessionType.MIXED;
+        }
+        if (cardio) {
+            return SessionType.CARDIO;
+        }
+        return SessionType.LIFTING;
     }
 
     public WorkoutPlan createPlan(UUID profileId, String name, List<String> exerciseNames) throws IOException {
