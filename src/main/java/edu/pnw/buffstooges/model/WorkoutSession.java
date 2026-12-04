@@ -60,6 +60,10 @@ public class WorkoutSession {
                     .anyMatch(set -> plannedName != null
                             && set.getExerciseName() != null
                             && set.getExerciseName().equalsIgnoreCase(plannedName));
+            logged = logged || cardioEntries.stream()
+                    .anyMatch(entry -> plannedName != null
+                            && entry.getActivityName() != null
+                            && entry.getActivityName().equalsIgnoreCase(plannedName));
             if (!logged) {
                 return plannedName;
             }

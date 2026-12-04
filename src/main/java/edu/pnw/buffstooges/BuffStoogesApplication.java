@@ -1472,16 +1472,14 @@ public class BuffStoogesApplication extends Application {
             if (active == null) {
                 nextExercise.setText(planChoice.getValue() == null
                         ? "Next exercise: Choose an optional plan"
-                        : "Next exercise: " + planChoice.getValue().getExerciseNames().getFirst());
-            } else if (active.getType() == SessionType.CARDIO) {
-                nextExercise.setText("Next exercise: No lifting exercise in a cardio plan");
+                        : describeNextExercise(planChoice.getValue().getExerciseNames().getFirst()));
             } else {
                 String next = active.getNextPlannedExerciseName();
                 nextExercise.setText(next == null
                         ? (active.getPlanName() == null
                                 ? "Next exercise: Not following a plan"
                                 : "Next exercise: Plan complete")
-                        : "Next exercise: " + next);
+                        : describeNextExercise(next));
             }
         };
         planChoice.valueProperty().addListener(
@@ -1635,11 +1633,24 @@ public class BuffStoogesApplication extends Application {
         workoutNotifier.notify(preference, title, message, playSound);
     }
 
+    private boolean isCardioExercise(String exerciseName) {
+        return exerciseService.getAllExercises().stream()
+                .filter(exercise -> exercise.getName().equalsIgnoreCase(exerciseName))
+                .findFirst()
+                .map(exercise -> exercise.getType() == Exercise.Type.CARDIO)
+                .orElse(false);
+    }
+
+    private String describeNextExercise(String exerciseName) {
+        return "Next exercise: " + (isCardioExercise(exerciseName) ? "Cardio" : "Strength")
+                + " — " + exerciseName;
+    }
+
     private void addLiftingSet(ListView<WorkoutSession> sessions, Runnable refreshSessions) {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         if (session == null) return;
         String suggestedExercise = session.getNextPlannedExerciseName();
-        if (suggestedExercise == null) {
+        if (suggestedExercise == null || isCardioExercise(suggestedExercise)) {
             suggestedExercise = "";
         }
         String[] values = showLiftingSetDialog("Add Lifting Set", suggestedExercise, "", "");
@@ -1698,7 +1709,11 @@ public class BuffStoogesApplication extends Application {
     private void addCardio(ListView<WorkoutSession> sessions, Runnable refreshSessions) {
         WorkoutSession session = sessions.getSelectionModel().getSelectedItem();
         if (session == null) return;
-        String[] values = showCardioDialog("Add Cardio Entry", "", "");
+        String suggestedActivity = session.getNextPlannedExerciseName();
+        if (suggestedActivity == null || !isCardioExercise(suggestedActivity)) {
+            suggestedActivity = "";
+        }
+        String[] values = showCardioDialog("Add Cardio Entry", suggestedActivity, "");
         if (values == null) return;
         try {
             int durationSeconds = (int) Math.round(
