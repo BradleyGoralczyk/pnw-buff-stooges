@@ -2,6 +2,7 @@ package edu.pnw.buffstooges;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -69,6 +70,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
 
 /** JavaFX entry point for local profile selection and management. */
@@ -149,9 +151,12 @@ public class BuffStoogesApplication extends Application {
         Button create = new Button("Create Profile");
         Button edit = new Button("Edit");
         Button delete = new Button("Delete");
+        Button export = new Button("Export");
+        Button importProfile = new Button("Import");
         select.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
         edit.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
         delete.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
+        export.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
         select.setDefaultButton(true);
         select.setOnAction(event -> {
             Profile selected = list.getSelectionModel().getSelectedItem();
@@ -171,13 +176,15 @@ public class BuffStoogesApplication extends Application {
         create.setOnAction(event -> showProfileForm(null));
         edit.setOnAction(event -> showProfileForm(list.getSelectionModel().getSelectedItem()));
         delete.setOnAction(event -> deleteProfile(list.getSelectionModel().getSelectedItem()));
+        export.setOnAction(event -> exportProfile(list.getSelectionModel().getSelectedItem()));
+        importProfile.setOnAction(event -> importProfile());
         list.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2 && list.getSelectionModel().getSelectedItem() != null) {
                 select.fire();
             }
         });
 
-        HBox actions = new HBox(10, select, create, edit, delete);
+        HBox actions = new HBox(10, select, create, edit, delete, export, importProfile);
         actions.setAlignment(Pos.CENTER_LEFT);
         VBox content = new VBox(14, heading, hint, list, actions);
         content.setPadding(new Insets(28));
@@ -2101,6 +2108,48 @@ public class BuffStoogesApplication extends Application {
                 showMessage(Alert.AlertType.WARNING, "Profile unavailable", exception.getMessage());
                 showProfilePicker();
             }
+        }
+    }
+
+    private void exportProfile(Profile profile) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Export Profile");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Buff Stooges profile (*.json)", "*.json"));
+        String safeName = profile.getName().replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+        chooser.setInitialFileName((safeName.isBlank() ? "profile" : safeName) + ".json");
+        java.io.File destination = chooser.showSaveDialog(stage);
+        if (destination == null) {
+            return;
+        }
+        Path path = destination.toPath();
+        try {
+            profileService.exportProfile(profile.getId(), path);
+            showMessage(Alert.AlertType.INFORMATION, "Profile exported",
+                    "Profile data was exported to " + path);
+        } catch (IOException | IllegalArgumentException exception) {
+            showStorageError("Profile could not be exported", exception);
+        }
+    }
+
+    private void importProfile() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Import Profile");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Buff Stooges profile (*.json)", "*.json"));
+        java.io.File source = chooser.showOpenDialog(stage);
+        if (source == null) {
+            return;
+        }
+        try {
+            Profile imported = profileService.importProfile(source.toPath());
+            profiles.clear();
+            profiles.addAll(profileService.listProfiles());
+            showProfilePicker();
+            showMessage(Alert.AlertType.INFORMATION, "Profile imported",
+                    imported.getName() + " was imported as a separate profile.");
+        } catch (IOException | IllegalArgumentException exception) {
+            showStorageError("Profile could not be imported", exception);
         }
     }
 

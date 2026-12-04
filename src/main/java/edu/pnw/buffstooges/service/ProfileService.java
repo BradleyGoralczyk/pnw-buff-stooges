@@ -6,6 +6,7 @@ import edu.pnw.buffstooges.storage.ProfileStore;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -73,6 +74,7 @@ public class ProfileService {
         updated.setWorkoutSessions(existing.getWorkoutSessions());
         updated.setFoodEntries(existing.getFoodEntries());
         updated.setWorkoutPlans(existing.getWorkoutPlans());
+        updated.setCustomExercises(existing.getCustomExercises());
         updated.setLowerCalorieTarget(lowerCalorieTarget);
         updated.setUpperCalorieTarget(upperCalorieTarget);
         updated.setNotificationPreference(existing.getNotificationPreference());
@@ -85,6 +87,16 @@ public class ProfileService {
         Profile profile = selectProfile(id)
                 .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
         store.delete(profile);
+    }
+
+    public void exportProfile(UUID id, Path destination) throws IOException {
+        Profile profile = selectProfile(id)
+                .orElseThrow(() -> new IllegalArgumentException("Profile no longer exists."));
+        store.exportProfile(profile, destination);
+    }
+
+    public Profile importProfile(Path source) throws IOException {
+        return store.importProfile(source);
     }
 
     public static double convertHeight(double value, Profile.UnitPreference from,

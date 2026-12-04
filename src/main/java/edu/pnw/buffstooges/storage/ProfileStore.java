@@ -95,6 +95,59 @@ public class ProfileStore {
         Files.deleteIfExists(fileFor(profile.getId()));
     }
 
+    public void exportProfile(Profile profile, Path destination) throws IOException {
+        if (profile == null) {
+            throw new IllegalArgumentException("A profile is required.");
+        }
+        destination = destination.toAbsolutePath();
+        Path parent = destination.toAbsolutePath().getParent();
+        if (parent == null) {
+            throw new IOException("The export destination does not have a parent folder.");
+        }
+        Files.createDirectories(parent);
+        Path temporary = Files.createTempFile(parent, "profile-export-", ".tmp");
+        try {
+            mapper.writeValue(temporary.toFile(), profile);
+            try {
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    public Profile importProfile(Path source) throws IOException {
+        Integer dataVersion = readDataVersion(source);
+        if (dataVersion == null || dataVersion != Profile.CURRENT_STORAGE_VERSION) {
+            throw new IOException("This profile file uses an unsupported or missing data format.");
+        }
+        Profile imported = mapper.readValue(source.toFile(), Profile.class);
+        if (imported.getId() == null) {
+            throw new IOException("Profile file is missing its identifier.");
+        }
+        if (imported.getName() == null || imported.getName().isBlank()) {
+            throw new IOException("Profile file is missing a name.");
+        }
+        if (imported.getSex() == null) {
+            throw new IOException("Profile file is missing its sex.");
+        }
+        if (imported.getPreferredUnits() == null) {
+            throw new IOException("Profile file is missing its unit preference.");
+        }
+        if (!Double.isFinite(imported.getHeightCentimeters()) || imported.getHeightCentimeters() <= 0) {
+            throw new IOException("Profile file has an invalid height.");
+        }
+        if (!Double.isFinite(imported.getWeightKilograms()) || imported.getWeightKilograms() <= 0) {
+            throw new IOException("Profile file has an invalid weight.");
+        }
+        imported.setId(UUID.randomUUID());
+        save(imported);
+        return imported;
+    }
+
     private Path fileFor(UUID id) {
         return directory.resolve(id + ".json");
     }
